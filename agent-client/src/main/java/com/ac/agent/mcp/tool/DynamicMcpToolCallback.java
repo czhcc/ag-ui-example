@@ -76,10 +76,9 @@ public final class DynamicMcpToolCallback implements ToolCallback {
                     .meta(Map.of("ac.subject", Map.of("tenantId", scope.tenantId(), "userId", scope.userId())))
                     .build();
             var nativeResult = clients.getClient(serverCode).callTool(request);
-            var processed = processor.process(
-                    scope,
-                    new ToolIdentity(serverCode, remoteToolName),
-                    adapter.adapt(nativeResult));
+            var raw = adapter.adapt(nativeResult);
+            var identity = new ToolIdentity(serverCode, remoteToolName);
+            var processed = processor.process(scope, identity, raw);
 
             Map<String, Object> attributes = new LinkedHashMap<>();
             attributes.put("toolCallId", scope.toolCallId());
@@ -90,7 +89,7 @@ public final class DynamicMcpToolCallback implements ToolCallback {
                 attributes.put("resultRef", processed.resultReference().value());
             }
             events.publish(scope, new StandardRuntimeEvent("tool.result", attributes));
-            if (apps != null) apps.publish(scope, new ToolIdentity(serverCode, remoteToolName), processed, adapter.adapt(nativeResult));
+            if (apps != null) apps.publish(scope, identity, arguments, processed, raw);
             return processed.observation().content();
         } catch (RuntimeException exception) {
             throw exception;

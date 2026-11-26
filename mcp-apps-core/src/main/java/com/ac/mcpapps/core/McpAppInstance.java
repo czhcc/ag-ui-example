@@ -1,6 +1,7 @@
 package com.ac.mcpapps.core;
 
 import com.ac.richui.core.context.RunScope;
+import com.ac.richui.core.tool.ToolIdentity;
 import java.time.Instant;
 import java.util.*;
 
@@ -17,6 +18,7 @@ public final class McpAppInstance {
     public final Set<String> grantedTools;
     public final Map<String, Object> initialResult;
     public final String initialRef;
+    public final CreationKey creationKey;
     public String latestRef;
     public RunScope latestScope;
     public Map<String, Object> latestResult;
@@ -27,12 +29,14 @@ public final class McpAppInstance {
     public final Map<String, Followup> followups = new HashMap<>();
     public record CachedCall(String fingerprint, Map<String, Object> response) {}
     public record Followup(Instant expiresAt, String question, Map<String, Object> context, long revision) {}
+    public record CreationKey(RunScope scope, ToolIdentity tool, String argumentsHash) {}
     public McpAppInstance(String id, RunScope origin, String server, String tool, String uri, String hash,
                           String title, Instant expiresAt, Set<String> grantedTools,
-                          Map<String, Object> initialResult, String initialRef) {
+                          Map<String, Object> initialResult, String initialRef, CreationKey creationKey) {
         this.id = id; this.origin = origin; this.server = server; this.tool = tool; this.uri = uri;
         this.hash = hash; this.title = title; this.expiresAt = expiresAt; this.grantedTools = Set.copyOf(grantedTools);
         this.initialResult = initialResult; this.initialRef = initialRef;
+        this.creationKey = creationKey;
         this.latestRef = initialRef; this.latestScope = origin; this.latestResult = initialResult;
     }
     public Map<String, Object> descriptor() {

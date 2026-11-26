@@ -47,7 +47,7 @@ class McpAppServiceTest {
                 (subject, server, tool) -> allowed.get(), store, processor, json, testClock);
         var raw = new RawToolResult(false, result(), "Result");
         var identity = new ToolIdentity("server", "entry");
-        var descriptor = service.create(origin, identity, processor.process(origin, identity, raw), raw).orElseThrow();
+        var descriptor = service.create(origin, identity, Map.of(), processor.process(origin, identity, raw), raw).orElseThrow();
         id = (String) descriptor.get("appInstanceId");
     }
     @Test void rejectsOtherUsersAndRevokedPoliciesOnEveryRead() {
@@ -71,6 +71,30 @@ class McpAppServiceTest {
         assertThrows(McpAppException.class, () -> service.invoke(id, owner, "other", 1, "query", args));
         assertThrows(McpAppException.class, () -> service.invoke(id, owner, "request", 2, "query", Map.of("analysisId", "analysis")));
     }
+    @Test void concurrentEquivalentReadOnlyCallsCreateOneAppPerRun() {
+        var raw = new RawToolResult(false, result(), "Result");
+        var identity = new ToolIdentity("server", "entry");
+        var scope = new RunScope("tenant", "user", "thread", "repeat-run", null);
+        long created = java.util.stream.IntStream.range(0, 4).parallel().filter(i -> {
+            var callScope = scope.withToolCallId("call-" + i);
+            Map<String, Object> arguments = new LinkedHashMap<>();
+            if (i % 2 == 0) {
+                arguments.put("entityId", "entity");
+                arguments.put("startTime", "start");
+            } else {
+                arguments.put("startTime", "start");
+                arguments.put("entityId", "entity");
+            }
+            return service.create(callScope, identity, arguments, processor.process(callScope, identity, raw), raw).isPresent();
+        }).count();
+        assertEquals(1, created);
+        var differentQuery = scope.withToolCallId("different-query");
+        assertTrue(service.create(differentQuery, identity, Map.of("entityId", "entity", "startTime", "later"),
+                processor.process(differentQuery, identity, raw), raw).isPresent());
+        var nextRun = new RunScope("tenant", "user", "thread", "next-run", "call-0");
+        assertTrue(service.create(nextRun, identity, Map.of("entityId", "entity", "startTime", "start"),
+                processor.process(nextRun, identity, raw), raw).isPresent());
+    }
     @Test void followupsAreScopedSingleUseAndSelectionsMustExist() {
         assertThrows(McpAppException.class, () -> service.context(id, owner, Map.of("selectedEntityIds", List.of("foreign"))));
         service.context(id, owner, Map.of("selectedEntityIds", List.of("account")));
@@ -93,7 +117,9 @@ class McpAppServiceTest {
         assertTrue(service.latestResult(id, owner).containsKey("structuredContent"));
         var raw = new RawToolResult(false, result(), "Result");
         var identity = new ToolIdentity("server", "entry");
-        String other = (String) service.create(origin, identity, processor.process(origin, identity, raw), raw).orElseThrow().get("appInstanceId");
+        var otherRun = new RunScope("tenant", "user", "thread", "other-run", "call");
+        String other = (String) service.create(otherRun, identity, Map.of(),
+                processor.process(otherRun, identity, raw), raw).orElseThrow().get("appInstanceId");
         for (int i = 0; i < 30; i++) service.invoke(i % 2 == 0 ? id : other, owner, "request" + i,
                 1 + i / 2, "query", Map.of("analysisId", "analysis"));
         assertEquals("APP_RATE_LIMITED", assertThrows(McpAppException.class,

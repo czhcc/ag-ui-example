@@ -9,12 +9,14 @@ public final class InMemoryMcpAppInstanceStore implements McpAppInstanceStore {
     private final Map<String, McpAppInstance> entries = new java.util.concurrent.ConcurrentHashMap<>();
     private final Clock clock;
     public InMemoryMcpAppInstanceStore(Clock clock) { this.clock = clock; }
-    @Override public synchronized void put(McpAppInstance instance) {
+    @Override public synchronized boolean putIfAbsent(McpAppInstance instance) {
         entries.values().removeIf(v -> !v.expiresAt.isAfter(clock.instant()));
+        if (entries.values().stream().anyMatch(v -> v.creationKey.equals(instance.creationKey))) return false;
         if (entries.size() >= 1000 || entries.values().stream()
                 .filter(v -> v.origin.tenantId().equals(instance.origin.tenantId())).count() >= 100)
             throw new McpAppException("APP_QUOTA_EXCEEDED");
         entries.put(instance.id, instance);
+        return true;
     }
     @Override public <T> T update(String id, Function<McpAppInstance, T> operation) {
         var value = entries.get(id);

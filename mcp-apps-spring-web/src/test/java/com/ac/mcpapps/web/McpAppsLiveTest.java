@@ -42,14 +42,15 @@ class McpAppsLiveTest {
             var processor = new DefaultRichToolResultProcessor(new DefaultMcpResultDecoder(json), store, new DefaultObservationBuilder());
             var apps = new McpAppService(catalog, new McpAppResourceService(catalog, json), new InMemoryMcpAppInstanceStore(Clock.systemUTC()),
                     (subject, server, tool) -> tool.startsWith("kg_fund_flow_"), store, processor, json, Clock.systemUTC());
-            var nativeResult = client.callTool(McpSchema.CallToolRequest.builder().name("kg_fund_flow_graph").arguments(Map.of(
-                    "entityId", "entity", "startTime", "2026-09-01T00:00:00+08:00", "endTime", "2026-10-01T00:00:00+08:00"))
+            var arguments = Map.<String, Object>of(
+                    "entityId", "entity", "startTime", "2026-09-01T00:00:00+08:00", "endTime", "2026-10-01T00:00:00+08:00");
+            var nativeResult = client.callTool(McpSchema.CallToolRequest.builder().name("kg_fund_flow_graph").arguments(arguments)
                     .meta(Map.of("ac.subject", Map.of("tenantId", "tenant", "userId", "user"))).build());
             var scope = new RunScope("tenant", "user", "thread", "run", "call");
             var raw = new McpCallToolResultAdapter(json).adapt(nativeResult);
             var identity = new ToolIdentity("knowledge", "kg_fund_flow_graph");
             var processed = processor.process(scope, identity, raw);
-            var descriptor = apps.create(scope, identity, processed, raw).orElseThrow();
+            var descriptor = apps.create(scope, identity, arguments, processed, raw).orElseThrow();
             String id = (String) descriptor.get("appInstanceId");
             var subject = AccessSubject.of("tenant", "user");
             assertTrue(apps.resource(id, subject).html().contains("资金流"));

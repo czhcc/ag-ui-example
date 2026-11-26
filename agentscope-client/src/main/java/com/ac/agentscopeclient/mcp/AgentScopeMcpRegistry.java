@@ -65,7 +65,8 @@ public final class AgentScopeMcpRegistry {
                                 .name(remote).arguments(args).meta(Map.of("ac.subject", Map.of(
                                         "tenantId", scope.tenantId(), "userId", scope.userId()))).build()))
                                 .subscribeOn(Schedulers.boundedElastic()), results, processor,
-                        (scope, processed, raw) -> publisher.publish(scope, new ToolIdentity(server.code(), tool.name()), processed, raw)));
+                        (scope, args, processed, raw) ->
+                                publisher.publish(scope, new ToolIdentity(server.code(), tool.name()), args, processed, raw)));
             }
         }
         tools = List.copyOf(discovered);

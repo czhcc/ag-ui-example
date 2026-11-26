@@ -29,7 +29,8 @@ public final class AgentScopeMcpTool implements AgentTool {
     private final RichToolResultProcessor processor;
     @FunctionalInterface
     public interface ResultObserver {
-        void accept(com.ac.richui.core.context.RunScope scope, com.ac.richui.core.tool.ProcessedToolResult result,
+        void accept(com.ac.richui.core.context.RunScope scope, Map<String, Object> arguments,
+                    com.ac.richui.core.tool.ProcessedToolResult result,
                     com.ac.richui.core.tool.RawToolResult raw);
     }
     @FunctionalInterface
@@ -73,12 +74,13 @@ public final class AgentScopeMcpTool implements AgentTool {
         }
         AgentScopeRunContext run = AgentScopeRuntimeContexts.require(param.getRuntimeContext());
         var scope = run.scope().withToolCallId(toolCallId);
-        return (scopedInvoker == null ? invoker.call(remoteToolName, param.getInput())
-                : scopedInvoker.call(remoteToolName, param.getInput(), scope))
+        var arguments = param.getInput();
+        return (scopedInvoker == null ? invoker.call(remoteToolName, arguments)
+                : scopedInvoker.call(remoteToolName, arguments, scope))
                 .map(resultAdapter::adapt)
                 .map(raw -> {
                     var processed = processor.process(scope, new ToolIdentity(serverCode, remoteToolName), raw);
-                    if (observer != null) observer.accept(scope, processed, raw);
+                    if (observer != null) observer.accept(scope, arguments, processed, raw);
                     return processed;
                 })
                 .map(processed -> {

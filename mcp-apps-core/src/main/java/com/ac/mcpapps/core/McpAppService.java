@@ -6,6 +6,8 @@ import com.ac.richui.core.result.*;
 import com.ac.richui.core.tool.*;
 import com.ac.richui.core.text.*;
 import com.fasterxml.jackson.databind.*;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.time.*;
 import java.util.*;
 
@@ -28,7 +30,8 @@ public final class McpAppService {
         this.results = results; this.processor = processor; this.mapper = mapper; this.clock = clock;
     }
     public Optional<Map<String, Object>> create(RunScope scope, ToolIdentity identity,
-                                               ProcessedToolResult processed, RawToolResult raw) {
+                                               Map<String, Object> arguments, ProcessedToolResult processed,
+                                               RawToolResult raw) {
         var tool = catalog.required(identity.serverCode(), identity.toolName());
         AccessSubject subject = AccessSubject.of(scope.tenantId(), scope.userId());
         if (tool.resourceUri() == null || processed.kind() != ProcessedToolResult.Kind.RICH_RESULT
@@ -41,10 +44,25 @@ public final class McpAppService {
         String id = "app_" + UUID.randomUUID();
         Instant expiry = clock.instant().plus(Duration.ofMinutes(30));
         if (stored.expiresAt().isBefore(expiry)) expiry = stored.expiresAt();
+        RunScope creationScope = tool.readOnly()
+                ? new RunScope(scope.tenantId(), scope.userId(), scope.threadId(), scope.runId(), null)
+                : scope;
+        var creationKey = new McpAppInstance.CreationKey(creationScope, identity, argumentsHash(arguments));
         var instance = new McpAppInstance(id, scope, identity.serverCode(), identity.toolName(), tool.resourceUri(),
-                resource.resourceHash(), tool.title(), expiry, granted, wire(raw), stored.reference().value());
-        instances.put(instance);
-        return Optional.of(instance.descriptor());
+                resource.resourceHash(), tool.title(), expiry, granted, wire(raw), stored.reference().value(), creationKey);
+        return instances.putIfAbsent(instance) ? Optional.of(instance.descriptor()) : Optional.empty();
+    }
+
+    private String argumentsHash(Map<String, Object> arguments) {
+        try {
+            byte[] bytes = mapper.writer().with(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS)
+                    .writeValueAsBytes(arguments == null ? Map.of() : arguments);
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
+        } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
+            throw error("APP_INPUT_INVALID");
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 is unavailable", e);
+        }
     }
     public Map<String, Object> snapshot(String id, AccessSubject subject) {
         return instances.update(id, app -> {
