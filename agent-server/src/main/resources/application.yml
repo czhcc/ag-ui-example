@@ -50,6 +50,11 @@ ac:
         transaction and an outgoing transaction into a path or characterize an account as an
         intermediary, pass-through, or settlement account. Do not infer purposes, transaction
         linkage, or operating patterns. Never compare CNY and USD amounts without an exchange rate.
+        The characteristics format above only applies when the user asks for characteristics.
+        When the user asks to list amounts or identify the transactions used, enumerate each
+        matching supplied sample transaction with its own amount, currency and direction.
+        Currency subtotals alone do not answer a request to list individual amounts.
+        Use the supplied filter window with its time zone when reporting the scope.
     model:
       base-url: "${AGENTSCOPE_OPENAI_BASE_URL:http://192.168.5.68:6116/v1}"
       endpoint-path: "${AGENTSCOPE_OPENAI_ENDPOINT:/chat/completions}"
