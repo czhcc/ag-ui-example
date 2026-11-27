@@ -45,7 +45,9 @@ class SelectedTransactionSampleTest {
         assertTrue(sample.contains("20 rows supplied from 22 matching rows"));
         assertTrue(sample.contains("USD OUT: 20 transactions, 2.00"));
         assertTrue(sample.contains("minimumAmount"));
-        assertTrue(sample.contains("The snapshot is a sample"));
+        assertTrue(sample.contains("This context supplies at most 20 rows"));
+        assertTrue(sample.contains("These are samples, not a complete ledger"));
+        assertTrue(sample.contains("No links between inbound and outbound transactions are provided"));
         assertFalse(sample.contains("sample-20"));
     }
 

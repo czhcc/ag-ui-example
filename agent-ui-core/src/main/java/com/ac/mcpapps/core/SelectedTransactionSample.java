@@ -59,8 +59,9 @@ final class SelectedTransactionSample {
                 + "Root entity (graph provenance only): " + data.path("entityId").asText() + "\n"
                 + "Authorized graph filters: " + data.path("filters") + "\n"
                 + "Selected-account transaction sample: " + rows.size() + " rows supplied from " + matchingRows
-                + " matching rows in the filtered graph snapshot (up to " + MAX_ROWS + "). "
-                + "Browser detail pages do not change this source. The snapshot is a sample, not a complete ledger.\n"
+                + " matching rows in the filtered graph snapshot. This context supplies at most " + MAX_ROWS
+                + " rows, independently of browser detail pages. These are samples, not a complete ledger.\n"
+                + "Each row is a separate observation. No links between inbound and outbound transactions are provided.\n"
                 + "Computed subtotals for supplied sample rows by currency and direction "
                 + "(IN to selection, OUT from selection, INTERNAL within selection; no FX rate). "
                 + "Rows without a usable currency or amount: " + unpricedRows + "."

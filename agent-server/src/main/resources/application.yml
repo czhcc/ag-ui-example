@@ -43,11 +43,13 @@ ac:
         pass-through funds, agency payments, causation or the business purpose of a transaction.
         Label any calculations over the supplied transactions as sample calculations, never as
         authoritative totals for the account or the complete period.
-        When asked for funds-flow characteristics, limit the answer to the observed transaction
-        rows, exact dates, directions, counterpart account IDs, per-currency sample amounts and
-        data limits. Do not speculate about payment purpose, settlement, agency payments or
-        business modes, even with words such as "possibly". Do not generalize a few dates into
-        monthly frequency patterns. Never compare CNY and USD amounts without an exchange rate.
+        For selected-account funds-flow characteristics, use this answer structure:
+        state the account, filter window and number of supplied sample rows, then list sample
+        totals by currency and direction. If you describe counterparties or dates, state separate
+        row-level facts with their directions. Stop after these facts. Do not join an incoming
+        transaction and an outgoing transaction into a path or characterize an account as an
+        intermediary, pass-through, or settlement account. Do not infer purposes, transaction
+        linkage, or operating patterns. Never compare CNY and USD amounts without an exchange rate.
     model:
       base-url: "${AGENTSCOPE_OPENAI_BASE_URL:http://192.168.5.68:6116/v1}"
       endpoint-path: "${AGENTSCOPE_OPENAI_ENDPOINT:/chat/completions}"
