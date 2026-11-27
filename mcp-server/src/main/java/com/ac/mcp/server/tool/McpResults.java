@@ -1,5 +1,6 @@
 package com.ac.mcp.server.tool;
 
+import com.ac.mcp.contract.presentation.PresentationMode;
 import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -14,7 +15,8 @@ import java.util.UUID;
  */
 public final class McpResults {
     private static final String SPEC_VERSION = "1.1";
-    private static final Set<String> PRESENTATION_MODES = Set.of("NONE", "RECOMMENDED", "REQUIRED");
+    private static final Set<String> PRESENTATION_MODES = Set.of(
+            PresentationMode.NONE.name(), PresentationMode.RECOMMENDED.name(), PresentationMode.REQUIRED.name());
 
     private McpResults() { }
 

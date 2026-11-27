@@ -1,5 +1,7 @@
 # ADR-0001: Runtime-neutral rich result and AG-UI architecture
 
+> 历史资料。本文记录 RF-01 前的模块及方案，现行启动与接入见[仓库 README](../../README.md)。
+
 - Status: Accepted
 - Date: 2026-09-15
 - Tasks: ARCH-01 through ARCH-05

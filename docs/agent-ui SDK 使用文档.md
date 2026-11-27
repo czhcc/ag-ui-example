@@ -270,7 +270,7 @@ registerRenderer('Heatmap', HeatmapRenderer)
 }
 ```
 
-> 类型匹配链：后端 ViewHint `type: "heatmap"` → agent-client `PresentationMapper` 映射为
+> 类型匹配链：后端 ViewHint `type: "heatmap"` → `agent-ui-core` 的 `PresentationMapper` 映射为
 > `UiComponentType`（新类型需在后端枚举中登记，大写驼峰）→ SSE components[].type →
 > 前端注册表键名。
 
@@ -354,5 +354,5 @@ configure({
 ## 8. 已知边界
 
 - `useConversation` 不含执行日志/错误横幅等业务 UI，需要时参照 frontend/App.vue 自行扩展
-- 后端新增 ViewHint type 时，需同步在 agent-client `UiComponentType` 枚举与 `PresentationMapper` 登记映射
-- MCP server 重启后 agent-client 缓存 session 会失效（需重启 agent-client），SDK 侧表现为 error 事件
+- 后端新增 ViewHint type 时，需同步 `PresentationMapper` 与前端 Renderer
+- MCP server 重启后 Agent 服务 缓存 session 会失效（需重启 Agent 服务），SDK 侧表现为 error 事件

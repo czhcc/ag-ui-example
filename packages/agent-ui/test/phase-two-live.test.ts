@@ -7,8 +7,11 @@ import {createAgentUiState, reduceAgentUiEvent} from '../src/core/reducer.ts'
 import type {AgUiEvent} from '../src/core/types.ts'
 
 const enabled = process.env.AC_LIVE_PHASE_TWO === '1'
-const base = process.env.AC_SAA_URL ?? 'http://localhost:8080'
-const headers = {'X-Tenant-Id': 'local-tenant', 'X-User-Id': 'local-user'}
+const base = process.env.AC_AGENTSCOPE_URL ?? 'http://localhost:8082'
+const headers = {
+    'X-Tenant-Id': process.env.AC_TEST_TENANT ?? 'local-tenant',
+    'X-User-Id': process.env.AC_TEST_USER ?? 'local-user',
+}
 const source = readFileSync(new URL('../../../docs/测试问句.md', import.meta.url), 'utf8')
 const section = source.slice(source.indexOf('## 15.'))
 const prompts = new Map([...section.matchAll(/### 15\.(\d+)[^\r\n]*[\s\S]*?\r?\n> ([^\r\n]+)/g)]

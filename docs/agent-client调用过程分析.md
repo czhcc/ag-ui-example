@@ -1,5 +1,7 @@
 # agent-client 调用过程分析
 
+> 历史资料。本文记录 RF-01 前的模块及方案，现行启动与接入见[仓库 README](../README.md)。
+
 > 基于当前工程源码的静态分析。本文聚焦 `agent-client` 使用 Spring AI Alibaba `ReactAgent` 的路径；`agentscope-client` 有独立的 Runtime 适配实现。本文不把设计方案中的预期行为当作已实现行为。
 
 ## 1. 先看三条不同的数据路径

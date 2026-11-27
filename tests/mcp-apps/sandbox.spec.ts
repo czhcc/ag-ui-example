@@ -3,7 +3,7 @@ import {readFile} from 'node:fs/promises'
 import {createHash} from 'node:crypto'
 
 test('standard AppBridge renders server HTML, queries directly, continues Agent, restores and closes', async ({page}) => {
-  const html = await readFile('mcp-server/target/generated-resources/mcp-apps/fund-flow/v1/index.html', 'utf8')
+  const html = await readFile('apps/fund-flow-app/dist/index.html', 'utf8')
   let descriptor: Record<string, unknown> = {}
   let revision = 1, queries = 0, agentRuns = 0, resourceReads = 0, closed = false
   let snapshot = {

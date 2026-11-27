@@ -1,5 +1,7 @@
 # 双 Runtime 最小接入
 
+> 历史资料。本文记录 RF-01 前的模块及方案，现行启动与接入见[仓库 README](../README.md)。
+
 使用 Java 21、Maven 3.9+、Node 22.13+ 和 pnpm。模型必须支持流式输出和工具调用。构建与启动命令供允许执行构建的环境使用。
 
 ## Spring AI Alibaba

@@ -10,17 +10,9 @@
 
     <modules>
         <module>mcp-contract</module>
-        <module>rich-ui-core</module>
-        <module>rich-ui-mcp-adapter</module>
-        <module>mcp-apps-core</module>
-        <module>mcp-apps-spring-web</module>
-        <module>ag-ui-protocol</module>
-        <module>ag-ui-spring-web</module>
-        <module>runtime-saa-adapter</module>
-        <module>runtime-agentscope-v2</module>
+        <module>agent-ui-core</module>
+        <module>agent-server</module>
         <module>mcp-server</module>
-        <module>agent-client</module>
-        <module>agentscope-client</module>
     </modules>
 
     <properties>
@@ -28,8 +20,6 @@
         <maven.compiler.release>${java.version}</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <spring-boot.version>3.5.8</spring-boot.version>
-        <spring-ai.version>1.1.2</spring-ai.version>
-        <spring-ai-alibaba.version>1.1.2.2</spring-ai-alibaba.version>
         <mcp-sdk.version>0.17.0</mcp-sdk.version>
         <ag-ui-java.version>0.1.1</ag-ui-java.version>
         <agentscope-java.version>2.0.5</agentscope-java.version>
@@ -39,26 +29,10 @@
 
     <dependencyManagement>
         <dependencies>
-            <dependency><groupId>com.ac</groupId><artifactId>mcp-apps-core</artifactId><version>${project.version}</version></dependency>
-            <dependency><groupId>com.ac</groupId><artifactId>mcp-apps-spring-web</artifactId><version>${project.version}</version></dependency>
             <dependency>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-dependencies</artifactId>
                 <version>${spring-boot.version}</version>
-                <type>pom</type>
-                <scope>import</scope>
-            </dependency>
-            <dependency>
-                <groupId>org.springframework.ai</groupId>
-                <artifactId>spring-ai-bom</artifactId>
-                <version>${spring-ai.version}</version>
-                <type>pom</type>
-                <scope>import</scope>
-            </dependency>
-            <dependency>
-                <groupId>com.alibaba.cloud.ai</groupId>
-                <artifactId>spring-ai-alibaba-bom</artifactId>
-                <version>${spring-ai-alibaba.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
@@ -69,32 +43,7 @@
             </dependency>
             <dependency>
                 <groupId>com.ac</groupId>
-                <artifactId>rich-ui-core</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.ac</groupId>
-                <artifactId>rich-ui-mcp-adapter</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.ac</groupId>
-                <artifactId>runtime-saa-adapter</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.ac</groupId>
-                <artifactId>runtime-agentscope-v2</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.ac</groupId>
-                <artifactId>ag-ui-protocol</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.ac</groupId>
-                <artifactId>ag-ui-spring-web</artifactId>
+                <artifactId>agent-ui-core</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

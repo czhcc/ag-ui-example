@@ -5,16 +5,17 @@ services:
       dockerfile: mcp-server/Dockerfile
     ports:
       - "8081:8081"
-  agent-client:
+  agent-server:
     build:
       context: .
-      dockerfile: agent-client/Dockerfile
+      dockerfile: agent-server/Dockerfile
     environment:
-      AI_OPENAI_BASE_URL: ${AI_OPENAI_BASE_URL:-http://192.168.5.68:6116/v1}
-      AI_OPENAI_MODEL: ${AI_OPENAI_MODEL:-trs-m6}
-      AC_MCP_SERVERS_0_BASE_URL: http://mcp-server:8081
+      - AGENTSCOPE_OPENAI_BASE_URL
+      - AGENTSCOPE_OPENAI_MODEL
+      - AGENTSCOPE_OPENAI_API_KEY
+      - AGENTSCOPE_MCP_BASE_URL=http://mcp-server:8081
     ports:
-      - "8080:8080"
+      - "8082:8082"
     depends_on:
       - mcp-server
   frontend:
@@ -24,4 +25,4 @@ services:
     ports:
       - "3000:80"
     depends_on:
-      - agent-client
+      - agent-server

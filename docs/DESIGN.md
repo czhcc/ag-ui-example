@@ -401,7 +401,7 @@ App Shell + Message Components + @ac/agent-ui Renderers
 | `RUN_FINISHED` | 退出运行态，开放复制/日志操作 |
 | `RUN_ERROR` | 保留已有内容，显示局部错误和可重试入口 |
 
-视觉层不得依赖 Spring AI Alibaba 或 AgentScope 类型。无论后端选择 `agent-client` 还是独立 `agentscope-client`，只要输出相同 AG-UI 事件和 `ac.rich-ui` Profile，前端表现必须一致。
+视觉层只依赖 AG-UI 事件、`ac.rich-ui` Profile 和授权结果 API。
 
 ## 13. 扩展新组件的设计规范
 
@@ -466,7 +466,7 @@ App Shell + Message Components + @ac/agent-ui Renderers
 
 ### 15.4 跨 Runtime 一致性
 
-- [ ] `agent-client`（Spring AI Alibaba）与 `agentscope-client`（AgentScope v2 Java）使用相同前端构建物。
+- [ ] `agent-server` 通过 AG-UI 事件驱动前端展示。
 - [ ] 相同 AG-UI Golden Trace 在两个后端下产生相同消息、工具和 Surface 状态。
 - [ ] Runtime 名称只影响标题栏配置，不影响消息和富组件视觉。
 - [ ] 未识别的 AG-UI Custom Event 或 Profile 能安全忽略/降级。
@@ -475,4 +475,4 @@ App Shell + Message Components + @ac/agent-ui Renderers
 
 当前前端已经形成了清晰且适合分析型 Agent 的基础风格：轻玻璃工作台、长文本友好的 Assistant 排版、克制的品牌蓝、内联富可视化以及按需展开的执行日志。其视觉壳可以继续保留。
 
-下一阶段的重点不是重新设计页面，而是把视觉组件建立在稳定的 Design Token 和标准状态模型上：由正式 AG-UI Client/Reducer 管理运行事件，由 `@ac/agent-ui` 保持 Runtime 无关的 Surface 渲染，并用同一主题覆盖 Spring AI Alibaba 与 AgentScope v2 Java 两条后端链路。
+下一阶段的重点不是重新设计页面，而是把视觉组件建立在稳定的 Design Token 和标准状态模型上：由正式 AG-UI Client/Reducer 管理运行事件，由 `@ac/agent-ui` 保持 Runtime 无关的 Surface 渲染，并以统一主题呈现 AgentScope 的富交互事件。

@@ -1,7 +1,7 @@
 # @ac/agent-ui
 
 Vue 3 SDK for the official AG-UI request/event protocol and the `ac.rich-ui/1.0` presentation
-profile. The package is runtime-neutral and works with both `agent-client` and `agentscope-client`.
+profile. The example backend is the AgentScope service `agent-server`.
 
 ## Stream and reduce a run
 

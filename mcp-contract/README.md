@@ -4,7 +4,7 @@
 
 ## 提供的内容
 
-- `com.ac.mcp.contract.result`：`McpResult<T>` 统一封装业务数据、摘要、展示建议、元数据及业务错误。当前输出版本为 `1.1`，同时允许读取迁移期的 `1.0` 结果。业务失败使用 `success=false` 和 `error`；MCP 协议或传输错误由 MCP 的 `isError` 表示。
+- `com.ac.mcp.contract.result`：`McpResult<T>` 统一封装业务数据、摘要、展示建议、元数据及业务错误。当前契约版本为 `1.2`，也接受 `1.0` 和 `1.1`。业务失败使用 `success=false` 和 `error`；MCP 协议或传输错误由 MCP 的 `isError` 表示。
 - `com.ac.mcp.contract.presentation`：定义展示模式、图表/表格/时间线/关系图的视图建议与字段映射，以及声明式的 `SurfaceSpec`、`ComponentSpec` 和下钻配置。`SurfaceSpec` 使用 `ac.rich-ui/1.0` Profile，具体事件编码由下游适配层负责。
 - `src/main/resources/schema/mcp-result.schema.json`：Rich Result JSON Schema，约束结果结构和版本兼容规则。
 - `src/main/resources/schema/ac-rich-ui-profile.schema.json`：AG-UI 自定义 Surface 事件的 Profile Schema，约束创建、更新和移除事件中的扩展字段。
@@ -12,7 +12,7 @@
 
 ## 依赖关系
 
-工程内直接依赖：**无**。本模块位于公共依赖链的底层，不依赖 `rich-ui-core`、Agent Runtime、Spring Web 或存储实现。
+工程内直接依赖：**无**。本模块位于公共依赖链的底层，不依赖 Agent Runtime、Spring Web 或存储实现。
 
 | 范围 | 依赖 | 用途 |
 | --- | --- | --- |
@@ -21,7 +21,7 @@
 | 测试 | `com.fasterxml.jackson.core:jackson-databind` | 读取 JSON 测试样例 |
 | 测试 | `com.networknt:json-schema-validator` | 校验 Schema 和样例 |
 
-下游关系参见[模块间关系描述](../docs/模块间关系描述.md)：`rich-ui-core` 直接依赖本模块；`agent-client` 和 `agentscope-client` 也直接依赖本模块。`rich-ui-mcp-adapter` 通过 `rich-ui-core` 使用契约，将 MCP SDK 结果解析为公共 Rich Result。独立的 `mcp-server` 当前**没有**对本模块的 Maven 依赖，而是按照这里的 JSON Schema 产生兼容结果。前端通过 AG-UI 与 Rich UI 协议使用这些数据，不直接依赖 Java 类。
+`agent-ui-core` 和独立的 `mcp-server` 依赖本模块。前端通过 AG-UI、Rich UI Profile 与结果 API 使用契约。详见[模块间关系描述](../docs/模块间关系描述.md)。
 
 ## 使用边界
 

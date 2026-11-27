@@ -3,7 +3,7 @@ import vue from '@vitejs/plugin-vue'
 
 export default defineConfig(({mode}) => {
     const env = loadEnv(mode, process.cwd(), '')
-    const backend = env.AGENT_BACKEND_URL ?? 'http://localhost:8080'
+    const backend = env.AGENT_BACKEND_URL ?? 'http://localhost:8082'
     return {
         plugins: [vue()],
         server: {

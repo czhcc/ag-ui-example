@@ -45,6 +45,10 @@
     </dependencyManagement>
     <dependencies>
         <dependency>
+            <groupId>com.ac</groupId>
+            <artifactId>mcp-contract</artifactId>
+        </dependency>
+        <dependency>
             <groupId>org.springframework.ai</groupId>
             <artifactId>spring-ai-starter-mcp-server-webmvc</artifactId>
         </dependency>
@@ -74,7 +78,11 @@
     <build>
         <resources>
             <resource><directory>src/main/resources</directory></resource>
-            <resource><directory>target/generated-resources</directory></resource>
+            <resource>
+                <directory>${project.basedir}/../apps/fund-flow-app/dist</directory>
+                <targetPath>mcp-apps/fund-flow/v1</targetPath>
+                <includes><include>index.html</include></includes>
+            </resource>
         </resources>
         <plugins>
             <plugin>
