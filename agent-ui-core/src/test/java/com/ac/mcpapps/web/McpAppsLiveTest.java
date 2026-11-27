@@ -64,6 +64,36 @@ class McpAppsLiveTest {
             apps.context(id, subject, Map.of("selectedEntityIds", List.of("account_003")));
             String ref = (String) apps.followup(id, subject, "分析账户 C").get("appFollowupRef");
             assertTrue(apps.consumeFollowup(ref, new RunScope("tenant", "user", "thread", "new", null)).contains("account_003"));
+            var page = apps.invoke(id, subject, "a-page", 2L, "kg_fund_flow_transactions",
+                    Map.of("analysisId", analysis, "accountId", "account_001"));
+            assertEquals(3L, page.get("revision"));
+            assertTrue(json.valueToTree(page).path("result").path("structuredContent")
+                    .path("data").path("page").path("hasMore").asBoolean());
+            apps.context(id, subject, Map.of("selectedEntityIds", List.of("account_001")));
+            String accountA = (String) apps.followup(id, subject, "分析账户 A").get("appFollowupRef");
+            String sampleA = apps.consumeFollowup(accountA, new RunScope("tenant", "user", "thread", "account-a", null));
+            assertTrue(sampleA.contains("selected account(s) [account_001]"));
+            assertTrue(sampleA.contains("Root entity (graph provenance only): entity"));
+            assertTrue(sampleA.contains("4 rows supplied from 4 matching rows"));
+            assertTrue(sampleA.contains("CNY OUT: 2 transactions, 14400.00"));
+            assertTrue(sampleA.contains("CNY IN: 1 transactions, 60.00"));
+            assertTrue(sampleA.contains("USD IN: 1 transactions, 950.00"));
+            assertFalse(sampleA.contains("3800.50"));
+            assertFalse(sampleA.contains("120.00"));
+
+            var filtered = apps.invoke(id, subject, "filter", 3L, "kg_fund_flow_filter",
+                    Map.of("analysisId", analysis, "startTime", arguments.get("startTime"),
+                            "endTime", arguments.get("endTime"), "minimumAmount", "3000"));
+            assertEquals(4L, filtered.get("revision"));
+            apps.context(id, subject, Map.of("selectedEntityIds", List.of("account_002")));
+            String accountB = (String) apps.followup(id, subject, "分析账户 B").get("appFollowupRef");
+            String sampleB = apps.consumeFollowup(accountB, new RunScope("tenant", "user", "thread", "account-b", null));
+            assertTrue(sampleB.contains("selected account(s) [account_002]"));
+            assertTrue(sampleB.contains("2 rows supplied from 2 matching rows"));
+            assertTrue(sampleB.contains("CNY IN: 1 transactions, 12000.00"));
+            assertTrue(sampleB.contains("CNY OUT: 1 transactions, 3800.50"));
+            assertFalse(sampleB.contains("USD IN:"));
+            assertFalse(sampleB.contains("2400.00"));
             apps.close(id, subject);
             assertThrows(McpAppException.class, () -> apps.latestResult(id, subject));
         }

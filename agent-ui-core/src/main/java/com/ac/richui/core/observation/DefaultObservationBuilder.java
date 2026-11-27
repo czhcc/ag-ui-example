@@ -55,7 +55,7 @@ public final class DefaultObservationBuilder implements ObservationBuilder {
             if (result.summary() != null) {
                 add(lines, result.summary().description(), policy.maximumHighlightChars());
                 if (result.summary().count() != null) {
-                    lines.add("结果数量: " + result.summary().count());
+                    lines.add("返回结果行数: " + result.summary().count());
                 }
                 result.summary().highlights().stream()
                         .limit(policy.maximumHighlights())

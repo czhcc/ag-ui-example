@@ -51,6 +51,8 @@ class ActivityServiceTest {
         assertEquals(statistics, chart.get("data"));
         assertEquals("RECOMMENDED", ((Map<?, ?>) chart.get("presentation")).get("mode"));
         assertTrue(statistics.contains(new ActivityStat(CITY, 3)));
+        assertEquals("活动总次数：" + expectedActivities.size() + " 次；城市分组数：" + statistics.size() + " 组",
+                ((Map<?, ?>) chart.get("summary")).get("description"));
         assertEquals(expectedActivities.size(), statistics.stream().mapToInt(ActivityStat::count).sum());
     }
 

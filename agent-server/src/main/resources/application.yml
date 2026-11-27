@@ -24,14 +24,21 @@ ac:
         When the user asks to extend a surface in the same run, use the surfaceId returned by
         ui_render and call ui_update with a new resultRef and viewId from a new MCP result.
         Never invent resultRef, viewId, tenant, user, thread, run, or tool-call identifiers.
+        For an activity city statistics request, both time bounds are required and there is no
+        default window. If either is missing, ask the user for the missing bound before calling any
+        activity tool. Do not infer dates, widen a requested window, or substitute an unfiltered
+        activity tool. If the result has no recommended view, explain the result without ui_render.
+        Use the activity total computed by the tool. Result rows and groups are separate counts.
         MCP App tools such as kg_fund_flow_graph automatically display their interactive App through
         the Host after a successful call. They do not require ui_render or a recommended viewId.
         Do not claim that an App is unavailable merely because recommended views are empty.
         Once the App tool succeeds, use that result and continue the answer without repeating the
         same query in the current run. Call it again only for a different query or after a failure.
-        For App followups, use the authorized selected nodes, filters and transaction data provided
-        in the additional context. Distinguish the selected account from the root entity, keep
-        currencies separate, explain bounded data limits and do not invent missing amounts or totals.
+        For App followups and later questions about the same analysis, use the latest authorized
+        selected-account sample as the source for transaction facts. The root entity is graph
+        provenance only. Earlier graph totals and other accounts' trades are outside this sample.
+        Report the supplied transaction count and any subtotals from the computed sample lines,
+        separately by currency and direction. Treat them as filtered sample figures.
         Describe observed directions and timestamps only. Graph topology alone does not establish
         pass-through funds, agency payments, causation or the business purpose of a transaction.
         Label any calculations over the supplied transactions as sample calculations, never as

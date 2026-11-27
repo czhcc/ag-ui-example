@@ -22,6 +22,33 @@ class PhaseTwoToolsTest {
         check(new EvidenceChainTool(data).query("person-001"), "person-evidence", "evidence_chain", 2);
     }
 
+    @Test void heatmapSummaryDistinguishesGroupsFromProgramComputedActivityTotal() {
+        var differentCounts = new PhaseTwoFixtureService() {
+            @Override public List<Map<String, Object>> heatmap(String personId) {
+                return switch (personId) {
+                    case "multiple" -> List.of(Map.of("count", 6), Map.of("count", 2), Map.of("count", 3));
+                    case "one" -> List.of(Map.of("count", 5));
+                    default -> List.of();
+                };
+            }
+        };
+        var tool = new ActivityHeatmapTool(differentCounts);
+        checkActivitySummary(tool.query("multiple"), 3, 11);
+        checkActivitySummary(tool.query("one"), 1, 5);
+        var empty = tool.query("nobody");
+        checkActivitySummary(empty, 0, 0);
+        assertEquals("NONE", ((Map<?, ?>) empty.get("presentation")).get("mode"));
+    }
+
+    private void checkActivitySummary(Map<String, Object> result, int groups, int total) {
+        var summary = (Map<?, ?>) result.get("summary");
+        assertEquals(groups, summary.get("count"));
+        assertEquals(groups, summary.get("total"));
+        assertEquals(false, summary.get("truncated"));
+        assertEquals("活动总次数：" + total + " 次；城市与活动类型分组数：" + groups + " 组",
+                summary.get("description"));
+    }
+
     @Test void treeBaseAndExpandedAreDistinctSnapshots() {
         var tool = new RelationTreeTool(data);
         var base = tool.query("org-root", "base");
