@@ -1,5 +1,7 @@
 package com.ac.runtime.agentscope;
 
+import com.ac.agui.web.stream.AgUiEventStream;
+import com.ac.agui.web.stream.AgUiRunStateStore;
 import com.ac.agui.protocol.AgUiRunInputDecoder;
 import com.ac.richui.core.context.RunScope;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -20,6 +22,44 @@ import reactor.core.publisher.Flux;
 import static org.junit.jupiter.api.Assertions.*;
 
 class AgentScopeContextDeliveryTest {
+    @Test
+    void retainsAuthoritativeTextWhenTheModelOmitsDirections() throws Exception {
+        String incomplete = "按币种列出：3.12、4.25。";
+        Model model = new Model() {
+            public String getModelName() { return "omits-directions"; }
+            public Flux<ChatResponse> stream(List<Msg> messages, List<ToolSchema> tools, GenerateOptions options) {
+                return Flux.just(ChatResponse.builder().id("reply")
+                        .content(List.of(TextBlock.builder().text(incomplete).build())).build());
+            }
+        };
+        ObjectMapper mapper = new ObjectMapper();
+        var input = new AgUiRunInputDecoder(mapper).decode(mapper.readTree("""
+                {"threadId":"thread","runId":"run","messages":[{"id":"question","role":"user",
+                  "content":"请解释所选账户涉及的交易，分别列举金额。"}]}
+                """));
+        var scope = new RunScope("tenant", "user", "thread", "run", null);
+        var events = new AgUiEventStream(mapper, Duration.ofMinutes(2), 64, 128);
+        events.register(scope, input, "request");
+        String facts = "已核对的交易样本\n逐笔交易\n- incoming｜NZD｜转入｜3.12\n- outgoing｜NZD｜转出｜4.25"
+                + "\n按币种、方向的小计\n- NZD 转入：3.12\n- NZD 转出：4.25";
+        try (var agent = ReActAgent.builder().name("output-probe").model(model)
+                .stateStore(new InMemoryAgentStateStore()).build()) {
+            new AgentScopeAgUiRuntime(agent, events, mapper).execute(input, scope, facts).block(Duration.ofSeconds(10));
+            List<String> frames = events.open(scope, null).map(AgUiRunStateStore.EncodedEvent::data)
+                    .collectList().block(Duration.ofSeconds(10));
+            var decoded = new ArrayList<com.fasterxml.jackson.databind.JsonNode>();
+            for (String frame : frames) decoded.add(mapper.readTree(frame));
+            assertEquals("RUN_STARTED", decoded.getFirst().path("type").asText());
+            assertEquals("RUN_FINISHED", decoded.getLast().path("type").asText());
+            assertEquals(1, decoded.stream().filter(e -> "RUN_FINISHED".equals(e.path("type").asText())).count());
+            var text = decoded.stream().filter(e -> "TEXT_MESSAGE_CONTENT".equals(e.path("type").asText()))
+                    .map(e -> e.path("delta").asText()).toList();
+            assertEquals(List.of(facts + "\n\n模型解读\n", incomplete), text);
+            assertEquals(1, decoded.stream().filter(e -> "TEXT_MESSAGE_START".equals(e.path("type").asText())).count());
+            assertEquals(1, decoded.stream().filter(e -> "TEXT_MESSAGE_END".equals(e.path("type").asText())).count());
+        }
+    }
+
     @Test
     void deliversAuthorizedSelectionToModelAndRetainsItForLaterTurns() throws Exception {
         List<List<Msg>> requests = new ArrayList<>();

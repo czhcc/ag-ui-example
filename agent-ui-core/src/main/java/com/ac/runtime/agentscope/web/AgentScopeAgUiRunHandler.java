@@ -18,7 +18,9 @@ public final class AgentScopeAgUiRunHandler implements AgUiRunHandler {
 
     @Override
     public Mono<Void> execute(AgUiRunAgentInput input, RunScope scope) {
-        return runtime.execute(followups == null ? input : followups.enrich(input, scope), scope);
+        if (followups == null) return runtime.execute(input, scope);
+        var prepared = followups.prepare(input, scope);
+        return runtime.execute(prepared.input(), scope, prepared.facts());
     }
 
     @Override

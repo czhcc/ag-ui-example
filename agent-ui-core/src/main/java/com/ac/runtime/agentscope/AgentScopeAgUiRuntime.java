@@ -3,6 +3,7 @@ package com.ac.runtime.agentscope;
 import com.ac.agui.protocol.AgUiRunAgentInput;
 import com.ac.richui.core.context.RunScope;
 import com.ac.richui.core.event.RuntimeEventSink;
+import com.ac.richui.core.event.StandardRuntimeEvent;
 import com.ac.richui.core.text.BoundedText;
 import com.ac.richui.core.text.SensitiveTextSanitizer;
 import com.agui.community.core.message.AssistantMessage;
@@ -49,6 +50,10 @@ public final class AgentScopeAgUiRuntime {
     }
 
     public Mono<Void> execute(AgUiRunAgentInput input, RunScope scope) {
+        return execute(input, scope, "");
+    }
+
+    public Mono<Void> execute(AgUiRunAgentInput input, RunScope scope, String authorizedFacts) {
         Objects.requireNonNull(input, "input must not be null");
         Objects.requireNonNull(scope, "scope must not be null");
         RunKey key = RunKey.from(scope);
@@ -62,7 +67,13 @@ public final class AgentScopeAgUiRuntime {
                         throw new IllegalStateException("AgentScope run is already active: " + scope.runId());
                     }
                 })
-                .doOnNext(event -> events.map(event).ifPresent(mapped -> sink.publish(scope, mapped)))
+                .doOnNext(event -> {
+                    events.map(event).ifPresent(mapped -> sink.publish(scope, mapped));
+                    if (event instanceof io.agentscope.core.agui.event.AguiEvent.RunStarted && !authorizedFacts.isEmpty()) {
+                        sink.publish(scope, new StandardRuntimeEvent("text.message.content",
+                                Map.of("delta", authorizedFacts + "\n\n模型解读\n")));
+                    }
+                })
                 .doFinally(signal -> active.remove(key))
                 .then();
     }

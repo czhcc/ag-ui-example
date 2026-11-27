@@ -1,5 +1,7 @@
 package com.ac.mcpapps.core;
 
+import com.ac.agui.protocol.AgUiRunInputDecoder;
+import com.ac.mcpapps.web.McpAppFollowups;
 import com.ac.mcp.contract.result.*;
 import com.ac.richui.core.context.*;
 import com.ac.richui.core.observation.AgentObservation;
@@ -104,6 +106,71 @@ class McpAppServiceTest {
         assertTrue(service.consumeFollowup(ref, new RunScope("tenant", "user", "thread", "new", null)).contains("Verified summary"));
         assertThrows(McpAppException.class, () -> service.consumeFollowup(ref, new RunScope("tenant", "user", "thread", "new", null)));
     }
+    @Test void followupAndLaterTransactionQuestionUseTheSameAuthorizedSample() throws Exception {
+        String sampleApp = createTransactionApp();
+        var scope = new RunScope("tenant", "user", "thread", "new", null);
+        var followups = new McpAppFollowups(service);
+        service.context(sampleApp, owner, Map.of("selectedEntityIds", List.of("account")));
+        String ref = (String) service.followup(sampleApp, owner, "Analyze selection").get("appFollowupRef");
+        var first = followups.prepare(new AgUiRunInputDecoder(json).decode(json.readTree("""
+                {"threadId":"thread","runId":"new","messages":[{"id":"q","role":"user","content":"Analyze selection"}],
+                 "forwardedProps":{"appFollowupRef":"%s"}}
+                """.formatted(ref))), scope);
+        assertTrue(first.facts().contains("CHF 转出：218.125"));
+        assertTrue(first.facts().contains("CAD 转入：7.50"));
+        assertFalse(first.facts().contains("999.00"));
+
+        var later = new AgUiRunInputDecoder(json).decode(json.readTree("""
+                {"threadId":"thread","runId":"new","messages":[{"id":"q","role":"user",
+                  "content":"请解释所选账户涉及的人民币和美元交易，分别列举金额，不要直接把不同币种相加，也不要在没有汇率依据时给出折算合计。"}]}
+                """));
+        var recalled = followups.prepare(later, scope);
+        assertEquals(first.facts(), recalled.facts());
+        assertTrue(recalled.input().context().getFirst().value().contains("CHF OUT: 1 transactions, 218.125"));
+        assertThrows(McpAppException.class, () -> service.consumeFollowupData(ref, scope));
+
+        var unrelated = new AgUiRunInputDecoder(json).decode(json.readTree("""
+                {"threadId":"thread","runId":"new","messages":[{"id":"q","role":"user","content":"今天的天气如何？"}]}
+                """));
+        assertEquals("", followups.prepare(unrelated, scope).facts());
+        assertTrue(service.recallSelectedTransactions(new RunScope("tenant", "other", "thread", "new", null)).isEmpty());
+        assertTrue(service.recallSelectedTransactions(new RunScope("tenant", "user", "other", "new", null)).isEmpty());
+
+        service.context(sampleApp, owner, Map.of("selectedEntityIds", List.of("peer")));
+        String changed = (String) service.followup(sampleApp, owner, "Analyze another selection").get("appFollowupRef");
+        service.consumeFollowupData(changed, scope);
+        assertTrue(followups.prepare(later, scope).facts().contains("CHF 转入：218.125"));
+        assertFalse(followups.prepare(later, scope).facts().contains("CHF 转出：218.125"));
+
+        allowed.set(false);
+        assertEquals("APP_NOT_ALLOWED", assertThrows(McpAppException.class,
+                () -> followups.prepare(later, scope)).code());
+    }
+
+    @Test void rememberedFactsCannotReadAReplacedGraph() {
+        String sampleApp = createTransactionApp();
+        var scope = new RunScope("tenant", "user", "thread", "new", null);
+        service.context(sampleApp, owner, Map.of("selectedEntityIds", List.of("account")));
+        String ref = (String) service.followup(sampleApp, owner, "Analyze selection").get("appFollowupRef");
+        service.consumeFollowupData(ref, scope);
+        service.invoke(sampleApp, owner, "new-graph", 1, "query", Map.of("analysisId", "analysis"));
+        assertEquals("APP_FOLLOWUP_INVALID", assertThrows(McpAppException.class,
+                () -> service.recallSelectedTransactions(scope)).code());
+    }
+
+    private String createTransactionApp() {
+        var graph = Map.of("analysisId", "analysis", "entityId", "root",
+                "nodes", List.of(Map.of("id", "account"), Map.of("id", "peer")),
+                "transactions", List.of(
+                        Map.of("id", "one", "source", "account", "target", "peer", "currency", "CHF", "amount", "218.125"),
+                        Map.of("id", "two", "source", "other", "target", "account", "currency", "CAD", "amount", "7.50"),
+                        Map.of("id", "unrelated", "source", "elsewhere", "target", "other", "currency", "CAD", "amount", "999.00")));
+        var identity = new ToolIdentity("server", "entry");
+        var raw = new RawToolResult(false, Map.of("data", graph), "Graph");
+        return (String) service.create(origin, identity, Map.of("scope", "alternate"),
+                processor.process(origin, identity, raw), raw).orElseThrow().get("appInstanceId");
+    }
+
     @Test void resourceVersionCannotChangeAndClosedInstanceCannotQuery() {
         html.set("<!DOCTYPE html><html>changed</html>");
         assertEquals("APP_VERSION_MISMATCH", assertThrows(McpAppException.class, () -> service.resource(id, owner)).code());
