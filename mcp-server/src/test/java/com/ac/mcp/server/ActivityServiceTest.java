@@ -7,6 +7,8 @@ import com.ac.mcp.server.tool.activity.ActivityListTool;
 import com.ac.mcp.server.tool.activity.ActivityStatisticsTool;
 import java.time.Instant;
 import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -47,6 +49,7 @@ class ActivityServiceTest {
                 !row.occurredAt().isBefore(start) && !row.occurredAt().isAfter(end)));
         var statistics = service.statistics(PERSON, start, end);
         assertEquals(statistics, chart.get("data"));
+        assertEquals("RECOMMENDED", ((Map<?, ?>) chart.get("presentation")).get("mode"));
         assertTrue(statistics.contains(new ActivityStat(CITY, 3)));
         assertEquals(expectedActivities.size(), statistics.stream().mapToInt(ActivityStat::count).sum());
     }
@@ -57,5 +60,13 @@ class ActivityServiceTest {
         var end = Instant.parse("2020-01-02T00:00:00Z");
         assertTrue(service.list(PERSON, start, end).isEmpty());
         assertTrue(service.statistics(PERSON, start, end).isEmpty());
+
+        var result = new ActivityStatisticsTool(service).statistics(PERSON, start, end);
+        assertEquals(true, result.get("success"));
+        assertEquals(List.of(), result.get("data"));
+        assertEquals(Map.of("mode", "NONE", "views", List.of()), result.get("presentation"));
+        var summary = (Map<?, ?>) result.get("summary");
+        assertEquals(0, summary.get("count"));
+        assertEquals("指定时间范围内没有活动记录", summary.get("description"));
     }
 }
