@@ -55,7 +55,7 @@ pnpm.cmd --filter ai-mcp-platform-frontend dev
 
 ## 验证
 
-可复制的聊天测试问句及 App 操作场景见 [实施设计第 16.3 节](./富可视化流式响应第三阶段实施设计.md#163-可直接使用的测试问句)，包含标准入口、时间边界、空结果、筛选分页、继续分析及异常场景。优先用 Q01 验证入口，再通过 AgentScope 执行其余问句。
+可复制的聊天测试问句及 App 操作场景见 [测试问句第 16 节](测试问句.md#16-第三阶段资金流业务问句)，包含标准入口、时间边界、空结果、筛选分页、继续分析及异常场景。先执行月度资金往来总览，再通过 AgentScope 执行其余问句。
 
 ```powershell
 pnpm.cmd --filter ai-mcp-platform-frontend typecheck

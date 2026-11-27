@@ -12,7 +12,7 @@
 - **消息模型**：`Message.parts[]`，TextPart 与 UiSurfacePart 交错 → 图表出现在文字中间
 - **事件协议**：消费 AG-UI 风格 SSE 流（delta / ui / tool / done / error）
 - **渲染器注册表**：内置 Chart / Timeline / RelationGraph / Table 四类，支持第三方注册新类型、覆盖替换渲染实现
-- **数据端点可配置**：默认 `GET /api/results/{dataRef}`，可替换为任意网关
+- **数据端点可配置**：默认 `GET /api/results/{dataRef}?threadId=...&runId=...`，可配置网关路径
 
 ## 2. 快速接入
 
@@ -355,4 +355,4 @@ configure({
 
 - `useConversation` 不含执行日志/错误横幅等业务 UI，需要时参照 frontend/App.vue 自行扩展
 - 后端新增 ViewHint type 时，需同步 `PresentationMapper` 与前端 Renderer
-- MCP server 重启后 Agent 服务 缓存 session 会失效（需重启 Agent 服务），SDK 侧表现为 error 事件
+- MCP Server 重启后先确认其健康状态，再重启 Agent 服务以重建 MCP 连接和工具列表。

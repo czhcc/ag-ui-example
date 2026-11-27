@@ -63,11 +63,12 @@ export function reduceAgentUiEvent(
             finishMessages(state, run, true)
             return state
         case 'TEXT_MESSAGE_START': {
+            const existing = state.messages[event.messageId]
             const message: RichMessage = {
                 id: event.messageId,
                 runId,
                 role: event.role,
-                parts: [{kind: 'text', text: ''}],
+                parts: existing?.runId === runId ? existing.parts : [{kind: 'text', text: ''}],
                 streaming: true,
             }
             state.messages[event.messageId] = message

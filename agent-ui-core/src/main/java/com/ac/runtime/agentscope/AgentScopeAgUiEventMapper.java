@@ -5,6 +5,7 @@ import com.ac.richui.core.event.RichRuntimeEvent;
 import com.ac.richui.core.event.CustomRuntimeEvent;
 import com.ac.richui.core.event.StandardRuntimeEvent;
 import com.ac.richui.core.event.SurfaceCreated;
+import com.ac.richui.core.event.SurfaceUpdated;
 import com.ac.richui.core.text.BoundedText;
 import com.ac.richui.core.text.SensitiveTextSanitizer;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -69,6 +70,9 @@ public final class AgentScopeAgUiEventMapper {
     private Optional<RichRuntimeEvent> custom(String name, Object value) {
         if ("ui.surface.create".equals(name)) {
             return Optional.of(new SurfaceCreated(mapper.convertValue(value, SurfaceSpec.class)));
+        }
+        if ("ui.surface.update".equals(name)) {
+            return Optional.of(new SurfaceUpdated(mapper.convertValue(value, SurfaceSpec.class)));
         }
         if ("ac.rich-ui.tool-result".equals(name) && value instanceof Map<?, ?> source) {
             Map<String, Object> safe = new LinkedHashMap<>();

@@ -81,11 +81,16 @@ test('phase-two question 15.7: same-run tree update', {skip: !enabled, timeout: 
     const updated = events.find(event => event.type === 'CUSTOM' && event.name === 'ui.surface.update')
     assert.ok(created && created.type === 'CUSTOM')
     assert.ok(updated && updated.type === 'CUSTOM')
+    assert.equal(events.filter(event => event.type === 'CUSTOM' && event.name === 'ui.surface.update').length, 1)
+    const updateCall = events.findIndex(event => event.type === 'TOOL_CALL_START' && event.toolCallName === 'ui_update')
+    assert.ok(events.indexOf(created) < updateCall && updateCall < events.indexOf(updated))
     const before = created.value as {surfaceId: string; dataRef: string}
-    const after = updated.value as {surfaceId: string; dataRef: string; revision: number}
+    const after = updated.value as {surfaceId: string; dataRef: string; revision: number;
+        components: Array<{id: string; type: string}>}
     assert.equal(after.surfaceId, before.surfaceId)
     assert.notEqual(after.dataRef, before.dataRef)
     assert.equal(after.revision, 2)
+    assert.deepEqual(after.components.map(({id, type}) => ({id, type})), [{id: 'org-tree', type: 'Tree'}])
     const result = await fetchResult(after.dataRef, {threadId, runId, signal},
         {resultUrl: `${base}/api/results`, headers})
     assert.equal((result.data as unknown[]).length, 3)

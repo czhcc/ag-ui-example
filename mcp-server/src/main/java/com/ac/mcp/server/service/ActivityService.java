@@ -62,7 +62,7 @@ public class ActivityService {
         return store.stream()
                 .filter(it -> it.personId().equals(personId))
                 .filter(it -> start == null || !it.occurredAt().isBefore(start))
-                .filter(it -> end == null || it.occurredAt().isAfter(end))
+                .filter(it -> end == null || !it.occurredAt().isAfter(end))
                 .filter(it -> city == null || city.isBlank() || it.city().equals(city))
                 .toList();
     }
