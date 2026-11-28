@@ -93,6 +93,7 @@ public final class AgUiEventTranslator {
             case "text.message.start" -> startMessage(timestamp);
             case "text.message.content" -> content(string(attributes, "delta", ""), timestamp);
             case "text.message.end" -> endMessage(timestamp);
+            case "text.message.clarification" -> clarification(string(attributes, "delta", ""), timestamp);
             case "tool.call.start" -> List.of(new ToolCallStartEvent(
                     required(attributes, "toolCallId"), required(attributes, "toolName"),
                     messageId, timestamp, null));
@@ -149,6 +150,16 @@ public final class AgUiEventTranslator {
         List<Event> result = new ArrayList<>();
         if (!messageStarted) result.addAll(startMessage(timestamp));
         result.add(new TextMessageContentEvent(messageId, delta, timestamp, null));
+        return result;
+    }
+
+    private List<Event> clarification(String text, long timestamp) {
+        if (!messageStarted) return content(text, timestamp);
+        var result = new ArrayList<>(endMessage(timestamp));
+        String id = messageId + ":clarification";
+        result.add(new TextMessageStartEvent(id, Role.ASSISTANT, timestamp, null));
+        result.add(new TextMessageContentEvent(id, text, timestamp, null));
+        result.add(new TextMessageEndEvent(id, timestamp, null));
         return result;
     }
 

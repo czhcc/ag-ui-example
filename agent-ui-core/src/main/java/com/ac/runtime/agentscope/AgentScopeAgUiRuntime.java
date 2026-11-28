@@ -35,9 +35,15 @@ public final class AgentScopeAgUiRuntime {
     private final AguiAgentAdapter adapter;
     private final AgentScopeAgUiEventMapper events;
     private final RuntimeEventSink sink;
+    private final AgentScopeRunPolicy policy;
     private final ConcurrentMap<RunKey, Subscription> active = new ConcurrentHashMap<>();
 
     public AgentScopeAgUiRuntime(Agent agent, RuntimeEventSink sink, ObjectMapper mapper) {
+        this(agent, sink, mapper, null);
+    }
+
+    public AgentScopeAgUiRuntime(Agent agent, RuntimeEventSink sink, ObjectMapper mapper, AgentScopeRunPolicy policy) {
+        this.policy = policy;
         this.adapter = new AguiAgentAdapter(
                 Objects.requireNonNull(agent, "agent must not be null"),
                 AguiAdapterConfig.builder()
@@ -56,10 +62,22 @@ public final class AgentScopeAgUiRuntime {
     public Mono<Void> execute(AgUiRunAgentInput input, RunScope scope, String authorizedFacts) {
         Objects.requireNonNull(input, "input must not be null");
         Objects.requireNonNull(scope, "scope must not be null");
+        return Mono.defer(() -> executePrepared(input, scope, authorizedFacts));
+    }
+
+    private Mono<Void> executePrepared(AgUiRunAgentInput input, RunScope scope, String authorizedFacts) {
+        var prepared = policy == null ? new AgentScopeRunPolicy.Prepared(input, null, null) : policy.prepare(input, scope);
+        if (prepared.clarification() != null) {
+            sink.publish(scope, new StandardRuntimeEvent("run.started", Map.of()));
+            publishClarification(scope, prepared.clarification());
+            sink.publish(scope, new StandardRuntimeEvent("run.finished", Map.of()));
+            return Mono.empty();
+        }
         RunKey key = RunKey.from(scope);
-        return adapter.run(toAgentScopeInput(input), AgentScopeRuntimeContexts.create(
-                        scope,
-                        event -> events.map(event).ifPresent(mapped -> sink.publish(scope, mapped))))
+        var context = AgentScopeRuntimeContexts.create(scope,
+                event -> events.map(event).ifPresent(mapped -> sink.publish(scope, mapped)), prepared.guard());
+        var run = AgentScopeRuntimeContexts.require(context);
+        return adapter.run(toAgentScopeInput(prepared.input()), context)
                 .doOnSubscribe(subscription -> {
                     Subscription existing = active.putIfAbsent(key, subscription);
                     if (existing != null) {
@@ -68,6 +86,18 @@ public final class AgentScopeAgUiRuntime {
                     }
                 })
                 .doOnNext(event -> {
+                    String clarification = run.clarification();
+                    if (clarification != null) {
+                        switch (event.getType()) {
+                            case TEXT_MESSAGE_START, TEXT_MESSAGE_CONTENT, TEXT_MESSAGE_END -> { return; }
+                            case RUN_FINISHED, RUN_ERROR -> {
+                                publishClarification(scope, clarification);
+                                sink.publish(scope, new StandardRuntimeEvent("run.finished", Map.of()));
+                                return;
+                            }
+                            default -> { }
+                        }
+                    }
                     events.map(event).ifPresent(mapped -> sink.publish(scope, mapped));
                     if (event instanceof io.agentscope.core.agui.event.AguiEvent.RunStarted && !authorizedFacts.isEmpty()) {
                         sink.publish(scope, new StandardRuntimeEvent("text.message.content",
@@ -76,6 +106,10 @@ public final class AgentScopeAgUiRuntime {
                 })
                 .doFinally(signal -> active.remove(key))
                 .then();
+    }
+
+    private void publishClarification(RunScope scope, String clarification) {
+        sink.publish(scope, new StandardRuntimeEvent("text.message.clarification", Map.of("delta", clarification)));
     }
 
     public boolean cancel(RunScope scope) {

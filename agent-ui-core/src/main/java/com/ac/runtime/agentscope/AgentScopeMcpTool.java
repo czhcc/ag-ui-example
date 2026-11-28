@@ -74,7 +74,15 @@ public final class AgentScopeMcpTool implements AgentTool {
         }
         AgentScopeRunContext run = AgentScopeRuntimeContexts.require(param.getRuntimeContext());
         var scope = run.scope().withToolCallId(toolCallId);
-        var arguments = param.getInput();
+        Map<String, Object> arguments;
+        try {
+            arguments = run.authorizeMcp(serverCode, remoteToolName, parameters, param.getInput());
+        } catch (AgentScopeRunPolicy.ClarificationRequired needed) {
+            run.emit("ac.rich-ui.tool-result", Map.of(
+                    "toolCallId", toolCallId, "toolName", exposedName,
+                    "kind", "BUSINESS_FAILURE", "summary", needed.getMessage()));
+            return Mono.just(ToolResultBlock.error(needed.getMessage()));
+        }
         return (scopedInvoker == null ? invoker.call(remoteToolName, arguments)
                 : scopedInvoker.call(remoteToolName, arguments, scope))
                 .map(resultAdapter::adapt)

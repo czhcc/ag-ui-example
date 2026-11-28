@@ -15,8 +15,13 @@ public final class AgentScopeRuntimeContexts {
     }
 
     public static RuntimeContext create(RunScope scope, Consumer<CustomEvent> eventConsumer) {
+        return create(scope, eventConsumer, null);
+    }
+
+    public static RuntimeContext create(RunScope scope, Consumer<CustomEvent> eventConsumer,
+                                        AgentScopeRunPolicy.McpGuard guard) {
         Objects.requireNonNull(scope, "scope must not be null");
-        AgentScopeRunContext run = new AgentScopeRunContext(scope, eventConsumer);
+        AgentScopeRunContext run = new AgentScopeRunContext(scope, eventConsumer, guard);
         return RuntimeContext.builder()
                 .sessionId(scope.threadId())
                 .userId(scope.userId())

@@ -26,7 +26,7 @@ public class ActivityStatisticsTool {
                 : McpResults.recommended(McpResults.view("city-stat", "chart", "bar", "各城市活动次数", "按城市汇总",
                         Map.of("category", "city", "value", "count"), Map.of(), 10,
                         McpResults.drillDown("city", "深入分析该城市",
-                                "深入分析 {personId} 在 {city} 的活动情况，展示活动明细时间线")));
+                                "深入分析 {personId} 在 {city} 的活动情况，展示活动明细时间线。沿用此图时间范围 {startTime} 至 {endTime}。")));
         return McpResults.success(data,
                 McpResults.summary(data.size(), data.size(), false,
                         empty ? "指定时间范围内没有活动记录"
