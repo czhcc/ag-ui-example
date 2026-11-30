@@ -12,6 +12,7 @@ import com.ac.mcp.contract.presentation.TimelineMapping;
 import com.ac.mcp.contract.presentation.TreeMapping;
 import com.ac.mcp.contract.presentation.ViewHint;
 import com.ac.mcp.contract.result.McpResult;
+import com.ac.richui.core.text.SensitiveTextSanitizer;
 
 import java.lang.reflect.Array;
 import java.lang.reflect.RecordComponent;
@@ -24,11 +25,43 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 /**
  * 校验结果的每行数据、视图字段映射及各视图要求的字段类型。
  */
 public final class PresentationValidator {
+    private static final Pattern SAFE_VIEW_ID = Pattern.compile("(?=.*[A-Za-z0-9])[A-Za-z0-9._:-]{1,120}");
+    private static final SensitiveTextSanitizer SANITIZER = new SensitiveTextSanitizer();
+
+    /** Select stable identifiers from the entire result before applying a display budget. */
+    public static List<ViewHint> selectableViews(McpResult<?> result) {
+        var views = result.presentation().views();
+        var seen = new HashSet<String>();
+        var duplicates = new HashSet<String>();
+        for (ViewHint view : views) {
+            if (!seen.add(view.id())) {
+                duplicates.add(view.id());
+            }
+        }
+        if (!result.success()) {
+            return List.of();
+        }
+        return views.stream()
+                .filter(view -> safeViewId(view.id()) && !duplicates.contains(view.id()))
+                .toList();
+    }
+
+    public ViewHint requireView(McpResult<?> result, String viewId) {
+        return selectableViews(result).stream()
+                .filter(view -> view.id().equals(viewId))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Invalid or unavailable view"));
+    }
+
+    private static boolean safeViewId(String id) {
+        return id != null && SAFE_VIEW_ID.matcher(id).matches() && id.equals(SANITIZER.sanitize(id));
+    }
 
     /**
      * 验证结果数据是否满足指定视图的渲染要求。

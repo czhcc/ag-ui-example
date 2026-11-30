@@ -36,13 +36,19 @@ class McpAppServiceTest {
         catalog.register("server", "query", "Query", Map.of("type", "object", "properties", Map.of(
                 "analysisId", Map.of("type", "string"), "accountId", Map.of("type", "string")), "required", List.of("analysisId")),
                 Map.of("ui", Map.of("visibility", List.of("app"))), true);
-        catalog.transport("server", new McpAppTransport() {
+        catalog.register("knowledge", "kg_fund_flow_graph", "Fund Flow", Map.of("type", "object"),
+                Map.of("ui", Map.of("resourceUri", "ui://app/v1/index.html")), true);
+        catalog.register("knowledge", "query", "Query", Map.of("type", "object", "properties", Map.of(
+                "analysisId", Map.of("type", "string"))), Map.of("ui", Map.of("visibility", List.of("app"))), true);
+        var transport = new McpAppTransport() {
             public Map<String, Object> readResource(String uri) { return Map.of("contents", List.of(Map.of("uri", uri, "mimeType", "text/html;profile=mcp-app", "text", html.get()))); }
             public Map<String, Object> callTool(String name, Map<String, Object> args, AccessSubject subject) {
                 assertEquals(owner, subject); calls.incrementAndGet();
                 return Map.of("structuredContent", result(), "content", List.of(Map.of("type", "text", "text", "Result")));
             }
-        });
+        };
+        catalog.transport("server", transport);
+        catalog.transport("knowledge", transport);
         var resources = new McpAppResourceService(catalog, json);
         Clock testClock = Clock.fixed(Instant.now(), ZoneOffset.UTC);
         service = new McpAppService(catalog, resources, new InMemoryMcpAppInstanceStore(testClock),
@@ -110,8 +116,8 @@ class McpAppServiceTest {
         String sampleApp = createTransactionApp();
         var scope = new RunScope("tenant", "user", "thread", "new", null);
         var followups = new McpAppFollowups(service);
-        service.context(sampleApp, owner, Map.of("selectedEntityIds", List.of("account")));
-        String ref = (String) service.followup(sampleApp, owner, "Analyze selection").get("appFollowupRef");
+        String receipt = choose(sampleApp, "account");
+        String ref = ticket(sampleApp, receipt);
         var first = followups.prepare(new AgUiRunInputDecoder(json).decode(json.readTree("""
                 {"threadId":"thread","runId":"new","messages":[{"id":"q","role":"user","content":"Analyze selection"}],
                  "forwardedProps":{"appFollowupRef":"%s"}}
@@ -124,7 +130,8 @@ class McpAppServiceTest {
                 {"threadId":"thread","runId":"new","messages":[{"id":"q","role":"user",
                   "content":"请解释所选账户涉及的人民币和美元交易，分别列举金额，不要直接把不同币种相加，也不要在没有汇率依据时给出折算合计。"}]}
                 """));
-        var recalled = followups.prepare(later, scope);
+        assertTrue(followups.prepare(later, scope).needsSelection());
+        var recalled = followups.prepare(withReceipt(later, receipt), scope);
         assertEquals(first.facts(), recalled.facts());
         assertTrue(recalled.input().context().getFirst().value().contains("CHF OUT: 1 transactions, 218.125"));
         assertThrows(McpAppException.class, () -> service.consumeFollowupData(ref, scope));
@@ -133,29 +140,74 @@ class McpAppServiceTest {
                 {"threadId":"thread","runId":"new","messages":[{"id":"q","role":"user","content":"今天的天气如何？"}]}
                 """));
         assertEquals("", followups.prepare(unrelated, scope).facts());
-        assertTrue(service.recallSelectedTransactions(new RunScope("tenant", "other", "thread", "new", null)).isEmpty());
-        assertTrue(service.recallSelectedTransactions(new RunScope("tenant", "user", "other", "new", null)).isEmpty());
+        assertTrue(service.recallSelectedTransactions(new RunScope("tenant", "other", "thread", "new", null), receipt).isEmpty());
+        assertTrue(service.recallSelectedTransactions(new RunScope("tenant", "user", "other", "new", null), receipt).isEmpty());
 
-        service.context(sampleApp, owner, Map.of("selectedEntityIds", List.of("peer")));
-        String changed = (String) service.followup(sampleApp, owner, "Analyze another selection").get("appFollowupRef");
+        String peer = choose(sampleApp, "peer");
+        String changed = ticket(sampleApp, peer);
         service.consumeFollowupData(changed, scope);
-        assertTrue(followups.prepare(later, scope).facts().contains("CHF 转入：218.125"));
-        assertFalse(followups.prepare(later, scope).facts().contains("CHF 转出：218.125"));
+        assertTrue(followups.prepare(withReceipt(later, peer), scope).facts().contains("CHF 转入：218.125"));
+        assertFalse(followups.prepare(withReceipt(later, peer), scope).facts().contains("CHF 转出：218.125"));
 
         allowed.set(false);
         assertEquals("APP_NOT_ALLOWED", assertThrows(McpAppException.class,
-                () -> followups.prepare(later, scope)).code());
+                () -> followups.prepare(withReceipt(later, peer), scope)).code());
     }
 
     @Test void rememberedFactsCannotReadAReplacedGraph() {
         String sampleApp = createTransactionApp();
         var scope = new RunScope("tenant", "user", "thread", "new", null);
-        service.context(sampleApp, owner, Map.of("selectedEntityIds", List.of("account")));
-        String ref = (String) service.followup(sampleApp, owner, "Analyze selection").get("appFollowupRef");
+        String receipt = choose(sampleApp, "account");
+        String ref = ticket(sampleApp, receipt);
         service.consumeFollowupData(ref, scope);
         service.invoke(sampleApp, owner, "new-graph", 1, "query", Map.of("analysisId", "analysis"));
         assertEquals("APP_FOLLOWUP_INVALID", assertThrows(McpAppException.class,
-                () -> service.recallSelectedTransactions(scope)).code());
+                () -> service.recallSelectedTransactions(scope, receipt)).code());
+    }
+
+    @Test void switchingBackNeverRestoresAnEarlierTicketOrRememberedSelection() {
+        String graph = createTransactionApp();
+        var scope = new RunScope("tenant", "user", "thread", "new", null);
+        assertThrows(McpAppException.class, () -> service.followup(graph, owner, "Unsynchronized selection"));
+        String first = choose(graph, "account");
+        assertEquals(first, choose(graph, "account"));
+        String unused = ticket(graph, first);
+        service.consumeFollowupData(ticket(graph, first), scope);
+        assertTrue(service.recallSelectedTransactions(scope, first).isPresent());
+        Map<String, Object> stale = selectionRequest(graph, "account");
+        choose(graph, "peer");
+        assertThrows(McpAppException.class, () -> service.context(graph, owner, stale));
+        assertThrows(McpAppException.class, () -> ticket(graph, first));
+        assertThrows(McpAppException.class, () -> service.consumeFollowupData(unused, scope));
+        assertThrows(McpAppException.class, () -> service.recallSelectedTransactions(scope, first));
+        String again = choose(graph, "account");
+        assertNotEquals(first, again);
+        assertThrows(McpAppException.class, () -> service.consumeFollowupData(unused, scope));
+        assertThrows(McpAppException.class, () -> service.recallSelectedTransactions(scope, first));
+        assertThrows(McpAppException.class, () -> service.recallSelectedTransactions(scope, again));
+        assertTrue(service.consumeFollowupData(ticket(graph, again), scope).facts().contains("CHF 转出：218.125"));
+        assertTrue(service.recallSelectedTransactions(scope, again).isPresent());
+        service.close(graph, owner);
+        assertThrows(McpAppException.class, () -> service.recallSelectedTransactions(scope, again));
+    }
+
+    private Map<String, Object> selectionRequest(String id, String account) {
+        var snapshot = service.snapshot(id, owner);
+        return Map.of("selectedEntityIds", List.of(account), "expectedRevision", snapshot.get("revision"),
+                "expectedSelectionRevision", snapshot.get("selectionRevision"), "expectedGraphRef", snapshot.get("resultRef"));
+    }
+
+    private String choose(String id, String account) {
+        return (String) service.context(id, owner, selectionRequest(id, account)).get("selectionReceipt");
+    }
+
+    private String ticket(String id, String receipt) {
+        return (String) service.followup(id, owner, "Analyze selection", receipt).get("appFollowupRef");
+    }
+
+    private com.ac.agui.protocol.AgUiRunAgentInput withReceipt(com.ac.agui.protocol.AgUiRunAgentInput input, String receipt) {
+        return new com.ac.agui.protocol.AgUiRunAgentInput(input.threadId(), input.runId(), input.parentRunId(),
+                input.state(), input.messages(), input.tools(), input.context(), Map.of("appSelectionReceipt", receipt), input.resume());
     }
 
     private String createTransactionApp() {
@@ -165,7 +217,7 @@ class McpAppServiceTest {
                         Map.of("id", "one", "source", "account", "target", "peer", "currency", "CHF", "amount", "218.125"),
                         Map.of("id", "two", "source", "other", "target", "account", "currency", "CAD", "amount", "7.50"),
                         Map.of("id", "unrelated", "source", "elsewhere", "target", "other", "currency", "CAD", "amount", "999.00")));
-        var identity = new ToolIdentity("server", "entry");
+        var identity = new ToolIdentity("knowledge", "kg_fund_flow_graph");
         var raw = new RawToolResult(false, Map.of("data", graph), "Graph");
         return (String) service.create(origin, identity, Map.of("scope", "alternate"),
                 processor.process(origin, identity, raw), raw).orElseThrow().get("appInstanceId");

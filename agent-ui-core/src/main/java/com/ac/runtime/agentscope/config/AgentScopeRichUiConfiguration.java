@@ -98,8 +98,9 @@ public class AgentScopeRichUiConfiguration {
     @ConditionalOnMissingBean(AgentScopeAgUiRuntime.class)
     AgentScopeAgUiRuntime agentScopeAgUiRuntime(
             Agent agent, RuntimeEventSink events, ObjectMapper mapper,
-            ObjectProvider<com.ac.runtime.agentscope.AgentScopeRunPolicy> policy) {
-        return new AgentScopeAgUiRuntime(agent, events, mapper, policy.getIfAvailable());
+            ObjectProvider<com.ac.runtime.agentscope.AgentScopeRunPolicy> policy,
+            ObjectProvider<io.agentscope.core.model.Model> model) {
+        return new AgentScopeAgUiRuntime(agent, events, mapper, policy.getIfAvailable(), model.getIfAvailable());
     }
 
     @Bean

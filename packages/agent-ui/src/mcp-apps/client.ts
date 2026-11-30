@@ -3,6 +3,7 @@ export interface McpAppsOptions {
   sandboxUrl: string
   headers?: () => Record<string, string>
   onFollowup?: (intent: McpAppFollowup) => Promise<void>
+  onSelection?: (instanceId: string, threadId: string, receipt: string | null, pending: boolean) => void
   isBusy?: () => boolean
 }
 let options: McpAppsOptions | undefined

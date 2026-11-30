@@ -23,13 +23,14 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class AgentScopeContextDeliveryTest {
     @Test
-    void retainsAuthoritativeTextWhenTheModelOmitsDirections() throws Exception {
-        String incomplete = "按币种列出：3.12、4.25。";
+    void retainsAuthoritativeTextAndShowsOnlyTheModelsVerifiedChoice() throws Exception {
+        String choice = "ROWS";
         Model model = new Model() {
             public String getModelName() { return "omits-directions"; }
             public Flux<ChatResponse> stream(List<Msg> messages, List<ToolSchema> tools, GenerateOptions options) {
+                assertTrue(tools == null || tools.isEmpty());
                 return Flux.just(ChatResponse.builder().id("reply")
-                        .content(List.of(TextBlock.builder().text(incomplete).build())).build());
+                        .content(List.of(TextBlock.builder().text(choice).build())).build());
             }
         };
         ObjectMapper mapper = new ObjectMapper();
@@ -44,7 +45,8 @@ class AgentScopeContextDeliveryTest {
                 + "\n按币种、方向的小计\n- NZD 转入：3.12\n- NZD 转出：4.25";
         try (var agent = ReActAgent.builder().name("output-probe").model(model)
                 .stateStore(new InMemoryAgentStateStore()).build()) {
-            new AgentScopeAgUiRuntime(agent, events, mapper).execute(input, scope, facts).block(Duration.ofSeconds(10));
+            new AgentScopeAgUiRuntime(agent, events, mapper, null, model)
+                    .executeFollowup(input, scope, "同币种不同方向的授权样本", facts).block(Duration.ofSeconds(10));
             List<String> frames = events.open(scope, null).map(AgUiRunStateStore.EncodedEvent::data)
                     .collectList().block(Duration.ofSeconds(10));
             var decoded = new ArrayList<com.fasterxml.jackson.databind.JsonNode>();
@@ -54,9 +56,49 @@ class AgentScopeContextDeliveryTest {
             assertEquals(1, decoded.stream().filter(e -> "RUN_FINISHED".equals(e.path("type").asText())).count());
             var text = decoded.stream().filter(e -> "TEXT_MESSAGE_CONTENT".equals(e.path("type").asText()))
                     .map(e -> e.path("delta").asText()).toList();
-            assertEquals(List.of(facts + "\n\n模型解读\n", incomplete), text);
+            assertEquals(facts, text.getFirst());
+            assertTrue(text.getLast().contains("逐笔方向均相对于所选账户"));
+            assertFalse(text.getLast().contains(choice));
             assertEquals(1, decoded.stream().filter(e -> "TEXT_MESSAGE_START".equals(e.path("type").asText())).count());
             assertEquals(1, decoded.stream().filter(e -> "TEXT_MESSAGE_END".equals(e.path("type").asText())).count());
+        }
+    }
+
+    @Test
+    void rejectsUnverifiedFreeTextWithoutPublishingItOrSendingItToLaterTurns() throws Exception {
+        String unverified = "无依据结论：给出没有提供的数值";
+        List<List<Msg>> requests = new ArrayList<>();
+        Model model = new Model() {
+            public String getModelName() { return "followup-probe"; }
+            public Flux<ChatResponse> stream(List<Msg> messages, List<ToolSchema> tools, GenerateOptions options) {
+                requests.add(List.copyOf(messages));
+                return Flux.just(ChatResponse.builder().id("reply-" + requests.size()).content(List.of(
+                        TextBlock.builder().text(requests.size() == 1 ? unverified : "SCOPE").build())).build());
+            }
+        };
+        var mapper = new ObjectMapper();
+        var events = new AgUiEventStream(mapper, Duration.ofMinutes(2), 64, 128);
+        try (var agent = ReActAgent.builder().name("regular-agent").model(model)
+                .stateStore(new InMemoryAgentStateStore()).build()) {
+            var runtime = new AgentScopeAgUiRuntime(agent, events, mapper, null, model);
+            for (int attempt = 1; attempt <= 2; attempt++) {
+                String run = "round-" + attempt;
+                var input = new AgUiRunInputDecoder(mapper).decode(mapper.readTree("""
+                        {"threadId":"thread","runId":"%s","messages":[
+                          {"id":"question","role":"user","content":"请说明样本覆盖的范围。"}]}
+                        """.formatted(run)));
+                var scope = new RunScope("tenant", "user", "thread", run, null);
+                events.register(scope, input, run);
+                runtime.executeFollowup(input, scope, "本轮授权取样", "已核对的交易样本").block(Duration.ofSeconds(10));
+                List<String> frames = events.open(scope, null).map(AgUiRunStateStore.EncodedEvent::data)
+                        .collectList().block(Duration.ofSeconds(10));
+                assertTrue(frames.stream().anyMatch(frame -> frame.contains("已核对的交易样本")));
+                assertFalse(frames.stream().anyMatch(frame -> frame.contains(unverified)));
+                var terminal = mapper.readTree(frames.getLast()).path("type").asText();
+                assertEquals(attempt == 1 ? "RUN_ERROR" : "RUN_FINISHED", terminal);
+                if (attempt == 2) assertTrue(frames.stream().anyMatch(frame -> frame.contains("样本仅覆盖")));
+            }
+            assertTrue(requests.getLast().stream().noneMatch(m -> m.getTextContent().contains(unverified)));
         }
     }
 

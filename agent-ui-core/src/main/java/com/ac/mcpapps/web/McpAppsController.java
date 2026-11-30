@@ -37,11 +37,11 @@ public final class McpAppsController {
                 call.expectedRevision(), call.toolName(), call.arguments() == null ? Map.of() : call.arguments()));
     }
     @PostMapping("/{id}/context") public Mono<ResponseEntity<?>> context(@PathVariable("id") String id, @RequestBody Map<String, Object> context, ServerHttpRequest request) {
-        var subject = subjects.resolve(request); return response(() -> { apps.context(id, subject, context); return Map.of(); });
+        var subject = subjects.resolve(request); return response(() -> apps.context(id, subject, context));
     }
-    public record Followup(String question) {}
+    public record Followup(String question, String selectionReceipt) {}
     @PostMapping("/{id}/followups") public Mono<ResponseEntity<?>> followup(@PathVariable("id") String id, @RequestBody Followup followup, ServerHttpRequest request) {
-        var subject = subjects.resolve(request); return response(() -> apps.followup(id, subject, followup.question()));
+        var subject = subjects.resolve(request); return response(() -> apps.followup(id, subject, followup.question(), followup.selectionReceipt()));
     }
     @DeleteMapping("/{id}") public Mono<ResponseEntity<?>> close(@PathVariable("id") String id, ServerHttpRequest request) {
         var subject = subjects.resolve(request); return response(() -> { apps.close(id, subject); return Map.of(); });

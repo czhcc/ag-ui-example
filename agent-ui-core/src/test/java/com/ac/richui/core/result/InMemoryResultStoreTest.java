@@ -4,6 +4,7 @@ import com.ac.mcp.contract.presentation.PresentationHint;
 import com.ac.mcp.contract.result.McpResult;
 import com.ac.richui.core.context.AccessSubject;
 import com.ac.richui.core.context.RunScope;
+import com.ac.richui.core.observation.DefaultObservationBuilder;
 import com.ac.richui.core.tool.ToolIdentity;
 import java.time.Clock;
 import java.time.Duration;
@@ -11,11 +12,13 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** 验证内存结果存储的访问控制、过期和容量限制。 */
 class InMemoryResultStoreTest {
@@ -23,6 +26,23 @@ class InMemoryResultStoreTest {
     private final ToolIdentity tool = new ToolIdentity("crm", "search");
     private final McpResult<?> result = McpResult.success(
             Map.of("name", "Alice"), null, PresentationHint.none(), null);
+
+    @Test
+    void preservesTheOriginalReviewReferenceOnlyFromTheBuiltInGenerator() {
+        var original = UUID.fromString("f15aff23-daa6-44ad-abcc-19433039937e");
+        var generator = new UuidResultReferenceGenerator(() -> original);
+        var store = new InMemoryResultStore(Duration.ofMinutes(5), 10, generator, Clock.systemUTC());
+        var builder = new DefaultObservationBuilder();
+        var reference = store.save(scope, tool, result);
+        assertTrue(builder.buildFromStore(scope, tool, reference, store).content()
+                .lines().anyMatch(line -> line.equals("resultRef: result_" + original)));
+        var custom = new InMemoryResultStore(Duration.ofMinutes(5), 10, generator::next, Clock.systemUTC());
+        var customReference = custom.save(scope, tool, result);
+        assertEquals(reference, customReference);
+        assertThrows(IllegalArgumentException.class, () -> builder.buildFromStore(scope, tool, customReference, custom));
+        assertThrows(ResultAccessDeniedException.class, () -> builder.buildFromStore(
+                new RunScope("tenant-a", "different-user", "thread-a", "run-a", "call-a"), tool, reference, store));
+    }
 
     @Test
     void requiresSubjectAndExactRunOwnership() {

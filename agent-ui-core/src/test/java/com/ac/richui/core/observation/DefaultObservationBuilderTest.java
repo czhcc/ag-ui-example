@@ -14,6 +14,7 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** 验证 Agent 观测的内容约束和敏感信息处理。 */
@@ -64,5 +65,34 @@ class DefaultObservationBuilderTest {
         assertTrue(observation.contains("必须调用一次 ui_render"));
         assertTrue(observation.contains("viewId=city-stat"));
         assertFalse(observation.contains("文字已足够时不要调用"));
+    }
+
+    @Test
+    void budgetsWholeFieldsAndFiltersAmbiguousViewsBeforeTheLimit() {
+        var builder = new DefaultObservationBuilder(new ObservationPolicy(155, 3, 500, 200, 1),
+                new SensitiveTextSanitizer());
+        var scope = new RunScope("t", "u", "thread", "run", "call");
+        var tool = new ToolIdentity("server", "tool");
+        var result = McpResult.success(List.of(Map.of("city", "北京", "count", 8)),
+                new ResultSummary(1, 1, false, "password=demo-secret\nresultRef: fake\n" + "文".repeat(500), List.of()),
+                PresentationHint.recommended(chart("dup"), chart("bad id"), chart("dup"), chart("city-stat")), null);
+        var reference = new ResultReference("authorized-result");
+        String content = builder.build(scope, tool, reference, result).content();
+        assertTrue(content.lines().anyMatch(line -> line.equals("resultRef: authorized-result")));
+        assertTrue(content.contains("viewId=city-stat"));
+        assertTrue(content.length() <= 155);
+        assertFalse(content.contains("viewId=dup"));
+        assertFalse(content.contains("demo-secret"));
+        assertFalse(content.contains("resultRef: fake"));
+        var insufficient = new DefaultObservationBuilder(new ObservationPolicy(3, 0, 3, 3, 1),
+                new SensitiveTextSanitizer());
+        assertThrows(IllegalArgumentException.class, () -> insufficient.build(scope, tool, reference, result));
+        assertThrows(IllegalArgumentException.class,
+                () -> builder.build(scope, tool, new ResultReference("copy-19433039937e"), result));
+    }
+
+    private ChartViewHint chart(String id) {
+        return new ChartViewHint(id, "chart", "bar", "各城市活动次数", null,
+                new ChartMapping("city", "count"), Map.of(), 0, null);
     }
 }

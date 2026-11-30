@@ -3,6 +3,7 @@ package com.ac.richui.mcp;
 import com.ac.mcp.contract.result.McpResult;
 import com.ac.richui.core.context.RunScope;
 import com.ac.richui.core.observation.AgentObservation;
+import com.ac.richui.core.observation.DefaultObservationBuilder;
 import com.ac.richui.core.observation.ObservationBuilder;
 import com.ac.richui.core.result.ResultReference;
 import com.ac.richui.core.result.ResultStore;
@@ -78,7 +79,9 @@ public final class DefaultRichToolResultProcessor implements RichToolResultProce
     private ProcessedToolResult stored(ProcessedToolResult.Kind kind, RunScope scope,
                                        ToolIdentity tool, McpResult<?> result) {
         ResultReference reference = resultStore.save(scope, tool, result);
-        AgentObservation observation = observations.build(scope, tool, reference, result);
+        AgentObservation observation = observations instanceof DefaultObservationBuilder builder
+                ? builder.buildFromStore(scope, tool, reference, resultStore)
+                : observations.build(scope, tool, reference, result);
         String publicSummary = result.success()
                 ? result.summary() == null ? "" : result.summary().description()
                 : result.error() == null ? "" : result.error().message();

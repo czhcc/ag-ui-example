@@ -20,7 +20,13 @@ public final class AgentScopeAgUiRunHandler implements AgUiRunHandler {
     public Mono<Void> execute(AgUiRunAgentInput input, RunScope scope) {
         if (followups == null) return runtime.execute(input, scope);
         var prepared = followups.prepare(input, scope);
-        return runtime.execute(prepared.input(), scope, prepared.facts());
+        if (prepared.needsSelection()) {
+            return runtime.clarify(scope, "请在应用中确认当前账户，再从「继续分析」发起请求。");
+        }
+        if (!prepared.facts().isEmpty()) {
+            return runtime.executeFollowup(prepared.input(), scope, prepared.modelContext(), prepared.facts());
+        }
+        return runtime.execute(prepared.input(), scope);
     }
 
     @Override

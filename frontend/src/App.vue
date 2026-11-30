@@ -32,10 +32,15 @@ const isSending = ref(false)
 const errorMessage = ref('')
 const controller = ref<AbortController | null>(null)
 const list = ref<HTMLElement | null>(null)
+const appSelections = new Map<string, {threadId: string; receipt: string | null; pending: boolean}>()
 configureMcpApps({
   sandboxUrl: import.meta.env.VITE_MCP_APP_SANDBOX_URL || 'http://localhost:5174/proxy.html',
   headers: () => identityHeaders.value,
   isBusy: () => isSending.value,
+  onSelection: (instanceId, threadId, receipt, pending) => {
+    if (receipt || pending) appSelections.set(instanceId, {threadId, receipt, pending})
+    else appSelections.delete(instanceId)
+  },
   onFollowup: async intent => {
     if (intent.threadId !== threadId.value || isSending.value) throw new Error('APP_SESSION_BUSY')
     await send(intent.question, intent)
@@ -92,6 +97,8 @@ async function send(contentOverride?: string, appIntent?: {appFollowupRef: strin
     parts: [{kind: 'text', text: ''}],
   })
   messages.value.push(user, reply)
+  const selections = [...appSelections.values()].filter(selection => selection.threadId === threadId.value)
+  const appSelectionReceipt = selections.length === 1 && !selections[0]?.pending ? selections[0]?.receipt : undefined
   const request: RunAgentInput = {
     threadId: threadId.value,
     runId,
@@ -105,6 +112,7 @@ async function send(contentOverride?: string, appIntent?: {appFollowupRef: strin
       timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       clientName: '@ac/agent-ui',
       ...(appIntent ? {appFollowupRef: appIntent.appFollowupRef} : {}),
+      ...(!appIntent && appSelectionReceipt ? {appSelectionReceipt} : {}),
     },
     resume: [],
   }

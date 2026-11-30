@@ -31,6 +31,10 @@ record ActivityTimeWindow(Instant start, Instant end) {
             Pattern.CASE_INSENSITIVE);
     private static final Pattern END = Pattern.compile("(?:结束(?:时间|日期)?|截止(?:时间|日期)?|endTime|截至|到|至)\\s*(?:[:：=]|为|是)?\\s*$",
             Pattern.CASE_INSENSITIVE);
+    private static final Pattern PARAMETER_SYNTAX = Pattern.compile(
+            "(?i)开始时间|起始时间|结束时间|截止时间|startTime|endTime|北京时间|协调世界时|UTC|包含两个端点"
+                    + "|(?-i:\\b[A-Z][A-Z0-9_]*-[A-Z0-9_-]+\\b)|\\b(?:to|through)\\b|[从自至到为是]");
+    private static final Pattern PARAMETER_DELIMITERS = Pattern.compile("[\\s=:：,，、。()（）/~～—–-]*");
 
     record Bounds(Instant start, Instant end, boolean mentioned, boolean invalid) {
         ActivityTimeWindow window() {
@@ -45,6 +49,29 @@ record ActivityTimeWindow(Instant start, Instant end) {
     }
 
     private record DatePart(int from, int to, Instant start, Instant end) {}
+
+    static boolean explicitEndpoints(String text) {
+        return text.contains("startTime") && text.contains("endTime");
+    }
+
+    static int firstTimeOffset(String text) {
+        var dates = DATE.matcher(text);
+        var relative = RELATIVE.matcher(text);
+        int date = dates.find() ? dates.start() : text.length();
+        int rel = relative.find() ? relative.start() : text.length();
+        return Math.min(date, rel) == text.length() ? -1 : Math.min(date, rel);
+    }
+
+    /** A neighboring sentence or follow-up is usable only if it is a standalone time parameter. */
+    static boolean parameterFragment(String text) {
+        var dates = DATE.matcher(text);
+        var relative = RELATIVE.matcher(text);
+        if (!dates.find() && !relative.find()) return false;
+        String remaining = DATE.matcher(text).replaceAll("");
+        remaining = RELATIVE.matcher(remaining).replaceAll("");
+        remaining = PARAMETER_SYNTAX.matcher(remaining).replaceAll("");
+        return PARAMETER_DELIMITERS.matcher(remaining).matches();
+    }
 
     static Bounds read(String text, ZoneId zone, Clock clock) {
         var dates = DATE.matcher(text);

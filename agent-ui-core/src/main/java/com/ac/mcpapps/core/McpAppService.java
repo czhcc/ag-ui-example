@@ -30,7 +30,7 @@ public final class McpAppService {
             return new SelectionThread(scope.tenantId(), scope.userId(), scope.threadId());
         }
     }
-    private record RememberedSelection(String instanceId, String resultRef, List<String> accountIds, Instant expiresAt) {}
+    private record RememberedSelection(String instanceId, McpAppInstance.AccountSelection selection, Instant expiresAt) {}
     public record FollowupData(String modelContext, String facts) {}
     public McpAppService(McpAppCatalog catalog, McpAppResourceService resources, McpAppInstanceStore instances,
                          McpAppPolicy policy, ResultStore results, RichToolResultProcessor processor,
@@ -80,6 +80,7 @@ public final class McpAppService {
             value.put("status", app.status); value.put("expiresAt", app.expiresAt.toString());
             value.put("grantedTools", app.grantedTools.stream()
                     .filter(t -> policy.allows(subject, app.server, t)).sorted().toList());
+            if (isFundFlow(app)) value.put("selectionRevision", app.selectionRevision);
             return value;
         });
     }
@@ -136,21 +137,35 @@ public final class McpAppService {
                 // Detail pages are not graph snapshots: retain the current graph for later selection and filters.
                 if (mapper.valueToTree(raw.structuredContent()).path("data").has("nodes")) {
                     app.latestRef = ref; app.latestScope = queryScope; app.latestResult = wire(raw);
+                    if (isFundFlow(app)) invalidateSelection(app);
                 }
                 app.revision++;
             }
-            Map<String, Object> response = Map.of("invocationId", invocationId, "revision", app.revision,
-                    "resultRef", ref, "result", wire(raw));
+            var response = new LinkedHashMap<String, Object>(Map.of("invocationId", invocationId,
+                    "revision", app.revision, "resultRef", ref, "result", wire(raw)));
+            if (isFundFlow(app)) {
+                response.put("selectionRevision", app.selectionRevision);
+                response.put("graphRef", app.latestRef);
+            }
             // Bound both count and aggregate bytes of idempotency responses.
             if (app.requests.size() >= 4) app.requests.remove(app.requests.keySet().iterator().next());
             app.requests.put(requestId, new McpAppInstance.CachedCall(fingerprint, response));
             return immutable(response);
         });
     }
-    public void context(String id, AccessSubject subject, Map<String, Object> context) {
-        bounded(context, 8192);
-        instances.update(id, app -> {
+    public Map<String, Object> context(String id, AccessSubject subject, Map<String, Object> requested) {
+        bounded(requested, 8192);
+        return instances.update(id, app -> {
             authorize(app, subject, true);
+            var context = new LinkedHashMap<>(requested);
+            if (isFundFlow(app)) {
+                Object graph = context.remove("expectedGraphRef");
+                long revision = revision(context.remove("expectedRevision"));
+                long selectionRevision = revision(context.remove("expectedSelectionRevision"));
+                if (revision != app.revision || selectionRevision != app.selectionRevision || !app.latestRef.equals(graph)) {
+                    throw error("APP_REVISION_CONFLICT");
+                }
+            }
             if (!Set.of("selectedEntityIds", "filterSummary", "question").containsAll(context.keySet())) throw error("APP_CONTEXT_INVALID");
             if (context.containsKey("selectedEntityIds")) {
                 if (!(context.get("selectedEntityIds") instanceof List<?> ids) || ids.size() > 50
@@ -158,17 +173,48 @@ public final class McpAppService {
             }
             for (String key : List.of("filterSummary", "question"))
                 if (context.containsKey(key) && !(context.get(key) instanceof String)) throw error("APP_CONTEXT_INVALID");
-            app.context = immutable(context); return null;
+            if (!isFundFlow(app)) {
+                app.context = immutable(context);
+                return Map.of();
+            }
+            var selected = mapper.valueToTree(context).path("selectedEntityIds");
+            var ids = new TreeSet<String>();
+            selected.forEach(value -> ids.add(value.asText()));
+            List<String> accounts = List.copyOf(ids);
+            var current = app.selection;
+            if (current != null && !current.accountIds().equals(accounts)) invalidateSelection(app);
+            if (!accounts.isEmpty() && app.selection == null) {
+                if (current == null) app.selectionRevision++;
+                app.selection = new McpAppInstance.AccountSelection(app.selectionRevision, app.id + ":" + UUID.randomUUID(),
+                        app.latestRef, app.latestScope, accounts);
+            }
+            app.context = immutable(context);
+            if (app.selection == null) return Map.of("selectionRevision", app.selectionRevision);
+            return Map.of("selectionRevision", app.selectionRevision, "selectionReceipt", app.selection.receipt());
         });
     }
+
+    private long revision(Object value) {
+        if (!(value instanceof Integer || value instanceof Long)) throw error("APP_REVISION_CONFLICT");
+        return ((Number) value).longValue();
+    }
+
     public Map<String, Object> followup(String id, AccessSubject subject, String question) {
+        return followup(id, subject, question, null);
+    }
+
+    public Map<String, Object> followup(String id, AccessSubject subject, String question, String selectionReceipt) {
         text(question, 4000);
         return instances.update(id, app -> {
             authorize(app, subject, true);
+            if (isFundFlow(app) && (app.selection == null || !app.selection.receipt().equals(selectionReceipt))) {
+                throw error("APP_FOLLOWUP_INVALID");
+            }
             app.followups.entrySet().removeIf(e -> !e.getValue().expiresAt().isAfter(clock.instant()));
             if (app.followups.size() >= 8) throw error("APP_RATE_LIMITED");
             String token = UUID.randomUUID().toString();
-            app.followups.put(token, new McpAppInstance.Followup(clock.instant().plusSeconds(120), question, app.context, app.revision));
+            app.followups.put(token, new McpAppInstance.Followup(clock.instant().plusSeconds(120),
+                    question, app.context, app.revision, app.selection));
             return Map.of("appFollowupRef", id + ":" + token, "threadId", app.origin.threadId(), "parentRunId", app.origin.runId());
         });
     }
@@ -185,18 +231,23 @@ public final class McpAppService {
             authorize(app, subject, true);
             if (!app.origin.threadId().equals(newScope.threadId())) throw error("APP_FOLLOWUP_INVALID");
             var intent = app.followups.get(parts[1]);
-            if (intent == null || !intent.expiresAt().isAfter(clock.instant()) || intent.revision() != app.revision) throw error("APP_FOLLOWUP_INVALID");
+            if (intent == null || !intent.expiresAt().isAfter(clock.instant())) throw error("APP_FOLLOWUP_INVALID");
+            if (isFundFlow(app) ? !isCurrentSelection(app, intent.selection()) : intent.revision() != app.revision) {
+                throw error("APP_FOLLOWUP_INVALID");
+            }
             var stored = authorizedResult(app.latestRef, app.latestScope, subject);
             var data = mapper.valueToTree(stored.result().data());
-            Set<String> selected = new LinkedHashSet<>();
-            mapper.valueToTree(intent.context()).path("selectedEntityIds").forEach(v -> selected.add(v.asText()));
             FollowupData response;
-            if (!selected.isEmpty() && data.path("transactions").isArray()) {
+            if (isFundFlow(app)) {
+                if (!data.path("transactions").isArray()) throw error("APP_FOLLOWUP_INVALID");
+                var selected = new LinkedHashSet<>(intent.selection().accountIds());
                 var sample = SelectedTransactionSample.project(mapper, data, selected);
-                response = new FollowupData(modelContext(sample.describe() + "\nQuestion: " + intent.question()), sample.facts());
-                rememberSelection(newScope, new RememberedSelection(app.id, app.latestRef,
-                        List.copyOf(selected), app.expiresAt));
+                response = new FollowupData(modelContext(sample.describe()), sample.facts());
+                var expiry = stored.expiresAt().isBefore(app.expiresAt) ? stored.expiresAt() : app.expiresAt;
+                rememberSelection(newScope, new RememberedSelection(app.id, intent.selection(), expiry));
             } else {
+                Set<String> selected = new LinkedHashSet<>();
+                mapper.valueToTree(intent.context()).path("selectedEntityIds").forEach(v -> selected.add(v.asText()));
                 response = new FollowupData(modelContext(describeAppSelection(stored, data, selected, intent)), "");
                 rememberSelection(newScope, null);
             }
@@ -206,7 +257,7 @@ public final class McpAppService {
     }
 
     /** Rechecks the same graph and authorization before using the last selection in this thread. */
-    public Optional<FollowupData> recallSelectedTransactions(RunScope scope) {
+    public Optional<FollowupData> recallSelectedTransactions(RunScope scope, String receipt) {
         RememberedSelection selection;
         synchronized (selections) {
             selection = selections.get(SelectionThread.from(scope));
@@ -215,12 +266,17 @@ public final class McpAppService {
         return instances.update(selection.instanceId(), app -> {
             var subject = AccessSubject.of(scope.tenantId(), scope.userId());
             authorize(app, subject, true);
-            if (!app.origin.threadId().equals(scope.threadId()) || !app.latestRef.equals(selection.resultRef())) {
+            synchronized (selections) {
+                if (selections.get(SelectionThread.from(scope)) != selection) throw error("APP_FOLLOWUP_INVALID");
+            }
+            var snapshot = selection.selection();
+            if (!app.origin.threadId().equals(scope.threadId()) || !selection.expiresAt().isAfter(clock.instant())
+                    || !snapshot.receipt().equals(receipt) || !isCurrentSelection(app, snapshot)) {
                 throw error("APP_FOLLOWUP_INVALID");
             }
-            var stored = authorizedResult(selection.resultRef(), app.latestScope, subject);
+            var stored = authorizedResult(snapshot.resultRef(), snapshot.resultScope(), subject);
             var sample = SelectedTransactionSample.project(mapper, mapper.valueToTree(stored.result().data()),
-                    new LinkedHashSet<>(selection.accountIds()));
+                    new LinkedHashSet<>(snapshot.accountIds()));
             return Optional.of(new FollowupData(modelContext(sample.describe()), sample.facts()));
         });
     }
@@ -257,7 +313,24 @@ public final class McpAppService {
     }
     public void close(String id, AccessSubject subject) {
         instances.update(id, app -> { authorize(app, subject, false); app.status = "CLOSED";
+            if (isFundFlow(app)) invalidateSelection(app);
             app.revision++; app.context = Map.of(); app.requests.clear(); app.followups.clear(); return null; });
+    }
+
+    private static boolean isFundFlow(McpAppInstance app) {
+        return "knowledge".equals(app.server) && "kg_fund_flow_graph".equals(app.tool);
+    }
+
+    private static boolean isCurrentSelection(McpAppInstance app, McpAppInstance.AccountSelection selection) {
+        return selection != null && selection.equals(app.selection) && selection.revision() == app.selectionRevision
+                && selection.resultRef().equals(app.latestRef) && selection.resultScope().equals(app.latestScope);
+    }
+
+    private static void invalidateSelection(McpAppInstance app) {
+        app.selectionRevision++;
+        app.selection = null;
+        app.context = Map.of();
+        app.followups.clear();
     }
     private void authorize(McpAppInstance app, AccessSubject subject, boolean active) {
         if (!subject.owns(app.origin)) throw error("APP_ACCESS_DENIED");

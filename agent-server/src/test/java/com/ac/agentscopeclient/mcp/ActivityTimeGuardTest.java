@@ -78,10 +78,14 @@ class ActivityTimeGuardTest {
         input.put("city", "深圳");
         input.put("startTime", "malicious extra alias");
         assertNull(result.clarification());
-        var positional = result.guard().authorize("knowledge", LIST, POSITIONAL, input);
+        assertThrows(AgentScopeRunPolicy.ClarificationRequired.class,
+                () -> result.guard().authorize("knowledge", LIST, POSITIONAL, input));
+        var positional = result.guard().authorize("knowledge", STAT, POSITIONAL, input);
         assertEquals(Map.of("arg0", "person-demo", "arg1", "2031-04-10T16:00:00Z",
-                "arg2", "2031-04-15T15:59:59Z", "city", "深圳"), positional);
-        var named = result.guard().authorize("knowledge", STAT, Map.of("properties", Map.of("startTime", Map.of())), input);
+                "arg2", "2031-04-15T15:59:59Z"), positional);
+        input.put("personId", "person-demo");
+        var named = result.guard().authorize("knowledge", STAT,
+                Map.of("properties", Map.of("startTime", Map.of(), "endTime", Map.of(), "personId", Map.of())), input);
         assertEquals("2031-04-10T16:00:00Z", named.get("startTime"));
         assertEquals("2031-04-15T15:59:59Z", named.get("endTime"));
         assertFalse(named.containsKey("arg1"));
@@ -90,13 +94,14 @@ class ActivityTimeGuardTest {
 
     @Test
     void parsesRelativeCalendarAndClockBasedWindowsInTheRequestedTimezone() {
-        assertWindow(prepare("user", "thread", "查昨天的活动明细"),
+        assertWindow(prepare("user", "thread", "查 person-demo 昨天的活动明细"), LIST,
                 "2031-04-10T16:00:00Z", "2031-04-11T15:59:59.999999999Z");
-        assertWindow(prepare("user", "thread", "查最近7天的活动统计"),
+        assertWindow(prepare("user", "thread", "查 person-demo 最近7天的活动统计"),
                 "2031-04-05T08:00:00Z", "2031-04-12T08:00:00Z");
-        assertWindow(prepare("user", "thread", "查从 2031年4月11日 到 2031年4月15日 的活动记录"),
+        assertWindow(prepare("user", "thread", "查 person-demo 从 2031年4月11日 到 2031年4月15日 的活动记录"), LIST,
                 "2031-04-10T16:00:00Z", "2031-04-15T15:59:59.999999999Z");
-        assertEquals("请提供活动查询的结束时间。", prepare("user", "thread", "从昨天开始查询活动明细").clarification());
+        assertEquals("请提供活动查询的结束时间。", prepare("user", "thread", "从昨天开始查询 person-demo 的活动明细").clarification());
+        assertTrue(prepare("user", "thread", "查询昨天的活动明细").clarification().contains("人员 ID"));
     }
 
     @Test
@@ -125,10 +130,17 @@ class ActivityTimeGuardTest {
     @Test
     void restoresIntentWhenTheUserSuppliesOnlyTheWindowAfterClarification() {
         assertQuestionsForBoth(prepare("a", "same", QUESTION));
-        var next = prepare("a", "same", FULL);
+        var next = prepare("a", "same", FULL + "（包含两个端点）");
         assertWindow(next, "2031-04-10T16:00:00Z", "2031-04-15T15:59:59Z");
         assertTrue(next.input().messages().getLast().content().contains(QUESTION));
         assertTrue(next.input().messages().getLast().content().contains(FULL));
+    }
+
+    @Test
+    void acceptsAnExplicitUtcWindowAfterTheUserHadNotEstablishedAnyTimezone() {
+        assertQuestionsForBoth(prepare("a", "same", QUESTION));
+        assertWindow(prepare("a", "same", "2031-04-11T00:00:00.000Z 至 2031-04-15T00:00:00.000Z（UTC，包含两个端点）"),
+                "2031-04-11T00:00:00Z", "2031-04-15T00:00:00Z");
     }
 
     @Test
@@ -147,7 +159,7 @@ class ActivityTimeGuardTest {
     void allowsExplicitReuseOnlyInCurrentScopeForTheSameTaskAndRejectsExpiredContext() {
         prepare("a", "same", QUESTION + " " + FULL);
         String reuse = "沿用刚才的时间范围，查询 person-demo 的活动明细";
-        assertWindow(prepare("a", "same", reuse), "2031-04-10T16:00:00Z", "2031-04-15T15:59:59Z");
+        assertWindow(prepare("a", "same", reuse), LIST, "2031-04-10T16:00:00Z", "2031-04-15T15:59:59Z");
         assertQuestionsForBoth(prepare("b", "same", reuse));
         assertQuestionsForBoth(prepare("a", "other", reuse));
         assertQuestionsForBoth(prepare("a", "same", "沿用刚才的时间范围，查询 person-else 的活动明细"));
@@ -164,11 +176,13 @@ class ActivityTimeGuardTest {
     void allowsPlainOverviewAndUnrelatedMcpRoutesAndDisallowsOverviewSubstitution() {
         var overview = prepare("a", "same", "person-demo 在各个城市分别有哪些类型的活动？请用热力图展示分布。");
         assertNull(overview.clarification());
-        assertSame(GUESSED, overview.guard().authorize("knowledge", HEAT, POSITIONAL, GUESSED));
+        assertEquals(Map.of("arg0", "person-demo"), overview.guard().authorize("knowledge", HEAT, POSITIONAL, GUESSED));
         assertThrows(AgentScopeRunPolicy.ClarificationRequired.class,
                 () -> overview.guard().authorize("knowledge", STAT, POSITIONAL, GUESSED));
-        var metrics = prepare("a", "same", "请用指标卡显示活动概况");
-        assertSame(GUESSED, metrics.guard().authorize("knowledge", METRICS, POSITIONAL, GUESSED));
+        var missingPerson = prepare("a", "same", "请用指标卡显示活动概况");
+        assertTrue(missingPerson.clarification().contains("人员 ID"));
+        var metrics = prepare("a", "same", "请用指标卡展示 person-demo 的活动概况");
+        assertEquals(Map.of("arg0", "person-demo"), metrics.guard().authorize("knowledge", METRICS, POSITIONAL, GUESSED));
         var funds = prepare("a", "same", "查询账户活动，展示转入转出的资金流水");
         assertNull(funds.clarification());
         assertSame(GUESSED, funds.guard().authorize("knowledge", "kg_fund_flow_graph", POSITIONAL, GUESSED));
@@ -216,8 +230,34 @@ class ActivityTimeGuardTest {
                     .map(event -> event.path("toolCallName").asText()).toList());
             assertClarification(fallback);
             assertTrue(fallback.stream().noneMatch(event -> event.path("delta").asText().contains("已经按 2024 年")));
-            assertWindow(prepare("user", "fault", FULL), "2031-04-10T16:00:00Z", "2031-04-15T15:59:59Z");
+            var detached = prepare("user", "fault", FULL);
+            assertThrows(AgentScopeRunPolicy.ClarificationRequired.class,
+                    () -> detached.guard().authorize("knowledge", STAT, POSITIONAL, GUESSED));
         }
+    }
+
+    @Test
+    void invalidatesOldTaskWhenTheUserSwitchesPeopleEvenIfTheNextTurnAsksToReuseDates() {
+        var first = prepare("user", "thread", QUESTION + FULL);
+        assertWindow(first, "2031-04-10T16:00:00Z", "2031-04-15T15:59:59Z");
+        assertQuestionsForBoth(prepare("user", "thread", QUESTION.replace("person-demo", "person-other")));
+        assertThrows(AgentScopeRunPolicy.ClarificationRequired.class,
+                () -> first.guard().authorize("knowledge", STAT, POSITIONAL, GUESSED));
+        var unknown = prepare("user", "thread", "沿用刚才的时间范围，查询这位人员的活动明细。");
+        assertTrue(unknown.clarification().contains("人员 ID"));
+        assertThrows(AgentScopeRunPolicy.ClarificationRequired.class,
+                () -> unknown.guard().authorize("knowledge", LIST, POSITIONAL, GUESSED));
+    }
+
+    @Test
+    void excludesTheTimeWindowOfAnIndependentTaskButAllowsStructuredAdjacentActivityBounds() {
+        assertQuestionsForBoth(prepare("user", "thread",
+                "先存档本月的材料。另请查询 person-demo 的活动城市统计，活动时间稍后提供。"));
+        var lawful = prepare("user", "thread", QUESTION + "\n开始时间：2031-04-11，\n结束时间：2031-04-15");
+        assertWindow(lawful, "2031-04-10T16:00:00Z", "2031-04-15T15:59:59.999999999Z");
+        var sameTask = prepare("user", "thread", "查询 person-demo 的活动明细。调用 kg_list_activity，"
+                + "startTime=2031-04-11，endTime=2031-04-15。使用返回的引用调用 ui_render 展示时间线。");
+        assertWindow(sameTask, LIST, "2031-04-10T16:00:00Z", "2031-04-15T15:59:59.999999999Z");
     }
 
     private List<JsonNode> execute(AgentScopeAgUiRuntime runtime, AgUiEventStream stream, ObjectMapper mapper,
@@ -261,10 +301,17 @@ class ActivityTimeGuardTest {
     }
 
     private static void assertWindow(AgentScopeRunPolicy.Prepared result, String start, String end) {
+        assertWindow(result, STAT, start, end);
+    }
+
+    private static void assertWindow(AgentScopeRunPolicy.Prepared result, String tool, String start, String end) {
         assertNull(result.clarification());
-        var args = result.guard().authorize("knowledge", STAT, POSITIONAL, GUESSED);
+        var schema = tool.equals(LIST) ? Map.<String, Object>of("properties",
+                Map.of("arg0", Map.of(), "arg1", Map.of(), "arg2", Map.of(), "arg3", Map.of())) : POSITIONAL;
+        var args = result.guard().authorize("knowledge", tool, schema, GUESSED);
         assertEquals(start, args.get("arg1"));
         assertEquals(end, args.get("arg2"));
+        if (tool.equals(LIST)) assertEquals("", args.get("arg3"));
     }
 
     private static final class FixedClock extends Clock {

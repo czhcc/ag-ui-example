@@ -99,6 +99,34 @@ class PhaseTwoPresentationTest {
                 () -> service.update(scope, subject, created.surfaceId(), valid, "org-tree"));
     }
 
+    @Test void renderAndUpdateNeverSelectAmbiguousOrUnsafeIds() {
+        var registry = new InMemorySurfaceRegistry(Duration.ofMinutes(5), 10);
+        var store = new InMemoryResultStore(Duration.ofMinutes(5), 10);
+        var service = new DefaultPresentationService(store, validator, new PresentationMapper(), registry);
+        var scope = new RunScope("tenant", "user", "thread", "run", null);
+        var subject = AccessSubject.of("tenant", "user");
+        var data = List.of(row("root", null));
+        var tool = new ToolIdentity("demo", "tree");
+        var first = store.save(scope, tool, result(data, tree));
+        var created = service.render(scope, subject, first, "org-tree");
+        var duplicate = new TreeViewHint("dup", "tree", "hierarchy", "First", null, tree.mapping(), Map.of(), 1, null);
+        var other = new TreeViewHint("dup", "tree", "hierarchy", "Second", null, tree.mapping(), Map.of(), 2, null);
+        var unsafe = new TreeViewHint("unsafe view", "tree", "hierarchy", "Unsafe", null, tree.mapping(), Map.of(), 1, null);
+        var next = store.save(scope, tool,
+                McpResult.success(data, null, PresentationHint.recommended(tree, duplicate, other, unsafe), null));
+        for (String id : List.of("dup", "unsafe view", "unknown")) {
+            var rejected = assertThrows(IllegalArgumentException.class, () -> service.render(scope, subject, next, id));
+            assertEquals("Invalid or unavailable view", rejected.getMessage());
+            assertThrows(IllegalArgumentException.class, () -> service.update(scope, subject, created.surfaceId(), next, id));
+            assertEquals(created, registry.replace(created.surfaceId(), entry -> entry).spec());
+        }
+        assertEquals(next.value(), service.render(scope, subject, next, "org-tree").dataRef());
+        var updated = service.update(scope, subject, created.surfaceId(), next, "org-tree");
+        assertEquals(created.surfaceId(), updated.surfaceId());
+        assertEquals(2, updated.revision());
+        assertEquals(next.value(), updated.dataRef());
+    }
+
     private Map<String, Object> row(String id, String parent) {
         var row = new LinkedHashMap<String, Object>();
         row.put("nodeId", id); row.put("parentNodeId", parent);

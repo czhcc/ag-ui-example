@@ -23,12 +23,17 @@ public final class McpAppInstance {
     public RunScope latestScope;
     public Map<String, Object> latestResult;
     public long revision = 1;
+    long selectionRevision;
+    AccountSelection selection;
     public String status = "ACTIVE";
     public Map<String, Object> context = Map.of();
     public final Map<String, CachedCall> requests = new LinkedHashMap<>();
     public final Map<String, Followup> followups = new HashMap<>();
     public record CachedCall(String fingerprint, Map<String, Object> response) {}
-    public record Followup(Instant expiresAt, String question, Map<String, Object> context, long revision) {}
+    record AccountSelection(long revision, String receipt, String resultRef, RunScope resultScope,
+                            List<String> accountIds) {}
+    record Followup(Instant expiresAt, String question, Map<String, Object> context, long revision,
+                    AccountSelection selection) {}
     public record CreationKey(RunScope scope, ToolIdentity tool, String argumentsHash) {}
     public McpAppInstance(String id, RunScope origin, String server, String tool, String uri, String hash,
                           String title, Instant expiresAt, Set<String> grantedTools,

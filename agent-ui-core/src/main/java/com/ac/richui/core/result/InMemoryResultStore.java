@@ -114,6 +114,11 @@ public final class InMemoryResultStore implements ResultStore {
         results.remove(reference);
     }
 
+    /** Only the configured built-in generator establishes UUID provenance. */
+    public boolean usesUuidReferenceGenerator() {
+        return references instanceof UuidResultReferenceGenerator;
+    }
+
     private boolean sameRun(RunScope owner, RunScope request) {
         return owner.tenantId().equals(request.tenantId())
                 && owner.userId().equals(request.userId())

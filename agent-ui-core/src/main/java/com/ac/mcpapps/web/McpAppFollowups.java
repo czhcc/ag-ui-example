@@ -23,7 +23,7 @@ public final class McpAppFollowups {
 
     public McpAppFollowups(McpAppService apps) { this.apps = apps; }
 
-    public record Prepared(AgUiRunAgentInput input, String facts) {}
+    public record Prepared(AgUiRunAgentInput input, String facts, String modelContext, boolean needsSelection) {}
 
     public AgUiRunAgentInput enrich(AgUiRunAgentInput input, RunScope scope) {
         return prepare(input, scope).input();
@@ -31,14 +31,24 @@ public final class McpAppFollowups {
 
     public Prepared prepare(AgUiRunAgentInput input, RunScope scope) {
         Optional<McpAppService.FollowupData> selection;
-        if (input.forwardedProps() instanceof Map<?, ?> props && props.containsKey("appFollowupRef")) {
+        Map<?, ?> props = input.forwardedProps() instanceof Map<?, ?> map ? map : Map.of();
+        if (props.containsKey("appFollowupRef")) {
             Object ref = props.get("appFollowupRef");
             if (!(ref instanceof String text) || text.length() > 256) throw new McpAppException("APP_FOLLOWUP_INVALID");
             selection = Optional.of(apps.consumeFollowupData(text, scope));
         } else if (asksAboutSelectedTransactions(input)) {
-            selection = apps.recallSelectedTransactions(scope);
+            String receipt = props.get("appSelectionReceipt") instanceof String text && text.length() <= 256 ? text : null;
+            try {
+                selection = apps.recallSelectedTransactions(scope, receipt);
+            } catch (McpAppException error) {
+                if (error.code().equals("APP_FOLLOWUP_INVALID") || receipt == null) {
+                    return new Prepared(input, "", "", true);
+                }
+                throw error;
+            }
+            if (selection.isEmpty()) return new Prepared(input, "", "", true);
         } else {
-            return new Prepared(input, "");
+            return new Prepared(input, "", "", false);
         }
         return selection.map(value -> {
             var context = new ArrayList<Context>();
@@ -46,8 +56,8 @@ public final class McpAppFollowups {
             context.addAll(input.context());
             var enriched = new AgUiRunAgentInput(input.threadId(), input.runId(), input.parentRunId(), input.state(),
                     input.messages(), input.tools(), context, input.trustedForwardedProps(), input.resume());
-            return new Prepared(enriched, value.facts());
-        }).orElseGet(() -> new Prepared(input, ""));
+            return new Prepared(enriched, value.facts(), value.modelContext(), false);
+        }).orElseGet(() -> new Prepared(input, "", "", true));
     }
 
     private boolean asksAboutSelectedTransactions(AgUiRunAgentInput input) {

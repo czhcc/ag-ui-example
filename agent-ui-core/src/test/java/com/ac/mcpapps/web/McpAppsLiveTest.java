@@ -61,16 +61,14 @@ class McpAppsLiveTest {
             var analysis = (String) ((Map<?, ?>) raw.structuredContent().get("data")).get("analysisId");
             var query = apps.invoke(id, subject, "request", 1, "kg_fund_flow_expand", Map.of("analysisId", analysis, "accountId", "account_001"));
             assertEquals(2L, query.get("revision"));
-            apps.context(id, subject, Map.of("selectedEntityIds", List.of("account_003")));
-            String ref = (String) apps.followup(id, subject, "分析账户 C").get("appFollowupRef");
+            String ref = selectAndIssue(apps, id, subject, "account_003", "分析账户 C");
             assertTrue(apps.consumeFollowup(ref, new RunScope("tenant", "user", "thread", "new", null)).contains("account_003"));
             var page = apps.invoke(id, subject, "a-page", 2L, "kg_fund_flow_transactions",
                     Map.of("analysisId", analysis, "accountId", "account_001"));
             assertEquals(3L, page.get("revision"));
             assertTrue(json.valueToTree(page).path("result").path("structuredContent")
                     .path("data").path("page").path("hasMore").asBoolean());
-            apps.context(id, subject, Map.of("selectedEntityIds", List.of("account_001")));
-            String accountA = (String) apps.followup(id, subject, "分析账户 A").get("appFollowupRef");
+            String accountA = selectAndIssue(apps, id, subject, "account_001", "分析账户 A");
             String sampleA = apps.consumeFollowup(accountA, new RunScope("tenant", "user", "thread", "account-a", null));
             assertTrue(sampleA.contains("selected account(s) [account_001]"));
             assertTrue(sampleA.contains("Root entity (graph provenance only): entity"));
@@ -85,8 +83,7 @@ class McpAppsLiveTest {
                     Map.of("analysisId", analysis, "startTime", arguments.get("startTime"),
                             "endTime", arguments.get("endTime"), "minimumAmount", "3000"));
             assertEquals(4L, filtered.get("revision"));
-            apps.context(id, subject, Map.of("selectedEntityIds", List.of("account_002")));
-            String accountB = (String) apps.followup(id, subject, "分析账户 B").get("appFollowupRef");
+            String accountB = selectAndIssue(apps, id, subject, "account_002", "分析账户 B");
             String sampleB = apps.consumeFollowup(accountB, new RunScope("tenant", "user", "thread", "account-b", null));
             assertTrue(sampleB.contains("selected account(s) [account_002]"));
             assertTrue(sampleB.contains("2 rows supplied from 2 matching rows"));
@@ -97,5 +94,15 @@ class McpAppsLiveTest {
             apps.close(id, subject);
             assertThrows(McpAppException.class, () -> apps.latestResult(id, subject));
         }
+    }
+
+    private static String selectAndIssue(McpAppService apps, String id, AccessSubject subject,
+                                         String account, String question) {
+        var snapshot = apps.snapshot(id, subject);
+        var confirmed = apps.context(id, subject, Map.of("selectedEntityIds", List.of(account),
+                "expectedRevision", snapshot.get("revision"),
+                "expectedSelectionRevision", snapshot.get("selectionRevision"),
+                "expectedGraphRef", snapshot.get("resultRef")));
+        return (String) apps.followup(id, subject, question, (String) confirmed.get("selectionReceipt")).get("appFollowupRef");
     }
 }

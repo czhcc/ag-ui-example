@@ -53,14 +53,8 @@ public final class DefaultPresentationService implements PresentationService {
         Objects.requireNonNull(scope, "scope must not be null");
         Objects.requireNonNull(subject, "subject must not be null");
         Objects.requireNonNull(resultReference, "resultReference must not be null");
-        if (viewId == null || viewId.isBlank()) {
-            throw new IllegalArgumentException("viewId must not be blank");
-        }
         var stored = resultStore.get(resultReference, scope, subject);
-        var view = stored.result().presentation().views().stream()
-                .filter(candidate -> candidate.id().equals(viewId))
-                .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("Unknown viewId for result: " + viewId));
+        var view = validator.requireView(stored.result(), viewId);
         validator.validate(view, stored.result());
         SurfaceSpec surface = mapper.map(resultReference, view);
         surfaces.register(new SurfaceRegistry.Entry(scope, surface));
@@ -73,17 +67,15 @@ public final class DefaultPresentationService implements PresentationService {
         Objects.requireNonNull(scope, "scope must not be null");
         Objects.requireNonNull(subject, "subject must not be null");
         Objects.requireNonNull(resultReference, "resultReference must not be null");
-        if (surfaceId == null || surfaceId.isBlank() || viewId == null || viewId.isBlank())
-            throw new IllegalArgumentException("surfaceId and viewId are required");
+        if (surfaceId == null || surfaceId.isBlank())
+            throw new IllegalArgumentException("surfaceId is required");
         return surfaces.replace(surfaceId, existing -> {
             RunScope owner = existing.owner();
             if (!owner.tenantId().equals(scope.tenantId()) || !owner.userId().equals(scope.userId())
                     || !owner.threadId().equals(scope.threadId()) || !owner.runId().equals(scope.runId()))
                 throw new IllegalArgumentException("Surface does not belong to this run");
             var stored = resultStore.get(resultReference, scope, subject);
-            var view = stored.result().presentation().views().stream()
-                    .filter(candidate -> candidate.id().equals(viewId)).findFirst()
-                    .orElseThrow(() -> new IllegalArgumentException("Unknown viewId for result: " + viewId));
+            var view = validator.requireView(stored.result(), viewId);
             validator.validate(view, stored.result());
             SurfaceSpec mapped = mapper.map(resultReference, view);
             SurfaceSpec old = existing.spec();

@@ -8,6 +8,7 @@ interface Snapshot {analysisId: string; entityId: string; nodes: Account[]; edge
 const host = new App({name: 'ac-fund-flow', version: '1.0.0'}, {availableDisplayModes: ['inline']})
 const data = ref<Snapshot | null>(null)
 const selected = ref('')
+const draft = ref('')
 const transactions = ref<Transaction[]>([])
 const start = ref('2026-09-01T00:00:00+08:00')
 const end = ref('2026-10-01T00:00:00+08:00')
@@ -24,27 +25,53 @@ function accept(result: {structuredContent?: unknown; isError?: boolean}) {
     data.value = envelope.data; transactions.value = envelope.data.transactions; cursor.value = ''; pageLoaded.value = false
     start.value = envelope.data.filters.startTime; end.value = envelope.data.filters.endTime
     minimum.value = envelope.data.filters.minimumAmount ?? '0'
+    return true
   } else {
     const rows = pageLoaded.value ? transactions.value : []
     transactions.value = [...new Map([...rows, ...envelope.data.transactions].map(t => [t.id, t])).values()]
     pageLoaded.value = true; cursor.value = envelope.data.page.nextCursor
+    return false
   }
 }
 host.ontoolresult = result => {try {accept(result)} catch (e) {error.value = String(e)}}
 async function query(name: string, args: Record<string, unknown>) {
   if (busy.value || !data.value) return
   busy.value = true; error.value = ''
-  try {accept(await host.callServerTool({name, arguments: {analysisId: data.value.analysisId, ...args}}))}
-  catch (e) {error.value = e instanceof Error ? e.message : String(e)}
-  finally {busy.value = false}
+  const changesGraph = name !== 'kg_fund_flow_transactions'
+  if (changesGraph) draft.value = selected.value
+  try {
+    const replaced = accept(await host.callServerTool({name, arguments: {analysisId: data.value.analysisId, ...args}}))
+    if (replaced) {
+      const retained = data.value.nodes.some(node => node.id === draft.value) ? draft.value : ''
+      await syncSelection(retained)
+    }
+  } catch (e) {
+    if (changesGraph) selected.value = ''
+    error.value = e instanceof Error ? e.message : String(e)
+  }
+  finally {draft.value = ''; busy.value = false}
+}
+async function syncSelection(id: string) {
+  await host.updateModelContext({structuredContent: {
+    selectedEntityIds: id ? [id] : [],
+    filterSummary: data.value ? `${data.value.filters.startTime} 至 ${data.value.filters.endTime}` : '',
+  }})
+  selected.value = id
+}
+async function selectAccount(id: string) {
+  if (busy.value || !data.value) return
+  busy.value = true; error.value = ''; draft.value = id
+  try {await syncSelection(id)}
+  catch {
+    selected.value = ''
+    error.value = '账户选择尚未确认，请重新选择。'
+  }
+  finally {draft.value = ''; busy.value = false}
 }
 async function analyze() {
   if (busy.value || !data.value || !selected.value) return
   busy.value = true; error.value = ''
   try {
-    await host.updateModelContext({structuredContent: {
-      selectedEntityIds: [selected.value], filterSummary: `${start.value} 至 ${end.value}`,
-    }})
     const result = await host.sendMessage({role: 'user', content: [{type: 'text', text: `分析所选${account.value?.label ?? selected.value}的资金往来特点。`} ]})
     if (result.isError) throw new Error('继续分析暂不可用，请稍后重试')
   } catch (e) {error.value = e instanceof Error ? e.message : String(e)}
@@ -77,13 +104,14 @@ watch(selected, () => {cursor.value = ''; pageLoaded.value = false; transactions
               <text x="180" :y="40 + index * 17" font-size="11">{{ edge.amount }} {{ edge.currency }}</text>
             </g>
             <g v-for="(node, index) in data.nodes" :key="node.id" role="button" tabindex="0" :aria-label="`选择${node.label}`"
-               @click="!busy && (selected = node.id)" @keydown.enter="!busy && (selected = node.id)" @keydown.space.prevent="!busy && (selected = node.id)">
+               @click="selectAccount(node.id)" @keydown.enter.prevent="selectAccount(node.id)" @keydown.space.prevent="selectAccount(node.id)">
               <circle :cx="[80, 350, 220][index]" :cy="[115, 115, 195][index]" r="30" :fill="selected === node.id ? '#4f46e5' : '#e0e7ff'"/>
               <text :x="[80, 350, 220][index]" :y="[119, 119, 199][index]" text-anchor="middle" :fill="selected === node.id ? 'white' : '#312e81'">{{ node.label }}</text>
             </g>
           </svg>
         </div>
         <aside><h3>{{ account?.label ?? '请选择账户' }}</h3><p>{{ account?.id }}</p>
+          <p v-if="draft" role="status">账户选择待确认</p>
           <button :disabled="busy || !selected" @click="query('kg_fund_flow_expand', {accountId: selected})">展开账户</button>
           <button :disabled="busy || !selected" @click="analyze">继续分析</button>
         </aside>
