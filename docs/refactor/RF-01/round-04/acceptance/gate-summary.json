@@ -1,0 +1,65 @@
+{
+  "recordType": "redacted-historical-gate-summary",
+  "stageId": "RF-01",
+  "reviewRound": 4,
+  "supplement": null,
+  "baselineSha": "2f0c2816d8834f36e895d6e330c3223337b95d10",
+  "candidateSha": "47033b8c3c211824f7b1257f388082079848f40b",
+  "previousCandidateSha": "e4c6a0b3e1a906425a248f655872935a61e61830",
+  "previousGateSha": null,
+  "status": "FAIL",
+  "gateExitCode": 1,
+  "nextStageAllowed": false,
+  "nextStageId": null,
+  "mandatoryChecks": [
+    {
+      "id": "RF-01-A01",
+      "status": "PASS"
+    },
+    {
+      "id": "RF-01-A02",
+      "status": "PASS"
+    },
+    {
+      "id": "RF-01-A03",
+      "status": "PASS"
+    },
+    {
+      "id": "RF-01-A04",
+      "status": "PASS"
+    },
+    {
+      "id": "RF-01-A05",
+      "status": "FAIL"
+    },
+    {
+      "id": "RF-01-A06",
+      "status": "PASS"
+    }
+  ],
+  "blockingIssues": [
+    {
+      "id": "RF-01-006",
+      "status": "OPEN",
+      "severity": "P1"
+    }
+  ],
+  "closedIssues": [
+    {
+      "id": "RF-01-001"
+    },
+    {
+      "id": "RF-01-002"
+    },
+    {
+      "id": "RF-01-003"
+    },
+    {
+      "id": "RF-01-004"
+    },
+    {
+      "id": "RF-01-005"
+    }
+  ],
+  "originalGateSha256": "bc23e6aa0aade1c67cfa4f6d87b3f663c5e13a081a6d63c233e5552950010bb1"
+}

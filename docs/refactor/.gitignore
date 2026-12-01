@@ -1,0 +1,32 @@
+# Original reports, gates, traces, logs, scripts, fixtures and evidence with local paths.
+**/local-evidence/
+
+# Contains original absolute paths and private evidence locations.
+**/migration-manifest.json
+
+# Original records that include the private workstation path.
+/RF-01/rf-01-closure-review-03.md
+/RF-01/round-07/development/candidate-handoff.json
+/RF-01/round-07/development/implementation.md
+
+# Defense in depth for new raw evidence before it is assigned to a local-evidence directory.
+*.log
+*.sse
+*.har
+*.jsonl
+*-trace.json
+*.trace.json
+*-request.json
+*-response.json
+evidence.json
+real-model-evidence-*.json
+*.bundle
+trace.zip
+*.pid
+*.jks
+*.p12
+*.pfx
+*.pem
+*.key
+.env
+.env.*

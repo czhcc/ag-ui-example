@@ -1,0 +1,71 @@
+# AG-UI 重构文档
+
+开发 Session 和独立验收 Session 共用用户原始工程工作区下的 `docs/refactor/`。启动前确认该目录的绝对路径和访问权限。从独立工作树执行开发或验收，使用目录中的完整候选 SHA 和对应门禁交接。
+
+| 入口 | 内容 |
+|---|---|
+| [基线](baseline.md) | 原始代码 SHA、依赖、行为与冻结规范哈希 |
+| [现行 AGENTS.md](../../AGENTS.md) | v1.1 协作、归档与 Git 门禁规则 |
+| [实施任务书](ag-ui-refactor-implementation.md) · [验收任务书](ag-ui-refactor-acceptance.md) | 原始 v1.0 功能范围和强制验收项 |
+| [冻结规范哈希](governance/v1.0/SHA256SUMS) · [文档迁移与 Git 管理](governance/document-storage-migration.md) | 原件校验、归档位置、历史路径映射和提交边界 |
+| [RF-01 结项报告](RF-01/stage-completion.md) · [阶段总结](RF-01/stage-summary.md) · [缺陷台账](RF-01/defect-register.md) | 第七次正式独立验收 **PASS**，RF-01-001～007 全部关闭 |
+| [第七轮验收索引](RF-01/round-07/acceptance/README.md) · [门禁摘要](RF-01/round-07/acceptance/gate-summary.json) | A01～A06、A05 原 51 条具名检查及 5 组补充断言全部通过 |
+
+```text
+AGENTS.md
+docs/refactor/
+  .gitattributes
+  .gitignore
+  README.md
+  baseline.md
+  ag-ui-refactor-implementation.md
+  ag-ui-refactor-acceptance.md
+  governance/
+    document-storage-migration.md
+    v1.0/
+      AGENTS.md
+      ag-ui-refactor-implementation.md
+      ag-ui-refactor-acceptance.md
+      SHA256SUMS
+      local-evidence/
+  RF-01/
+    stage-completion.md
+    stage-summary.md
+    defect-register.md
+    rf-01-closure-plan.md
+    rf-01-closure-approval.md
+    rf-01-closure-review*.md
+    migration-manifest.json
+    local-evidence/
+    round-01/
+      development/
+      acceptance/
+    round-02/
+      development/
+      acceptance/
+      supplement-01/
+    round-03/
+      development/
+      acceptance/
+    round-04/
+      development/
+      acceptance/
+    round-05/
+      development/
+      acceptance/
+    round-06/
+      development/
+      acceptance/
+    round-07/
+      development/
+      acceptance/
+  RF-02/
+  RF-03/
+  RF-04/
+```
+
+每轮开发和验收各有索引和本地原件。验收及补充验证目录另有可公开的 `gate-summary.json`，记录候选 SHA、判定值、强制项状态和原始门禁哈希。各轮原始报告、门禁、模型请求、SSE、日志和对账明细，以及含本机路径的三份文档原件，保留在受 Git 忽略规则保护的本地路径。正式门禁与复现以原件为准。[本地原件位置](RF-01/stage-completion.md#11-归档和证据范围)
+
+开发 Session 在候选封存后将交接件归档至 `development/`。验收 Session 在独立、干净的候选工作树执行，将正式报告、门禁及证据归档至 `acceptance/`。同轮补充验证单列 `supplement-NN/`。结束前核对证据位置、大小、SHA-256 和候选 SHA。
+
+RF-02 已取得准入，等待用户授权启动。RF-02 的代码基线和 `previousGateSha` 均锁定为第七轮实际受验代码 `421220c276f1a04c9307533bf5101b47977462aa`。结项文档提交独立记录。RF-03、RF-04 目录预留。[准入记录](RF-01/stage-completion.md#12-rf-02-准入及锁定基线)

@@ -1,0 +1,2 @@
+# Preserve the SHA-256 of the governance rules across checkouts.
+/AGENTS.md -text
