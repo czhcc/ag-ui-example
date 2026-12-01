@@ -1,0 +1,77 @@
+{
+  "recordType": "redacted-independent-gate-summary",
+  "stageId": "RF-01",
+  "reviewRound": 7,
+  "baselineSha": "2f0c2816d8834f36e895d6e330c3223337b95d10",
+  "candidateSha": "421220c276f1a04c9307533bf5101b47977462aa",
+  "previousCandidateSha": "ca186eb6bc7056a837c5c2cbe34f0945df2db97c",
+  "previousGateSha": null,
+  "status": "PASS",
+  "gateExitCode": 0,
+  "nextStageAllowed": true,
+  "nextStageId": "RF-02",
+  "mandatoryChecks": [
+    {
+      "id": "RF-01-A01",
+      "status": "PASS"
+    },
+    {
+      "id": "RF-01-A02",
+      "status": "PASS"
+    },
+    {
+      "id": "RF-01-A03",
+      "status": "PASS"
+    },
+    {
+      "id": "RF-01-A04",
+      "status": "PASS"
+    },
+    {
+      "id": "RF-01-A05",
+      "status": "PASS"
+    },
+    {
+      "id": "RF-01-A06",
+      "status": "PASS"
+    }
+  ],
+  "a05NamedChecks": {
+    "total": 51,
+    "passed": 51,
+    "failed": 0
+  },
+  "a05SupplementalGroups": {
+    "total": 5,
+    "passed": 5,
+    "failed": 0
+  },
+  "blockingIssues": [],
+  "closedIssues": [
+    {
+      "id": "RF-01-001"
+    },
+    {
+      "id": "RF-01-002"
+    },
+    {
+      "id": "RF-01-003"
+    },
+    {
+      "id": "RF-01-004"
+    },
+    {
+      "id": "RF-01-005"
+    },
+    {
+      "id": "RF-01-006"
+    },
+    {
+      "id": "RF-01-007"
+    }
+  ],
+  "notRunMandatoryChecks": [],
+  "originalGateSha256": "23c01361319c8333c077d0857b5d309ffb795d155875bff6c208e6e8fcd56cbb",
+  "originalAcceptanceReportSha256": "62dd2c4d610a4a30c404284a11346567e0220df85026250e5b20189d94c50ae5",
+  "originalMatrixResultsSha256": "a5d7f9ee85711880ad85b4d8a3cabfd48e6d75f9f89ef9a006efc7b7f373293f"
+}
