@@ -1,6 +1,8 @@
 package com.ac.runtime.agentscope.web;
 
-import com.ac.agui.protocol.AgUiRunAgentInput;
+import io.agentscope.core.agui.model.RunAgentInput;
+import io.agentscope.core.agui.event.AguiEvent;
+import java.util.Map;
 import com.ac.agui.web.spi.AgUiRunHandler;
 import com.ac.mcpapps.web.McpAppFollowups;
 import com.ac.richui.core.context.RunScope;
@@ -17,8 +19,13 @@ public final class AgentScopeAgUiRunHandler implements AgUiRunHandler {
     }
 
     @Override
-    public Mono<Void> execute(AgUiRunAgentInput input, RunScope scope) {
-        if (followups == null) return runtime.execute(input, scope);
+    public Mono<Void> execute(RunAgentInput input, RunScope scope) {
+        return execute(input, scope, Map.of());
+    }
+
+    @Override
+    public Mono<Void> execute(RunAgentInput input, RunScope scope, Map<String, AguiEvent.Interrupt> approvals) {
+        if (followups == null || !approvals.isEmpty()) return runtime.execute(input, scope, approvals);
         var prepared = followups.prepare(input, scope);
         if (prepared.needsSelection()) {
             return runtime.clarify(scope, "请在应用中确认当前账户，再从「继续分析」发起请求。");

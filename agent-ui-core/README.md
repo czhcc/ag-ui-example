@@ -6,8 +6,8 @@
 |---|---|
 | `com.ac.richui.core` | RunScope、结果归属和存储 SPI、有界观察、脱敏、展示校验、Surface 和事件 |
 | `com.ac.richui.mcp` | 将 MCP SDK 的 CallToolResult 投影为 RawToolResult，解析结构化结果并驱动公共处理器 |
-| `com.ac.runtime.agentscope` | AgentScope 上下文绑定、工具包装、`ui_render`、`ui_update`、原生事件映射及 Spring 装配 |
-| `com.ac.agui.protocol`、`com.ac.agui.web` | 请求解码、事件翻译和编码、SSE、取消、重放、Result API 和身份 SPI |
+| `com.ac.runtime.agentscope` | 原生 Adapter 接入、可信上下文、工具安全投影、`ui_render`、`ui_update` 与 Spring 装配 |
+| `com.ac.agui.protocol`、`com.ac.agui.web` | 原生请求校验、线级兼容、SSE、运行及审批账本、取消、重放、Result API 和身份 SPI |
 | `com.ac.mcpapps.core`、`com.ac.mcpapps.web` | App 发现、资源校验、实例和白名单、查询、一次性继续分析 |
 
 ## Spring 装配
@@ -16,6 +16,6 @@
 
 通过 `AgentScopeMcpTool` 将 MCP 返回值传给 `McpCallToolResultAdapter` 和 `RichToolResultProcessor`。处理器优先解释结构化内容，也能读取文本 JSON。完整 Rich Result 保存在授权 ResultStore 中，模型拿到裁剪和脱敏后的 Observation 与结果引用。将展示工具加入 Agent 的 Toolkit，并安装 `AgentScopeRichMiddleware`。工具从受信任的 RuntimeContext 读取租户、用户、线程及运行范围。
 
-`AgUiRunInputDecoder` 校验输入及大小，`AgentScopeAgUiEventMapper` 将原生事件映射到内部事件，`AgUiEventTranslator` 与 `AgUiEventEncoder` 输出 AG-UI 事件。SSE 的 `id` 使用 `<runId>:<sequence>`。Result API 校验结果所有权并执行限流和审计。
+`AgUiRunInputDecoder` 校验输入和大小并生成原生 `RunAgentInput`。WebFlux Controller 使用可信主体登记运行，原生 `AguiAgentAdapter` 发布事件，`AgUiWire` 使用 AgentScope 序列化能力输出 AG-UI 1.0。每次工具调用的公开事件经过参数边界检查和安全投影。SSE 的 `id` 为 `<runId>:<sequence>`，显式取消以 `cancelled` 终态结束。Result API 校验结果所有权并执行限流和审计。
 
 默认存储策略及共享存储启动检查见 [安全、数据分类和存储策略](../docs/安全与存储策略.md)。`mcp-contract` 提供结果及展示契约。

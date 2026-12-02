@@ -2,7 +2,7 @@
 import {computed, nextTick, onBeforeUnmount, reactive, ref} from 'vue'
 import {
   createAgentUiState,
-  latestAssistantMessage,
+  runMessages,
   reduceAgentUiEvent,
   RunActivityPanel,
   streamAgent,
@@ -123,8 +123,9 @@ async function send(contentOverride?: string, appIntent?: {appFollowupRef: strin
       headers: identityHeaders.value,
       credentials: 'include',
     })
+    markDisconnected(reply, runId)
   } catch (error) {
-    if (error instanceof DOMException && error.name === 'AbortError') return
+    if (markDisconnected(reply, runId) || (error instanceof DOMException && error.name === 'AbortError')) return
     reply.failed = true
     reply.streaming = false
     const detail = error instanceof Error ? error.message : 'Agent connection failed'
@@ -142,14 +143,22 @@ async function send(contentOverride?: string, appIntent?: {appFollowupRef: strin
   }
 }
 
+function markDisconnected(reply: DisplayMessage, runId: string): boolean {
+  const run = state.runs[runId]
+  if (run?.status !== 'running') return false
+  run.status = 'disconnected'
+  reply.streaming = false
+  pushLog(reply, 'run_end', '连接中断，运行状态未确认')
+  return true
+}
+
 function handleEvent(reply: DisplayMessage, runId: string, event: AgUiEvent) {
   reduceAgentUiEvent(state, event, runId)
-  const reduced = latestAssistantMessage(state, runId)
-  if (reduced) {
-    reply.id = reduced.id
-    reply.parts = reduced.parts
-    reply.streaming = reduced.streaming
-    reply.failed = reduced.failed
+  const assistant = runMessages(state, runId).filter((message) => message.role === 'assistant')
+  if (assistant.length) {
+    reply.parts = assistant.flatMap((message) => message.parts)
+    reply.streaming = assistant.some((message) => message.streaming)
+    reply.failed = assistant.some((message) => message.failed)
   }
   const run = state.runs[runId]
   switch (event.type) {
@@ -181,7 +190,9 @@ function handleEvent(reply: DisplayMessage, runId: string, event: AgUiEvent) {
       }
       break
     case 'RUN_FINISHED':
-      pushLog(reply, 'run_end', run?.status === 'interrupted' ? '等待人工处理' : '本轮执行结束')
+      const status = run?.status
+      pushLog(reply, 'run_end', status === 'cancelled' ? '本轮已取消'
+          : status === 'interrupted' ? '等待人工处理' : '本轮执行结束')
       reply.streaming = false
       break
     case 'RUN_ERROR':

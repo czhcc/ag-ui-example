@@ -1,6 +1,6 @@
 package com.ac.agui.web.api;
 
-import com.ac.agui.protocol.AgUiRunAgentInput;
+import io.agentscope.core.agui.model.RunAgentInput;
 import com.ac.agui.protocol.AgUiRunInputDecoder;
 import com.ac.agui.web.spi.AgUiRunHandler;
 import com.ac.agui.web.stream.AgUiEventStream;
@@ -27,7 +27,7 @@ class AgUiControllerLifecycleTest {
         var events = new AgUiEventStream(mapper, Duration.ofMinutes(5), 32, 128);
         var cancelled = new AtomicReference<RunScope>();
         var controller = controller(events, new AgUiRunHandler() {
-            public Mono<Void> execute(AgUiRunAgentInput input, RunScope scope) { return Mono.never(); }
+            public Mono<Void> execute(RunAgentInput input, RunScope scope) { return Mono.never(); }
             public boolean cancel(RunScope scope) { cancelled.set(scope); return true; }
         });
         var body = controller.run(input(), null, request()).getBody();
@@ -37,13 +37,14 @@ class AgUiControllerLifecycleTest {
         var replay = events.open(owner, null).collectList().block(Duration.ofSeconds(3));
         assertNotNull(replay);
         assertEquals(1, replay.stream().filter(e -> e.data().contains("\"type\":\"RUN_FINISHED\"")).count());
+        assertEquals("cancelled", mapper.readTree(replay.getLast().data()).path("outcome").path("type").asText());
     }
 
     @Test
     void runtimeFailureProducesExactlyOneErrorTerminalWithoutExceptionText() throws Exception {
         var events = new AgUiEventStream(mapper, Duration.ofMinutes(5), 32, 128);
         var controller = controller(events, new AgUiRunHandler() {
-            public Mono<Void> execute(AgUiRunAgentInput input, RunScope scope) {
+            public Mono<Void> execute(RunAgentInput input, RunScope scope) {
                 return Mono.error(new IllegalStateException("PRIVATE_FAILURE_CANARY"));
             }
             public boolean cancel(RunScope scope) { return true; }
@@ -61,7 +62,7 @@ class AgUiControllerLifecycleTest {
     void runtimeTimeoutProducesOneErrorTerminalAndClosesTheStream() throws Exception {
         var events = new AgUiEventStream(mapper, Duration.ofMinutes(5), 32, 128);
         var controller = controller(events, new AgUiRunHandler() {
-            public Mono<Void> execute(AgUiRunAgentInput input, RunScope scope) { return Mono.never(); }
+            public Mono<Void> execute(RunAgentInput input, RunScope scope) { return Mono.never(); }
             public boolean cancel(RunScope scope) { return true; }
         });
         ReflectionTestUtils.setField(controller, "runTimeout", Duration.ofMillis(50));
@@ -72,7 +73,7 @@ class AgUiControllerLifecycleTest {
         assertNotNull(frames);
         assertEquals(1, frames.stream().filter(e ->
                 e.data() != null && e.data().contains("RUN_ERROR")).count());
-        assertTrue(frames.toString().contains("TimeoutException"));
+        assertTrue(frames.toString().contains("RUN_TIMEOUT"));
         assertTrue(frames.toString().contains("智能体运行超时，请稍后重试。"));
         assertFalse(frames.toString().contains("RUN_FINISHED"));
     }

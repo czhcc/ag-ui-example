@@ -4,6 +4,8 @@ import com.ac.richui.core.context.RunScope;
 import io.agentscope.core.agent.RuntimeContext;
 import io.agentscope.core.event.CustomEvent;
 import java.util.Objects;
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
 import java.util.function.Consumer;
 
 /** Creates and validates the trusted RuntimeContext-to-RunScope mapping. */
@@ -23,7 +25,7 @@ public final class AgentScopeRuntimeContexts {
         Objects.requireNonNull(scope, "scope must not be null");
         AgentScopeRunContext run = new AgentScopeRunContext(scope, eventConsumer, guard);
         return RuntimeContext.builder()
-                .sessionId(scope.threadId())
+                .sessionId(sessionKey(scope))
                 .userId(scope.userId())
                 .put(AgentScopeRunContext.class, run)
                 .put("ac.tenantId", scope.tenantId())
@@ -36,10 +38,17 @@ public final class AgentScopeRuntimeContexts {
         AgentScopeRunContext run = context.get(AgentScopeRunContext.class);
         if (run == null) throw new IllegalStateException("Trusted RunScope is missing from RuntimeContext");
         RunScope scope = run.scope();
-        if (!scope.threadId().equals(context.getSessionId()) || !scope.userId().equals(context.getUserId())) {
+        if (!sessionKey(scope).equals(context.getSessionId()) || !scope.userId().equals(context.getUserId())) {
             throw new IllegalStateException("AgentScope session ownership does not match RunScope");
         }
         return run;
+    }
+
+    static String sessionKey(RunScope scope) {
+        Base64.Encoder encoder = Base64.getUrlEncoder().withoutPadding();
+        return java.util.stream.Stream.of(scope.tenantId(), scope.userId(), scope.threadId())
+                .map(value -> encoder.encodeToString(value.getBytes(StandardCharsets.UTF_8)))
+                .collect(java.util.stream.Collectors.joining("."));
     }
 
     public static RunScope requireScope(RuntimeContext context, String toolCallId) {

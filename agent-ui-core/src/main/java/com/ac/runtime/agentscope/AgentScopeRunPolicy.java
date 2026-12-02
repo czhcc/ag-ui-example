@@ -1,15 +1,15 @@
 package com.ac.runtime.agentscope;
 
-import com.ac.agui.protocol.AgUiRunAgentInput;
+import io.agentscope.core.agui.model.RunAgentInput;
 import com.ac.richui.core.context.RunScope;
 import java.util.Map;
 
 /** Optional application policy for a run and its model-initiated MCP calls. */
 @FunctionalInterface
 public interface AgentScopeRunPolicy {
-    Prepared prepare(AgUiRunAgentInput input, RunScope scope);
+    Prepared prepare(RunAgentInput input, RunScope scope);
 
-    record Prepared(AgUiRunAgentInput input, String clarification, McpGuard guard) {}
+    record Prepared(RunAgentInput input, String clarification, McpGuard guard) {}
 
     @FunctionalInterface
     interface McpGuard {

@@ -2,7 +2,8 @@ package com.ac.mcpapps.web;
 
 import com.ac.mcpapps.core.*;
 import com.ac.richui.core.context.RunScope;
-import com.ac.richui.core.event.*;
+import com.ac.richui.core.event.RuntimeEventSink;
+import io.agentscope.core.agui.event.AguiEvent;
 import com.ac.richui.core.tool.*;
 import java.util.Map;
 import org.slf4j.LoggerFactory;
@@ -15,7 +16,7 @@ public final class McpAppResultPublisher {
     public void publish(RunScope scope, ToolIdentity tool, Map<String, Object> arguments,
                         ProcessedToolResult result, RawToolResult raw) {
         try { apps.create(scope, tool, arguments, result, raw).ifPresent(descriptor ->
-                events.publish(scope, new CustomRuntimeEvent("mcp.app.create", descriptor))); }
+                events.publish(scope, new AguiEvent.Custom(scope.threadId(), scope.runId(), "mcp.app.create", descriptor))); }
         catch (Exception e) {
             LoggerFactory.getLogger(getClass()).warn("MCP App unavailable server={} tool={} run={} code={}",
                     tool.serverCode(), tool.toolName(), scope.runId(), e instanceof McpAppException app ? app.code() : "APP_CREATE_FAILED");

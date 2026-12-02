@@ -16,10 +16,6 @@
             <artifactId>mcp-contract</artifactId>
         </dependency>
         <dependency>
-            <groupId>com.ag-ui.community</groupId>
-            <artifactId>java-core</artifactId>
-        </dependency>
-        <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>
         </dependency>

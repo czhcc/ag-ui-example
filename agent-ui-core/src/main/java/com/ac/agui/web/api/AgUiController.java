@@ -1,6 +1,6 @@
 package com.ac.agui.web.api;
 
-import com.ac.agui.protocol.AgUiRunAgentInput;
+import com.ac.agui.web.spi.AgUiResponses;
 import com.ac.agui.protocol.AgUiRunInputDecoder;
 import com.ac.agui.web.spi.AgUiRunHandler;
 import com.ac.agui.web.spi.AgUiSubjectResolver;
@@ -62,11 +62,12 @@ public final class AgUiController {
             @RequestBody JsonNode body,
             @RequestHeader(value = "Last-Event-ID", required = false) String lastEventId,
             ServerHttpRequest request) {
-        AgUiRunAgentInput input = decoder.decode(body);
         AccessSubject subject = subjects.resolve(request);
+        var decoded = decoder.decode(body);
+        var input = decoded.input();
         RunScope scope = new RunScope(subject.tenantId(), subject.userId(),
-                input.threadId(), input.runId(), null);
-        AgUiRunStateStore.Registration registration = events.register(scope, input, fingerprint(body));
+                input.getThreadId(), input.getRunId(), null);
+        AgUiRunStateStore.Registration registration = events.register(scope, decoded, fingerprint(body), lastEventId);
 
         Flux<ServerSentEvent<String>> frames = events.open(scope, lastEventId)
                 .map(event -> ServerSentEvent.<String>builder(event.data()).id(event.id()).build());
@@ -75,13 +76,18 @@ public final class AgUiController {
                 .map(ignored -> ServerSentEvent.<String>builder().comment("keep-alive").build())
                 .takeUntilOther(shared.ignoreElements());
         Flux<ServerSentEvent<String>> execution = registration.execute()
-                ? Mono.defer(() -> handler.execute(input, scope))
+                ? Mono.defer(() -> decoded.mediaOnly() && registration.approvals().isEmpty()
+                        ? Mono.fromRunnable(() -> AgUiResponses.clarify(events, scope, "请提供可处理的文字内容。"))
+                        : handler.execute(decoder.forExecution(decoded, registration.sharedState()), scope,
+                                registration.approvals()))
+                    .takeUntilOther(events.stopped(scope))
                     .timeout(runTimeout)
-                    .doOnSuccess(ignored -> events.finishIfMissing(scope, "completed"))
+                    .doOnSuccess(ignored -> events.failIfMissing(scope, "MISSING_RUN_TERMINAL"))
                     .doOnError(error -> {
                         log.warn("AG-UI run failed threadId={} runId={} errorCode={} runTimeout={}",
                                 scope.threadId(), scope.runId(), error.getClass().getSimpleName(), runTimeout);
-                        events.failIfMissing(scope, error.getClass().getSimpleName());
+                        events.failIfMissing(scope, error instanceof java.util.concurrent.TimeoutException
+                                ? "RUN_TIMEOUT" : "RUN_EXECUTION_FAILED");
                     })
                     .onErrorResume(error -> Mono.empty())
                     .thenMany(Flux.<ServerSentEvent<String>>empty())
@@ -89,8 +95,7 @@ public final class AgUiController {
         Flux<ServerSentEvent<String>> response = Flux.merge(shared, keepAlive, execution);
         if (registration.execute()) {
             response = response.doOnCancel(() -> {
-                handler.cancel(scope);
-                events.finishIfMissing(scope, "cancelled");
+                if (events.cancel(scope)) handler.cancel(scope);
             });
         }
         return ResponseEntity.ok()
@@ -125,8 +130,8 @@ public final class AgUiController {
                                        ServerHttpRequest request) {
         AccessSubject subject = subjects.resolve(request);
         RunScope scope = new RunScope(subject.tenantId(), subject.userId(), threadId, runId, null);
-        if (!handler.cancel(scope)) return ResponseEntity.notFound().build();
-        events.finishIfMissing(scope, "cancelled");
+        if (!events.cancel(scope)) return ResponseEntity.notFound().build();
+        handler.cancel(scope);
         return ResponseEntity.accepted().build();
     }
 

@@ -1,10 +1,10 @@
 package com.ac.mcpapps.web;
 
-import com.ac.agui.protocol.AgUiRunAgentInput;
+import io.agentscope.core.agui.model.RunAgentInput;
 import com.ac.mcpapps.core.McpAppException;
 import com.ac.mcpapps.core.McpAppService;
 import com.ac.richui.core.context.RunScope;
-import com.agui.community.core.agent.Context;
+import io.agentscope.core.agui.model.AguiContext;
 import java.util.ArrayList;
 import java.util.Map;
 import java.util.Optional;
@@ -23,15 +23,15 @@ public final class McpAppFollowups {
 
     public McpAppFollowups(McpAppService apps) { this.apps = apps; }
 
-    public record Prepared(AgUiRunAgentInput input, String facts, String modelContext, boolean needsSelection) {}
+    public record Prepared(RunAgentInput input, String facts, String modelContext, boolean needsSelection) {}
 
-    public AgUiRunAgentInput enrich(AgUiRunAgentInput input, RunScope scope) {
+    public RunAgentInput enrich(RunAgentInput input, RunScope scope) {
         return prepare(input, scope).input();
     }
 
-    public Prepared prepare(AgUiRunAgentInput input, RunScope scope) {
+    public Prepared prepare(RunAgentInput input, RunScope scope) {
         Optional<McpAppService.FollowupData> selection;
-        Map<?, ?> props = input.forwardedProps() instanceof Map<?, ?> map ? map : Map.of();
+        Map<?, ?> props = input.getForwardedProps();
         if (props.containsKey("appFollowupRef")) {
             Object ref = props.get("appFollowupRef");
             if (!(ref instanceof String text) || text.length() > 256) throw new McpAppException("APP_FOLLOWUP_INVALID");
@@ -51,19 +51,19 @@ public final class McpAppFollowups {
             return new Prepared(input, "", "", false);
         }
         return selection.map(value -> {
-            var context = new ArrayList<Context>();
-            context.add(new Context("Authorized MCP App selection", value.modelContext()));
-            context.addAll(input.context());
-            var enriched = new AgUiRunAgentInput(input.threadId(), input.runId(), input.parentRunId(), input.state(),
-                    input.messages(), input.tools(), context, input.trustedForwardedProps(), input.resume());
+            var context = new ArrayList<AguiContext>();
+            context.add(new AguiContext("Authorized MCP App selection", value.modelContext()));
+            context.addAll(input.getContext());
+            var enriched = new RunAgentInput(input.getThreadId(), input.getRunId(),
+                    input.getMessages(), input.getTools(), context, input.getState(), Map.of(), input.getResume());
             return new Prepared(enriched, value.facts(), value.modelContext(), false);
         }).orElseGet(() -> new Prepared(input, "", "", true));
     }
 
-    private boolean asksAboutSelectedTransactions(AgUiRunAgentInput input) {
-        if (input.messages().isEmpty() || !input.resume().isEmpty()) return false;
-        var latest = input.messages().getLast();
-        if (!"user".equals(latest.role().value()) || latest.content() == null) return false;
-        return SELECTED_ACCOUNT.matcher(latest.content()).find() && TRANSACTIONS.matcher(latest.content()).find();
+    private boolean asksAboutSelectedTransactions(RunAgentInput input) {
+        if (input.getMessages().isEmpty() || !input.getResume().isEmpty()) return false;
+        var latest = input.getMessages().getLast();
+        if (!latest.isUserMessage() || latest.getTextContent() == null) return false;
+        return SELECTED_ACCOUNT.matcher(latest.getTextContent()).find() && TRANSACTIONS.matcher(latest.getTextContent()).find();
     }
 }

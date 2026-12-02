@@ -46,7 +46,7 @@ class AgentScopeContextDeliveryTest {
         try (var agent = ReActAgent.builder().name("output-probe").model(model)
                 .stateStore(new InMemoryAgentStateStore()).build()) {
             new AgentScopeAgUiRuntime(agent, events, mapper, null, model)
-                    .executeFollowup(input, scope, "同币种不同方向的授权样本", facts).block(Duration.ofSeconds(10));
+                    .executeFollowup(input.input(), scope, "同币种不同方向的授权样本", facts).block(Duration.ofSeconds(10));
             List<String> frames = events.open(scope, null).map(AgUiRunStateStore.EncodedEvent::data)
                     .collectList().block(Duration.ofSeconds(10));
             var decoded = new ArrayList<com.fasterxml.jackson.databind.JsonNode>();
@@ -89,7 +89,7 @@ class AgentScopeContextDeliveryTest {
                         """.formatted(run)));
                 var scope = new RunScope("tenant", "user", "thread", run, null);
                 events.register(scope, input, run);
-                runtime.executeFollowup(input, scope, "本轮授权取样", "已核对的交易样本").block(Duration.ofSeconds(10));
+                runtime.executeFollowup(input.input(), scope, "本轮授权取样", "已核对的交易样本").block(Duration.ofSeconds(10));
                 List<String> frames = events.open(scope, null).map(AgUiRunStateStore.EncodedEvent::data)
                         .collectList().block(Duration.ofSeconds(10));
                 assertTrue(frames.stream().anyMatch(frame -> frame.contains("已核对的交易样本")));
@@ -124,7 +124,7 @@ class AgentScopeContextDeliveryTest {
                     "context":[{"description":"Authorized MCP App selection",
                       "value":"Selected account_001; 950.00 USD; bounded data, not a complete total"}]}
                     """));
-            runtime.execute(input, new RunScope("tenant", "user", "thread", "first", null)).block(Duration.ofSeconds(10));
+            runtime.execute(input.input(), new RunScope("tenant", "user", "thread", "first", null)).block(Duration.ofSeconds(10));
             assertEquals(1, requests.size());
             assertTrue(requests.getFirst().stream().anyMatch(m -> m.getRole() == MsgRole.USER
                     && m.getTextContent().contains("950.00 USD")), "Authorized context must reach the model as data");
@@ -134,7 +134,7 @@ class AgentScopeContextDeliveryTest {
                     {"threadId":"thread", "runId":"second", "messages":[
                       {"id":"question-2", "role":"user", "content":"Which currencies did you use?"}]}
                     """));
-            runtime.execute(next, new RunScope("tenant", "user", "thread", "second", null)).block(Duration.ofSeconds(10));
+            runtime.execute(next.input(), new RunScope("tenant", "user", "thread", "second", null)).block(Duration.ofSeconds(10));
             assertEquals(2, requests.size());
             assertTrue(requests.getLast().stream().anyMatch(m -> m.getTextContent().contains("950.00 USD")),
                     "Later chat turns must retain the authorized selection");

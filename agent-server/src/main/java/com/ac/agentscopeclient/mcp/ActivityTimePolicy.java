@@ -1,10 +1,9 @@
 package com.ac.agentscopeclient.mcp;
 
-import com.ac.agui.protocol.AgUiRunAgentInput;
+import io.agentscope.core.agui.model.RunAgentInput;
 import com.ac.richui.core.context.RunScope;
 import com.ac.runtime.agentscope.AgentScopeRunPolicy;
-import com.agui.community.core.message.Message;
-import com.agui.community.core.message.UserMessage;
+import io.agentscope.core.agui.model.AguiMessage;
 import java.time.Clock;
 import java.time.DateTimeException;
 import java.time.Duration;
@@ -63,7 +62,7 @@ final class ActivityTimePolicy implements AgentScopeRunPolicy {
     }
 
     @Override
-    public synchronized Prepared prepare(AgUiRunAgentInput input, RunScope scope) {
+    public synchronized Prepared prepare(RunAgentInput input, RunScope scope) {
         var key = new ThreadKey(scope.tenantId(), scope.userId(), scope.threadId());
         Instant now = clock.instant();
         threads.values().removeIf(session -> !session.until.isAfter(now));
@@ -72,10 +71,11 @@ final class ActivityTimePolicy implements AgentScopeRunPolicy {
         save(key, session);
         McpGuard guard = (server, tool, schema, args) -> authorize(key, session, server, tool, schema, args);
 
-        if (input.messages().isEmpty() || !(input.messages().getLast() instanceof UserMessage user)) {
+        if (input.getMessages().isEmpty() || !input.getMessages().getLast().isUserMessage()) {
             return new Prepared(input, null, guard);
         }
-        String text = user.content().strip();
+        AguiMessage user = input.getMessages().getLast();
+        String text = user.getTextContent().strip();
         var request = currentTask(text);
         Pending pending = previous == null ? null : previous.pending;
         boolean supplement = request == null && pending != null;
@@ -254,8 +254,8 @@ final class ActivityTimePolicy implements AgentScopeRunPolicy {
         return hasNamed ? named : positional;
     }
 
-    private static ZoneId zone(AgUiRunAgentInput input, String text, ZoneId previousZone) {
-        Object requested = input.trustedForwardedProps().get("timeZone");
+    private static ZoneId zone(RunAgentInput input, String text, ZoneId previousZone) {
+        Object requested = input.getForwardedProp("timeZone");
         boolean utc = UTC_LABEL.matcher(text).find();
         boolean beijing = text.contains("北京时间");
         if (utc && beijing) throw new DateTimeException("Conflicting timezone labels");
@@ -278,11 +278,11 @@ final class ActivityTimePolicy implements AgentScopeRunPolicy {
         return id;
     }
 
-    private static AgUiRunAgentInput replaceLastUser(AgUiRunAgentInput input, UserMessage user, String prompt) {
-        var messages = new ArrayList<Message>(input.messages());
-        messages.set(messages.size() - 1, new UserMessage(user.id(), prompt, user.name()));
-        return new AgUiRunAgentInput(input.threadId(), input.runId(), input.parentRunId(), input.state(),
-                messages, input.tools(), input.context(), input.forwardedProps(), input.resume());
+    private static RunAgentInput replaceLastUser(RunAgentInput input, AguiMessage user, String prompt) {
+        var messages = new ArrayList<AguiMessage>(input.getMessages());
+        messages.set(messages.size() - 1, AguiMessage.userMessage(user.getId(), prompt));
+        return new RunAgentInput(input.getThreadId(), input.getRunId(), messages,
+                input.getTools(), input.getContext(), input.getState(), input.getForwardedProps(), input.getResume());
     }
 
     private static String clarification(ActivityTimeWindow.Bounds bounds) {

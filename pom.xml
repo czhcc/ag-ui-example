@@ -21,7 +21,6 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <spring-boot.version>3.5.8</spring-boot.version>
         <mcp-sdk.version>0.17.0</mcp-sdk.version>
-        <ag-ui-java.version>0.1.1</ag-ui-java.version>
         <agentscope-java.version>2.0.5</agentscope-java.version>
         <jackson.version>2.19.2</jackson.version>
         <junit.version>5.13.4</junit.version>
@@ -45,11 +44,6 @@
                 <groupId>com.ac</groupId>
                 <artifactId>agent-ui-core</artifactId>
                 <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.ag-ui.community</groupId>
-                <artifactId>java-core</artifactId>
-                <version>${ag-ui-java.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.modelcontextprotocol.sdk</groupId>

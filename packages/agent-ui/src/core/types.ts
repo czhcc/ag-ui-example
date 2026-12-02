@@ -71,7 +71,7 @@ export type AgUiEvent =
     | (EventBase & {type: 'REASONING_END'; messageId?: string})
 
 export interface RunOutcome {
-    type: 'success' | 'interrupt'
+    type: 'success' | 'interrupt' | 'cancelled'
     interrupts?: AgUiInterrupt[]
 }
 
@@ -190,7 +190,7 @@ export interface SubagentActivity {
 export interface AgentRunState {
     id: string
     threadId: string
-    status: 'idle' | 'running' | 'finished' | 'interrupted' | 'error'
+    status: 'idle' | 'running' | 'finished' | 'interrupted' | 'cancelled' | 'disconnected' | 'error'
     parentRunId?: string
     messageIds: string[]
     toolCallIds: string[]

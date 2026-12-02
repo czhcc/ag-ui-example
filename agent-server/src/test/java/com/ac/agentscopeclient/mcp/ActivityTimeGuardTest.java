@@ -1,6 +1,8 @@
 package com.ac.agentscopeclient.mcp;
 
-import com.ac.agui.protocol.AgUiRunAgentInput;
+import io.agentscope.core.agui.model.RunAgentInput;
+import io.agentscope.core.agui.model.AguiMessage;
+import com.ac.runtime.agentscope.AgentScopeRichMiddleware;
 import com.ac.agui.web.stream.AgUiEventStream;
 import com.ac.agui.web.stream.AgUiRunStateStore;
 import com.ac.richui.core.context.RunScope;
@@ -9,9 +11,6 @@ import com.ac.richui.mcp.McpCallToolResultAdapter;
 import com.ac.runtime.agentscope.AgentScopeAgUiRuntime;
 import com.ac.runtime.agentscope.AgentScopeMcpTool;
 import com.ac.runtime.agentscope.AgentScopeRunPolicy;
-import com.agui.community.core.message.AssistantMessage;
-import com.agui.community.core.message.Message;
-import com.agui.community.core.message.UserMessage;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.agentscope.core.ReActAgent;
@@ -59,10 +58,10 @@ class ActivityTimeGuardTest {
     @Test
     void datesFromClientHistoryAndModelArgumentsCannotReplaceMissingUserTime() {
         String run = "spoof";
-        var input = new AgUiRunAgentInput("thread", run, null, Map.of("timeRange", FULL),
-                List.of(new UserMessage("unverified-history", QUESTION + FULL),
-                        new AssistantMessage("invented", FULL, null, List.of()), new UserMessage("current", QUESTION)),
-                List.of(), List.of(), Map.of("timeRange", FULL), List.of());
+        var input = new RunAgentInput("thread", run,
+                List.of(AguiMessage.userMessage("unverified-history", QUESTION + FULL),
+                        AguiMessage.assistantMessage("invented", FULL), AguiMessage.userMessage("current", QUESTION)),
+                List.of(), List.of(), Map.of("timeRange", FULL), Map.of("timeRange", FULL), List.of());
         var result = policy.prepare(input, scope("user", "thread", run));
         assertQuestionsForBoth(result);
         for (String tool : List.of(STAT, STAT, LIST, HEAT, METRICS)) {
@@ -107,9 +106,9 @@ class ActivityTimeGuardTest {
     @Test
     void interpretsAnExplicitNamedTimezoneAndRejectsConflictingTimezoneLabels() {
         String run = "named-zone";
-        var input = new AgUiRunAgentInput("thread", run, null, null,
-                List.of(new UserMessage(run, QUESTION + "北京时间 2031-04-11 至 2031-04-15")),
-                List.of(), List.of(), Map.of("timeZone", "UTC"), List.of());
+        var input = new RunAgentInput("thread", run,
+                List.of(AguiMessage.userMessage(run, QUESTION + "北京时间 2031-04-11 至 2031-04-15")),
+                List.of(), List.of(), null, Map.of("timeZone", "UTC"), List.of());
         assertWindow(policy.prepare(input, scope("user", "thread", run)),
                 "2031-04-10T16:00:00Z", "2031-04-15T15:59:59.999999999Z");
         assertQuestionsForBoth(prepare("user", "thread", QUESTION + "北京时间 UTC 2031-04-11 至 2031-04-15"));
@@ -132,8 +131,8 @@ class ActivityTimeGuardTest {
         assertQuestionsForBoth(prepare("a", "same", QUESTION));
         var next = prepare("a", "same", FULL + "（包含两个端点）");
         assertWindow(next, "2031-04-10T16:00:00Z", "2031-04-15T15:59:59Z");
-        assertTrue(next.input().messages().getLast().content().contains(QUESTION));
-        assertTrue(next.input().messages().getLast().content().contains(FULL));
+        assertTrue(next.input().getMessages().getLast().getTextContent().contains(QUESTION));
+        assertTrue(next.input().getMessages().getLast().getTextContent().contains(FULL));
     }
 
     @Test
@@ -215,7 +214,7 @@ class ActivityTimeGuardTest {
         var mapper = new ObjectMapper();
         var stream = new AgUiEventStream(mapper, Duration.ofMinutes(2), 64, 128);
         try (var agent = ReActAgent.builder().name("date-guard-fault-injection").model(maliciousDates)
-                .toolkit(toolkit).maxIters(10).stateStore(new InMemoryAgentStateStore()).build()) {
+                .toolkit(toolkit).middleware(new AgentScopeRichMiddleware()).maxIters(10).stateStore(new InMemoryAgentStateStore()).build()) {
             var runtime = new AgentScopeAgUiRuntime(agent, stream, mapper, policy);
             // First exercise the preflight rejection with the original shape, then the tool guard with
             // wording that the application does not recognize as date-filtered until the tool is attempted.
@@ -262,7 +261,7 @@ class ActivityTimeGuardTest {
 
     private List<JsonNode> execute(AgentScopeAgUiRuntime runtime, AgUiEventStream stream, ObjectMapper mapper,
                                    String thread, String question) throws Exception {
-        var input = input(thread, thread, List.of(new UserMessage("user-" + thread, question)));
+        var input = input(thread, thread, List.of(AguiMessage.userMessage("user-" + thread, question)));
         var scope = scope("user", thread, thread);
         stream.register(scope, input, "request");
         runtime.execute(input, scope).block(Duration.ofSeconds(10));
@@ -275,7 +274,7 @@ class ActivityTimeGuardTest {
 
     private void assertClarification(List<JsonNode> events) {
         assertEquals("RUN_STARTED", events.getFirst().path("type").asText());
-        assertEquals("RUN_FINISHED", events.getLast().path("type").asText());
+        assertEquals("RUN_FINISHED", events.getLast().path("type").asText(), () -> events.getLast().toString());
         assertEquals(1, events.stream().filter(event -> event.path("type").asText().equals("RUN_FINISHED")).count());
         assertTrue(events.stream().noneMatch(event -> event.path("type").asText().equals("RUN_ERROR")));
         assertTrue(events.stream().anyMatch(event -> event.path("delta").asText().contains("开始时间和结束时间")));
@@ -284,11 +283,11 @@ class ActivityTimeGuardTest {
 
     private AgentScopeRunPolicy.Prepared prepare(String user, String thread, String question) {
         String run = "run-" + sequence.incrementAndGet();
-        return policy.prepare(input(thread, run, List.of(new UserMessage(run, question))), scope(user, thread, run));
+        return policy.prepare(input(thread, run, List.of(AguiMessage.userMessage(run, question))), scope(user, thread, run));
     }
 
-    private static AgUiRunAgentInput input(String thread, String run, List<Message> messages) {
-        return new AgUiRunAgentInput(thread, run, null, null, messages, List.of(), List.of(),
+    private static RunAgentInput input(String thread, String run, List<AguiMessage> messages) {
+        return new RunAgentInput(thread, run, messages, List.of(), List.of(), null,
                 Map.of("timeZone", "Asia/Shanghai"), List.of());
     }
 

@@ -121,7 +121,7 @@ class McpAppServiceTest {
         var first = followups.prepare(new AgUiRunInputDecoder(json).decode(json.readTree("""
                 {"threadId":"thread","runId":"new","messages":[{"id":"q","role":"user","content":"Analyze selection"}],
                  "forwardedProps":{"appFollowupRef":"%s"}}
-                """.formatted(ref))), scope);
+                """.formatted(ref))).input(), scope);
         assertTrue(first.facts().contains("CHF 转出：218.125"));
         assertTrue(first.facts().contains("CAD 转入：7.50"));
         assertFalse(first.facts().contains("999.00"));
@@ -129,16 +129,16 @@ class McpAppServiceTest {
         var later = new AgUiRunInputDecoder(json).decode(json.readTree("""
                 {"threadId":"thread","runId":"new","messages":[{"id":"q","role":"user",
                   "content":"请解释所选账户涉及的人民币和美元交易，分别列举金额，不要直接把不同币种相加，也不要在没有汇率依据时给出折算合计。"}]}
-                """));
+                """)).input();
         assertTrue(followups.prepare(later, scope).needsSelection());
         var recalled = followups.prepare(withReceipt(later, receipt), scope);
         assertEquals(first.facts(), recalled.facts());
-        assertTrue(recalled.input().context().getFirst().value().contains("CHF OUT: 1 transactions, 218.125"));
+        assertTrue(recalled.input().getContext().getFirst().getValue().contains("CHF OUT: 1 transactions, 218.125"));
         assertThrows(McpAppException.class, () -> service.consumeFollowupData(ref, scope));
 
         var unrelated = new AgUiRunInputDecoder(json).decode(json.readTree("""
                 {"threadId":"thread","runId":"new","messages":[{"id":"q","role":"user","content":"今天的天气如何？"}]}
-                """));
+                """)).input();
         assertEquals("", followups.prepare(unrelated, scope).facts());
         assertTrue(service.recallSelectedTransactions(new RunScope("tenant", "other", "thread", "new", null), receipt).isEmpty());
         assertTrue(service.recallSelectedTransactions(new RunScope("tenant", "user", "other", "new", null), receipt).isEmpty());
@@ -205,9 +205,9 @@ class McpAppServiceTest {
         return (String) service.followup(id, owner, "Analyze selection", receipt).get("appFollowupRef");
     }
 
-    private com.ac.agui.protocol.AgUiRunAgentInput withReceipt(com.ac.agui.protocol.AgUiRunAgentInput input, String receipt) {
-        return new com.ac.agui.protocol.AgUiRunAgentInput(input.threadId(), input.runId(), input.parentRunId(),
-                input.state(), input.messages(), input.tools(), input.context(), Map.of("appSelectionReceipt", receipt), input.resume());
+    private io.agentscope.core.agui.model.RunAgentInput withReceipt(io.agentscope.core.agui.model.RunAgentInput input, String receipt) {
+        return new io.agentscope.core.agui.model.RunAgentInput(input.getThreadId(), input.getRunId(), input.getMessages(),
+                input.getTools(), input.getContext(), input.getState(), Map.of("appSelectionReceipt", receipt), input.getResume());
     }
 
     private String createTransactionApp() {

@@ -24,6 +24,7 @@ public final class AgentScopeRichMiddleware implements MiddlewareBase {
             Agent agent, RuntimeContext context, ActingInput input,
             Function<ActingInput, Flux<AgentEvent>> next) {
         AgentScopeRunContext run = AgentScopeRuntimeContexts.require(context);
+        run.recordArguments(input.toolCalls());
         return next.apply(input)
                 .concatWith(Flux.defer(() -> Flux.fromIterable(run.drainEvents()).cast(AgentEvent.class)));
     }

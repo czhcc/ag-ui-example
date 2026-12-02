@@ -1,9 +1,10 @@
 package com.ac.agui.protocol;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.agui.community.core.message.UserMessage;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -29,8 +30,29 @@ class AgUiRunInputDecoderTest {
                 """));
 
         assertEquals("run-1", input.parentRunId());
-        assertInstanceOf(UserMessage.class, input.messages().getFirst());
-        assertEquals(Map.of("locale", "zh-CN"), input.trustedForwardedProps());
-        assertEquals("run-2", input.officialInput().runId());
+        assertTrue(input.input().getMessages().getFirst().isUserMessage());
+        assertTrue(input.input().getTools().isEmpty());
+        assertEquals(Map.of("locale", "zh-CN"), input.input().getForwardedProps());
+        assertEquals("run-2", input.input().getRunId());
+    }
+    @Test
+    void dropsUnsupportedMediaInOrderAndRejectsForbiddenSourcesAndRoles() throws Exception {
+        var mapper = new ObjectMapper();
+        var decoder = new AgUiRunInputDecoder(mapper);
+        String mixed = """
+                {"threadId":"t","runId":"r","protocolVersion":"1.0","messages":[
+                  {"id":"m","role":"user","content":[{"type":"text","text":"first "},
+                  {"type":"image","source":{"type":"url","value":"https://example.invalid/image"}},
+                  {"type":"text","text":"second"}]}],
+                  "state":{"selection":"visible","tenantId":"spoof"}}
+                """;
+        var input = decoder.decode(mapper.readTree(mixed));
+        assertEquals("first second", input.input().getMessages().getFirst().getTextContent());
+        assertEquals(Map.of("selection", "visible"), input.input().getState());
+        assertThrows(AgUiProtocolException.class, () -> decoder.decode(mapper.readTree(mixed.replace("https:", "file:"))));
+        assertThrows(AgUiProtocolException.class, () -> decoder.decode(mapper.readTree(mixed.replace("\"url\"", "\"unknown\""))));
+        for (String role : new String[]{"system", "developer"}) {
+            assertThrows(AgUiProtocolException.class, () -> decoder.decode(mapper.readTree(mixed.replace("\"user\"", "\"" + role + "\""))));
+        }
     }
 }

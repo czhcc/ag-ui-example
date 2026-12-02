@@ -53,7 +53,7 @@ export function reduceAgentUiEvent(
                 run.status = 'interrupted'
                 run.interrupts = event.outcome.interrupts ? [...event.outcome.interrupts] : []
             } else {
-                run.status = 'finished'
+                run.status = event.outcome?.type === 'cancelled' ? 'cancelled' : 'finished'
             }
             finishMessages(state, run)
             return state
