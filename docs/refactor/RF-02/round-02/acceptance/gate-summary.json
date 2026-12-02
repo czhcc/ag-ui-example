@@ -1,0 +1,88 @@
+{
+  "type": "PUBLIC_DERIVED_GATE_SUMMARY",
+  "stageId": "RF-02",
+  "reviewRound": 2,
+  "candidateSha": "b4bd2f57c01e049d8666e58c3fa24093caf631a8",
+  "baselineSha": "421220c276f1a04c9307533bf5101b47977462aa",
+  "previousGateSha": "421220c276f1a04c9307533bf5101b47977462aa",
+  "status": "PASS",
+  "gateExitCode": 0,
+  "nextStageAllowed": true,
+  "nextStageId": "RF-03",
+  "mandatoryChecks": [
+    {
+      "id": "RF-02-A01",
+      "status": "PASS"
+    },
+    {
+      "id": "RF-02-A02",
+      "status": "PASS"
+    },
+    {
+      "id": "RF-02-A03",
+      "status": "PASS"
+    },
+    {
+      "id": "RF-02-A04",
+      "status": "PASS"
+    },
+    {
+      "id": "RF-02-A05",
+      "status": "PASS"
+    },
+    {
+      "id": "RF-02-A06",
+      "status": "PASS"
+    },
+    {
+      "id": "RF-02-A07",
+      "status": "PASS"
+    },
+    {
+      "id": "RF-02-A08",
+      "status": "PASS"
+    }
+  ],
+  "closedIssues": [
+    {
+      "id": "RF-02-001",
+      "status": "RESOLVED_BY_APPROVED_LIMITED_DOCUMENT_EXCEPTION"
+    },
+    {
+      "id": "RF-02-002",
+      "status": "CLOSED"
+    }
+  ],
+  "rawGate": {
+    "repositoryPath": "docs/refactor/RF-02/round-02/acceptance/local-evidence/gate-result.json",
+    "sha256": "95362585d6cff19b96c50c65d21dc178d233e7ac817905fb05048044c3ace944"
+  },
+  "localEvidenceIndex": {
+    "repositoryPath": "docs/refactor/RF-02/round-02/acceptance/local-evidence/evidence-sha256.txt",
+    "sha256": "7be284259ea3bbca9e96b940089feb8275146f357e6237038c6bfc3a5279ffcf",
+    "verifiedEntries": 418
+  },
+  "matrixSummary": {
+    "all": {
+      "PASS": 98,
+      "FAIL": 0,
+      "NOT_RUN": 1,
+      "NOT_APPLICABLE": 2,
+      "BLOCKED": 0
+    },
+    "mandatory": {
+      "PASS": 98,
+      "FAIL": 0,
+      "NOT_RUN": 0,
+      "NOT_APPLICABLE": 0,
+      "BLOCKED": 0
+    },
+    "nonMandatory": {
+      "PASS": 0,
+      "FAIL": 0,
+      "NOT_RUN": 1,
+      "NOT_APPLICABLE": 2,
+      "BLOCKED": 0
+    }
+  }
+}

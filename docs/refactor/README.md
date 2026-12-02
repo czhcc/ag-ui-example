@@ -5,11 +5,13 @@
 | 入口 | 内容 |
 |---|---|
 | [基线](baseline.md) | 原始代码 SHA、依赖、行为与冻结规范哈希 |
-| [现行 AGENTS.md](../../AGENTS.md) | v1.1 协作、归档与 Git 门禁规则 |
+| [现行 AGENTS.md](../../AGENTS.md) · [v1.2 变更说明](governance/v1.2/changes.md) | 后续阶段的协作、冻结文件、有限例外及 Git 门禁规则 |
 | [实施任务书](ag-ui-refactor-implementation.md) · [验收任务书](ag-ui-refactor-acceptance.md) | 原始 v1.0 功能范围和强制验收项 |
 | [冻结规范哈希](governance/v1.0/SHA256SUMS) · [文档迁移与 Git 管理](governance/document-storage-migration.md) | 原件校验、归档位置、历史路径映射和提交边界 |
 | [RF-01 结项报告](RF-01/stage-completion.md) · [阶段总结](RF-01/stage-summary.md) · [缺陷台账](RF-01/defect-register.md) | 第七次正式独立验收 **PASS**，RF-01-001～007 全部关闭 |
 | [第七轮验收索引](RF-01/round-07/acceptance/README.md) · [门禁摘要](RF-01/round-07/acceptance/gate-summary.json) | A01～A06、A05 原 51 条具名检查及 5 组补充断言全部通过 |
+| [RF-02 结项报告](RF-02/stage-completion.md) · [阶段索引](RF-02/stage-summary.md) · [缺陷台账](RF-02/defect-register.md) | 第二次正式独立验收 **PASS**，A01～A08 和 98 条强制检查全部通过 |
+| [RF-02 历史门禁](RF-02/round-01/acceptance/gate-summary.json) · [第一次补充 01](RF-02/round-01/supplement-01/gate-summary.json) · [第二轮门禁](RF-02/round-02/acceptance/gate-summary.json) | `BLOCKED`、`FAIL`、`PASS` 依原轮次保存，公开摘要可追溯到原件和哈希 |
 
 ```text
 AGENTS.md
@@ -28,6 +30,8 @@ docs/refactor/
       ag-ui-refactor-acceptance.md
       SHA256SUMS
       local-evidence/
+    v1.1/  # RF-02 所用历史原件及哈希
+    v1.2/  # 后续阶段治理变更及哈希
   RF-01/
     stage-completion.md
     stage-summary.md
@@ -68,4 +72,4 @@ docs/refactor/
 
 开发 Session 在候选封存后将交接件归档至 `development/`。验收 Session 在独立、干净的候选工作树执行，将正式报告、门禁及证据归档至 `acceptance/`。同轮补充验证单列 `supplement-NN/`。结束前核对证据位置、大小、SHA-256 和候选 SHA。
 
-RF-02 已取得准入，等待用户授权启动。RF-02 的代码基线和 `previousGateSha` 均锁定为第七轮实际受验代码 `421220c276f1a04c9307533bf5101b47977462aa`。结项文档提交独立记录。RF-03、RF-04 目录预留。[准入记录](RF-01/stage-completion.md#12-rf-02-准入及锁定基线)
+RF-02 已结项。RF-03 已取得阶段准入并等待用户开工授权，代码基线和 `previousGateSha` 均为第二轮实际受验代码 `b4bd2f57c01e049d8666e58c3fa24093caf631a8`。拟用 `refactor/rf-03` 和 AGENTS.md v1.2。[RF-03 准入登记](RF-02/stage-completion.md#5-已知限制归档与-rf-03-准入)

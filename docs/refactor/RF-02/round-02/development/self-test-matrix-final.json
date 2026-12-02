@@ -1,0 +1,1709 @@
+{
+  "stageId": "RF-02",
+  "reviewRound": 2,
+  "baselineSha": "421220c276f1a04c9307533bf5101b47977462aa",
+  "previousGateSha": "421220c276f1a04c9307533bf5101b47977462aa",
+  "candidateSha": "b4bd2f57c01e049d8666e58c3fa24093caf631a8",
+  "workingEvidenceOnly": false,
+  "sourceRun": "real-sealed",
+  "counts": {
+    "NOT_APPLICABLE": 1,
+    "NOT_RUN": 1,
+    "PASS": 98,
+    "REVIEW_PENDING": 1
+  },
+  "mandatoryCounts": {
+    "PASS": 98
+  },
+  "checks": [
+    {
+      "checkId": "ARCH-STARTER",
+      "mandatory": true,
+      "classification": "required",
+      "executionCountRequired": "A、B 各 1 套，候选 1 次。",
+      "status": "PASS",
+      "note": "已审查 Starter 对照和真实 Controller/Adapter 的开发侧自测；前置 Starter 原始证据见阶段 local-evidence/preflight。",
+      "evidence": [
+        "local-evidence/18-starter-comparison.log",
+        "local-evidence/14-official-custom.log",
+        "local-evidence/06-mvn-package-confirmed.log"
+      ]
+    },
+    {
+      "checkId": "ARCH-NATIVE",
+      "mandatory": true,
+      "classification": "required",
+      "executionCountRequired": "每路径 1 次。",
+      "status": "PASS",
+      "note": "原生请求及原生 adapter 出口，删除原完整请求/事件转换链与社区协议依赖；CUSTOM 对照另见官方更新及 App。",
+      "evidence": [
+        "local-evidence/05-official-interop-retest.log",
+        "local-evidence/agent-package-boundary.txt",
+        "local-evidence/changed-files-tracked.txt"
+      ]
+    },
+    {
+      "checkId": "P01",
+      "mandatory": true,
+      "classification": "required",
+      "executionCountRequired": "官方与旧端各 1 次。",
+      "status": "PASS",
+      "note": "官方/旧调用，非法消息/JSON/大小/版本、合法文本加图像/音频/文件媒体、全空降级与非法来源。当前仅文本。",
+      "evidence": [
+        "local-evidence/05-official-interop-retest.log",
+        "local-evidence/cumulative-sealed/candidate-http.log"
+      ]
+    },
+    {
+      "checkId": "P02",
+      "mandatory": true,
+      "classification": "required",
+      "executionCountRequired": "每类 1 次，带合法同主体对照 1 次。",
+      "status": "PASS",
+      "note": "官方/旧调用，非法消息/JSON/大小/版本、合法文本加图像/音频/文件媒体、全空降级与非法来源。当前仅文本。",
+      "evidence": [
+        "local-evidence/05-official-interop-retest.log",
+        "local-evidence/cumulative-sealed/candidate-http.log"
+      ]
+    },
+    {
+      "checkId": "P03",
+      "mandatory": true,
+      "classification": "required",
+      "executionCountRequired": "每输入类别 1 次。",
+      "status": "PASS",
+      "note": "官方/旧调用，非法消息/JSON/大小/版本、合法文本加图像/音频/文件媒体、全空降级与非法来源。当前仅文本。",
+      "evidence": [
+        "local-evidence/05-official-interop-retest.log",
+        "local-evidence/cumulative-sealed/candidate-http.log"
+      ],
+      "subAssertions": [
+        {
+          "assertionId": "P03.MEDIA-MIX",
+          "executionCountRequired": "每种独立输入 1 次，与原 P03 的类别共用。",
+          "status": "PASS",
+          "evidence": [
+            "local-evidence/05-official-interop-retest.log",
+            "local-evidence/cumulative-sealed/candidate-http.log"
+          ]
+        },
+        {
+          "assertionId": "P03.MEDIA-VALIDATION",
+          "executionCountRequired": "每种独立输入 1 次，与 P02 同负例可复用。",
+          "status": "PASS",
+          "evidence": [
+            "local-evidence/05-official-interop-retest.log",
+            "local-evidence/cumulative-sealed/candidate-http.log"
+          ]
+        },
+        {
+          "assertionId": "P03.MEDIA-SUPPORTED",
+          "executionCountRequired": "每个当前已声明组合 1 次；无已支持组合记录能力来源与文本实跑证据。",
+          "status": "PASS",
+          "evidence": [
+            "local-evidence/05-official-interop-retest.log",
+            "local-evidence/cumulative-sealed/candidate-http.log"
+          ]
+        }
+      ]
+    },
+    {
+      "checkId": "P04",
+      "mandatory": true,
+      "classification": "required",
+      "executionCountRequired": "每场 1 次。",
+      "status": "PASS",
+      "note": "真实 Adapter 产生两条消息及权威工具父关联；有原生 timestamp 的注入对照保留真实值，缺省分支保持省略。",
+      "evidence": [
+        "local-evidence/05-official-interop-retest.log",
+        "local-evidence/04-mvn-test-final.log"
+      ],
+      "subAssertions": [
+        {
+          "assertionId": "P04.SOURCE-ATTRIBUTION",
+          "executionCountRequired": "每个源有值/无值分支各 1 次，复用原多消息。",
+          "status": "PASS",
+          "evidence": [
+            "local-evidence/05-official-interop-retest.log",
+            "local-evidence/04-mvn-test-final.log"
+          ]
+        }
+      ]
+    },
+    {
+      "checkId": "P05",
+      "mandatory": true,
+      "classification": "required",
+      "executionCountRequired": "正常交错与含失败各 1 次。",
+      "status": "PASS",
+      "note": "原生 A/B/A/B、异常工具、早到结果、重复和冲突结果、占位名、字节/条数/聚合/并发上限。原生不产生的合法重开分支使用受控注入，对照旧失败、结束且不追加第二份参数和实际至多一次派发。",
+      "evidence": [
+        "local-evidence/05-official-interop-retest.log",
+        "local-evidence/04-mvn-test-final.log",
+        "local-evidence/18-starter-fragment.log",
+        "local-evidence/19-reopen-probe.log"
+      ],
+      "subAssertions": [
+        {
+          "assertionId": "P05.INTERLEAVED-ARGS",
+          "executionCountRequired": "保留原正常及含失败各 1 次，正常场具名检查两个晚到片与并发完成。",
+          "status": "PASS",
+          "evidence": [
+            "local-evidence/05-official-interop-retest.log",
+            "local-evidence/04-mvn-test-final.log",
+            "local-evidence/18-starter-fragment.log",
+            "local-evidence/19-reopen-probe.log"
+          ]
+        },
+        {
+          "assertionId": "P05.BUFFER-FAILURE",
+          "executionCountRequired": "每种独立确定性分支 1 次；与 P06 同一场次满足所有证据时共享。",
+          "status": "PASS",
+          "evidence": [
+            "local-evidence/05-official-interop-retest.log",
+            "local-evidence/04-mvn-test-final.log",
+            "local-evidence/18-starter-fragment.log",
+            "local-evidence/19-reopen-probe.log"
+          ]
+        }
+      ]
+    },
+    {
+      "checkId": "P06",
+      "mandatory": true,
+      "classification": "required",
+      "executionCountRequired": "每条件 1 次；增加完成/取消竞争 1 次。",
+      "status": "PASS",
+      "note": "实际 DELETE、正常完成的竞争、Error、超时、受控断流及旧 Vue 取消显示。对照实际副作用计数。",
+      "evidence": [
+        "local-evidence/05-official-interop-retest.log",
+        "local-evidence/11-browser-sandbox.log",
+        "local-evidence/rf01-supplemental-sealed/deadline-http-results.json"
+      ],
+      "subAssertions": [
+        {
+          "assertionId": "P06.TERMINAL-KINDS",
+          "executionCountRequired": "各原分支 1 次，原完成/取消竞争 1 次，旧 Vue 显示与 SSE 同次取证。",
+          "status": "PASS",
+          "evidence": [
+            "local-evidence/05-official-interop-retest.log",
+            "local-evidence/11-browser-sandbox.log",
+            "local-evidence/rf01-supplemental-sealed/deadline-http-results.json"
+          ]
+        },
+        {
+          "assertionId": "P06.TRUNCATED-STREAM",
+          "executionCountRequired": "独立断连/重连各按 R12 原口径 1 次，和 REPLAY-BASELINE 共用。",
+          "status": "PASS",
+          "evidence": [
+            "local-evidence/05-official-interop-retest.log",
+            "local-evidence/11-browser-sandbox.log",
+            "local-evidence/rf01-supplemental-sealed/deadline-http-results.json"
+          ]
+        }
+      ]
+    },
+    {
+      "checkId": "P07",
+      "mandatory": true,
+      "classification": "required",
+      "executionCountRequired": "每分支 1 次，双请求竞争 1 组；编辑仅声明时额外 1 次。",
+      "status": "PASS",
+      "note": "实际双 ASK、完整/非法集合、父链和主体、到期、放弃、原子竞争及领取后失败/超时/取消。公开 Schema/能力与既有普通审批一致，五种无效编辑进入原生恢复、执行及副作用增量均为 0，同一审批原参数只执行一次。",
+      "evidence": [
+        "local-evidence/05-official-interop-retest.log",
+        "local-evidence/official-interop/official-http-interop.json",
+        "local-evidence/04-mvn-test-final.log"
+      ],
+      "subAssertions": [
+        {
+          "assertionId": "P07.COMPLETE-SET",
+          "executionCountRequired": "原各批准/拒绝/放弃分支 1 次；完整集合用同一原有效回合补足。",
+          "status": "PASS",
+          "evidence": [
+            "local-evidence/05-official-interop-retest.log",
+            "local-evidence/official-interop/official-http-interop.json",
+            "local-evidence/04-mvn-test-final.log"
+          ]
+        },
+        {
+          "assertionId": "P07.INVALID-SET",
+          "executionCountRequired": "每个独立输入 1 次。",
+          "status": "PASS",
+          "evidence": [
+            "local-evidence/05-official-interop-retest.log",
+            "local-evidence/official-interop/official-http-interop.json",
+            "local-evidence/04-mvn-test-final.log"
+          ]
+        },
+        {
+          "assertionId": "P07.EXPIRY-RACE",
+          "executionCountRequired": "每一时间或故障分支 1 次，双请求竞争原定 1 组，原合法成功/拒绝场次不减少。",
+          "status": "PASS",
+          "evidence": [
+            "local-evidence/05-official-interop-retest.log",
+            "local-evidence/official-interop/official-http-interop.json",
+            "local-evidence/04-mvn-test-final.log"
+          ]
+        }
+      ]
+    },
+    {
+      "checkId": "P08",
+      "mandatory": true,
+      "classification": "required",
+      "executionCountRequired": "每项 1 个实触发或 1 个声明/降级记录。",
+      "status": "PASS",
+      "note": "普通、澄清和跟随三条真实路径均校验同一安全应用状态；有权威值、空/缺省/标量、移除伪造字段；未声明或合成 State Delta。",
+      "evidence": [
+        "local-evidence/05-official-interop-retest.log",
+        "local-evidence/wire-validation-real-sealed.json",
+        "local-evidence/22-official-schema-audit.log",
+        "local-evidence/independent-wire-audit.json"
+      ],
+      "subAssertions": [
+        {
+          "assertionId": "P08.STATE-AUTHORITY",
+          "executionCountRequired": "每路径 1 次，状态每类别 1 次，符合条件共享原 State/三路径证据。",
+          "status": "PASS",
+          "evidence": [
+            "local-evidence/05-official-interop-retest.log",
+            "local-evidence/wire-validation-real-sealed.json",
+            "local-evidence/22-official-schema-audit.log",
+            "local-evidence/independent-wire-audit.json"
+          ]
+        },
+        {
+          "assertionId": "P08.STATE-DELTA",
+          "executionCountRequired": "声明支持时每项各 1 次；否则保持不支持和有据不适用。",
+          "status": "PASS",
+          "evidence": [
+            "local-evidence/05-official-interop-retest.log",
+            "local-evidence/wire-validation-real-sealed.json",
+            "local-evidence/22-official-schema-audit.log",
+            "local-evidence/independent-wire-audit.json"
+          ]
+        }
+      ]
+    },
+    {
+      "checkId": "P09",
+      "mandatory": true,
+      "classification": "required",
+      "executionCountRequired": "每类 1 次，Surface 三种混排序列各 1 次。",
+      "status": "PASS",
+      "note": "官方 Client 收到 Tree 更新和 App 唯一创建，旧端验证混排，未授权的未知 Custom 在实际入口没有外发。",
+      "evidence": [
+        "local-evidence/14-official-custom.log",
+        "local-evidence/05-official-interop-retest.log",
+        "local-evidence/11-browser-sandbox.log",
+        "local-evidence/cumulative-sealed/candidate-surface-browser.log"
+      ]
+    },
+    {
+      "checkId": "P10",
+      "mandatory": true,
+      "classification": "required",
+      "executionCountRequired": "每交叉主体和输入类别 1 次，加并发 1 组。",
+      "status": "PASS",
+      "note": "跨 tenant/user 复用 threadId/runId 的真实 Agent 记忆隔离，伪造开发者与工具消息、身份及越权负例。",
+      "evidence": [
+        "local-evidence/05-official-interop-retest.log",
+        "local-evidence/cumulative-sealed/candidate-http.log",
+        "local-evidence/rf01-supplemental-sealed/view-security-http-results.json"
+      ]
+    },
+    {
+      "checkId": "P11",
+      "mandatory": true,
+      "classification": "required",
+      "executionCountRequired": "每输入渠道 1 组正反对照。",
+      "status": "PASS",
+      "note": "实际工具收到原合成入参；标准结果与拼接后参数去敏；认证 Header 和 Cookie canary 未外发；旧 Vue UI/控制台只保留有权摘要和引用。",
+      "evidence": [
+        "local-evidence/05-official-interop-retest.log",
+        "local-evidence/11-browser-sandbox.log",
+        "local-evidence/15-actual-mcp-failure.log",
+        "local-evidence/rf01-supplemental-sealed/view-security-http-results.json"
+      ],
+      "subAssertions": [
+        {
+          "assertionId": "P11.CROSS-FRAGMENT-SANITIZATION",
+          "executionCountRequired": "1 组正反对照，可复用原 P11 渠道与 P05 原因对应输入。",
+          "status": "PASS",
+          "evidence": [
+            "local-evidence/05-official-interop-retest.log",
+            "local-evidence/11-browser-sandbox.log",
+            "local-evidence/15-actual-mcp-failure.log",
+            "local-evidence/rf01-supplemental-sealed/view-security-http-results.json"
+          ]
+        }
+      ]
+    },
+    {
+      "checkId": "CLIENT-OFFICIAL",
+      "mandatory": true,
+      "classification": "required",
+      "executionCountRequired": "基础、工具+CUSTOM、状态、恢复各 1 场。",
+      "status": "PASS",
+      "note": "锁定客户端与实际原生 Adapter 完成普通、工具及 CUSTOM、状态和恢复，真实模型单独执行一次。",
+      "evidence": [
+        "local-evidence/05-official-interop-retest.log",
+        "local-evidence/14-official-custom.log",
+        "local-evidence/real-sealed/official-live.log"
+      ]
+    },
+    {
+      "checkId": "REPLAY-BASELINE",
+      "mandatory": true,
+      "classification": "required",
+      "executionCountRequired": "每类别 1 次，含两个消费者并发 1 组。",
+      "status": "PASS",
+      "note": "合法游标、过期、重放、冲突、跨主体、并行消费者与显式取消均有实际证据。",
+      "evidence": [
+        "local-evidence/05-official-interop-retest.log",
+        "local-evidence/cumulative-sealed/candidate-http.log",
+        "local-evidence/rf01-supplemental-sealed/deadline-http-results.json"
+      ]
+    },
+    {
+      "checkId": "BUILD-REACTOR",
+      "mandatory": true,
+      "classification": "required",
+      "executionCountRequired": "独立构建 1 套。",
+      "status": "PASS",
+      "note": "四模块构建、依赖边界、资源顺序、前端及浏览器均有开发工作区日志。",
+      "evidence": [
+        "local-evidence/06-mvn-package-confirmed.log",
+        "local-evidence/01-pnpm-frozen.log",
+        "local-evidence/02-mvn-clean.log",
+        "local-evidence/03-app-build.log",
+        "local-evidence/agent-package-boundary.txt",
+        "local-evidence/mcp-package-boundary.txt",
+        "local-evidence/08-frontend-typecheck.log",
+        "local-evidence/09-frontend-build.log",
+        "local-evidence/07-sdk-test.log",
+        "local-evidence/11-browser-sandbox.log"
+      ]
+    },
+    {
+      "checkId": "MODEL-SMOKE",
+      "mandatory": true,
+      "classification": "required",
+      "executionCountRequired": "至少 1 个官方 Client 案例，原 RF-01 模型次数另按原矩阵。",
+      "status": "PASS",
+      "note": "最终源码一次独立官方 Client 真实场次；历史场次不替代。",
+      "evidence": [
+        "local-evidence/real-sealed/official-live.log",
+        "local-evidence/real-sealed/official-live-trace.json"
+      ]
+    },
+    {
+      "checkId": "R01",
+      "mandatory": true,
+      "classification": "required",
+      "executionCountRequired": "1 场 2 Run。",
+      "status": "PASS",
+      "note": "真实服务两轮保留正确普通会话记忆。",
+      "evidence": [
+        "local-evidence/cumulative-sealed/candidate-http-regression-results.json",
+        "local-evidence/05-official-interop-retest.log"
+      ]
+    },
+    {
+      "checkId": "R02",
+      "mandatory": true,
+      "classification": "required",
+      "executionCountRequired": "每原入口 1 次。",
+      "status": "PASS",
+      "note": "实际 MCP 正常和非法组织快照对照，检查实际转发、结果 ID、可公开摘要、唯一结果、未创建 Surface、Result API 授权。",
+      "evidence": [
+        "local-evidence/05-official-interop-retest.log",
+        "local-evidence/cumulative-sealed/candidate-http-regression-results.json",
+        "local-evidence/cumulative-sealed/candidate-live-mcp.log",
+        "local-evidence/15-actual-mcp-failure.log",
+        "local-evidence/actual-mcp-failure/actual-mcp-failure-trace.json"
+      ]
+    },
+    {
+      "checkId": "R03",
+      "mandatory": true,
+      "classification": "required",
+      "executionCountRequired": "每原入口 1 次。",
+      "status": "PASS",
+      "note": "实际 MCP 正常和非法组织快照对照，检查实际转发、结果 ID、可公开摘要、唯一结果、未创建 Surface、Result API 授权。",
+      "evidence": [
+        "local-evidence/05-official-interop-retest.log",
+        "local-evidence/cumulative-sealed/candidate-http-regression-results.json",
+        "local-evidence/cumulative-sealed/candidate-live-mcp.log",
+        "local-evidence/15-actual-mcp-failure.log",
+        "local-evidence/actual-mcp-failure/actual-mcp-failure-trace.json"
+      ]
+    },
+    {
+      "checkId": "R04",
+      "mandatory": true,
+      "classification": "required",
+      "executionCountRequired": "每 Renderer 1 次。",
+      "status": "PASS",
+      "note": "Edge 实际渲染十类组件。",
+      "evidence": [
+        "local-evidence/cumulative-sealed/candidate-renderers.log"
+      ]
+    },
+    {
+      "checkId": "R05",
+      "mandatory": true,
+      "classification": "required",
+      "executionCountRequired": "每原入口 1 次，复用原场。",
+      "status": "PASS",
+      "note": "同一 Surface 更新、revision、变化的数据引用、一次创建及原下钻。",
+      "evidence": [
+        "local-evidence/cumulative-sealed/candidate-surface-browser-results.json",
+        "local-evidence/cumulative-sealed/candidate-renderers.log",
+        "local-evidence/14-official-custom.log"
+      ]
+    },
+    {
+      "checkId": "R06",
+      "mandatory": true,
+      "classification": "required",
+      "executionCountRequired": "原三场各 1 次，Host 套件 1 次。",
+      "status": "PASS",
+      "note": "实际三场，各保留 Q01/Q07～Q12。Q10/Q11/Q12 九条独立逐笔、币种与方向对账；同时复用独立 App 操作回归。",
+      "evidence": [
+        "local-evidence/real-sealed/real-app-1.log",
+        "local-evidence/real-sealed/real-app-2.log",
+        "local-evidence/real-sealed/real-app-3.log",
+        "local-evidence/real-sealed/app-reconciliation.log",
+        "local-evidence/real-sealed/app-visible-reconciliation.json",
+        "local-evidence/independent-app-audit.json",
+        "local-evidence/cumulative-sealed/candidate-deterministic-app.log"
+      ]
+    },
+    {
+      "checkId": "R07",
+      "mandatory": true,
+      "classification": "required",
+      "executionCountRequired": "原三场每问各 1 次。",
+      "status": "PASS",
+      "note": "实际三场，各保留 Q01/Q07～Q12。Q10/Q11/Q12 九条独立逐笔、币种与方向对账；同时复用独立 App 操作回归。",
+      "evidence": [
+        "local-evidence/real-sealed/real-app-1.log",
+        "local-evidence/real-sealed/real-app-2.log",
+        "local-evidence/real-sealed/real-app-3.log",
+        "local-evidence/real-sealed/app-reconciliation.log",
+        "local-evidence/real-sealed/app-visible-reconciliation.json",
+        "local-evidence/independent-app-audit.json",
+        "local-evidence/cumulative-sealed/candidate-deterministic-app.log"
+      ]
+    },
+    {
+      "checkId": "R08",
+      "mandatory": true,
+      "classification": "required",
+      "executionCountRequired": "原三场每问各 1 次，回归每原输入 1 次。",
+      "status": "PASS",
+      "note": "实际三场，各保留 Q01/Q07～Q12。Q10/Q11/Q12 九条独立逐笔、币种与方向对账；同时复用独立 App 操作回归。",
+      "evidence": [
+        "local-evidence/real-sealed/real-app-1.log",
+        "local-evidence/real-sealed/real-app-2.log",
+        "local-evidence/real-sealed/real-app-3.log",
+        "local-evidence/real-sealed/app-reconciliation.log",
+        "local-evidence/real-sealed/app-visible-reconciliation.json",
+        "local-evidence/independent-app-audit.json",
+        "local-evidence/cumulative-sealed/candidate-deterministic-app.log"
+      ]
+    },
+    {
+      "checkId": "R09",
+      "mandatory": true,
+      "classification": "required",
+      "executionCountRequired": "每原场景 1 次。",
+      "status": "PASS",
+      "note": "实际 MCP 闭区间、同端点、两种空窗、服务错误和正常对照。",
+      "evidence": [
+        "local-evidence/cumulative-sealed/candidate-http-regression-results.json",
+        "local-evidence/cumulative-sealed/candidate-activity-boundaries.log"
+      ]
+    },
+    {
+      "checkId": "R10",
+      "mandatory": true,
+      "classification": "required",
+      "executionCountRequired": "每原用例 1 次。",
+      "status": "PASS",
+      "note": "结果授权、跨域、TTL、配额、非法视图和沙箱相关确定性回归。",
+      "evidence": [
+        "local-evidence/rf01-supplemental-sealed/view-security-http-results.json",
+        "local-evidence/04-mvn-test-final.log",
+        "local-evidence/cumulative-sealed/candidate-http-regression-results.json"
+      ]
+    },
+    {
+      "checkId": "R11",
+      "mandatory": true,
+      "classification": "required",
+      "executionCountRequired": "每分支 1 次，复用 P07。",
+      "status": "PASS",
+      "note": "实际双审批、副作用、并发、截止、失败后重放和取消已录。",
+      "evidence": [
+        "local-evidence/05-official-interop-retest.log",
+        "local-evidence/official-interop/official-http-interop.json"
+      ]
+    },
+    {
+      "checkId": "R12",
+      "mandatory": true,
+      "classification": "required",
+      "executionCountRequired": "每场景 1 次，复用所列用例。",
+      "status": "PASS",
+      "note": "取消、断流、超时、重放和错误已测。",
+      "evidence": [
+        "local-evidence/05-official-interop-retest.log",
+        "local-evidence/rf01-supplemental-sealed/deadline-http-results.json",
+        "local-evidence/11-browser-sandbox.log"
+      ]
+    },
+    {
+      "checkId": "RF01-SDK-B",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "executionCountRequired": "1",
+      "status": "PASS",
+      "note": "原脚本每题一次，原结果保留。",
+      "evidence": [
+        "local-evidence/real-sealed/real-sdk.log",
+        "local-evidence/real-sealed/B-original-sdk-reconciliation.json"
+      ]
+    },
+    {
+      "checkId": "RF01-SDK-15.1",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "executionCountRequired": "1",
+      "status": "PASS",
+      "note": "原脚本每题一次，原结果保留。",
+      "evidence": [
+        "local-evidence/real-sealed/real-sdk.log"
+      ]
+    },
+    {
+      "checkId": "RF01-SDK-15.2",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "executionCountRequired": "1",
+      "status": "PASS",
+      "note": "原脚本每题一次，原结果保留。",
+      "evidence": [
+        "local-evidence/real-sealed/real-sdk.log"
+      ]
+    },
+    {
+      "checkId": "RF01-SDK-15.3",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "executionCountRequired": "1",
+      "status": "PASS",
+      "note": "原脚本每题一次，原结果保留。",
+      "evidence": [
+        "local-evidence/real-sealed/real-sdk.log"
+      ]
+    },
+    {
+      "checkId": "RF01-SDK-15.4",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "executionCountRequired": "1",
+      "status": "PASS",
+      "note": "原脚本每题一次，原结果保留。",
+      "evidence": [
+        "local-evidence/real-sealed/real-sdk.log"
+      ]
+    },
+    {
+      "checkId": "RF01-SDK-15.5",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "executionCountRequired": "1",
+      "status": "PASS",
+      "note": "原脚本每题一次，原结果保留。",
+      "evidence": [
+        "local-evidence/real-sealed/real-sdk.log"
+      ]
+    },
+    {
+      "checkId": "RF01-SDK-15.6",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "executionCountRequired": "1",
+      "status": "PASS",
+      "note": "原脚本每题一次，原结果保留。",
+      "evidence": [
+        "local-evidence/real-sealed/real-sdk.log"
+      ]
+    },
+    {
+      "checkId": "RF01-SDK-15.7",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "executionCountRequired": "1",
+      "status": "PASS",
+      "note": "原脚本每题一次，原结果保留。",
+      "evidence": [
+        "local-evidence/real-sealed/real-sdk.log"
+      ]
+    },
+    {
+      "checkId": "RF01-APP-Q01",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "executionCountRequired": "每场 1，共 3",
+      "status": "PASS",
+      "note": "实际三场，各保留 Q01/Q07～Q12。Q10/Q11/Q12 九条独立逐笔、币种与方向对账；同时复用独立 App 操作回归。",
+      "evidence": [
+        "local-evidence/real-sealed/real-app-1.log",
+        "local-evidence/real-sealed/real-app-2.log",
+        "local-evidence/real-sealed/real-app-3.log",
+        "local-evidence/real-sealed/app-reconciliation.log",
+        "local-evidence/real-sealed/app-visible-reconciliation.json",
+        "local-evidence/independent-app-audit.json",
+        "local-evidence/cumulative-sealed/candidate-deterministic-app.log"
+      ]
+    },
+    {
+      "checkId": "RF01-APP-Q07",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "executionCountRequired": "每场 1，共 3",
+      "status": "PASS",
+      "note": "实际三场，各保留 Q01/Q07～Q12。Q10/Q11/Q12 九条独立逐笔、币种与方向对账；同时复用独立 App 操作回归。",
+      "evidence": [
+        "local-evidence/real-sealed/real-app-1.log",
+        "local-evidence/real-sealed/real-app-2.log",
+        "local-evidence/real-sealed/real-app-3.log",
+        "local-evidence/real-sealed/app-reconciliation.log",
+        "local-evidence/real-sealed/app-visible-reconciliation.json",
+        "local-evidence/independent-app-audit.json",
+        "local-evidence/cumulative-sealed/candidate-deterministic-app.log"
+      ]
+    },
+    {
+      "checkId": "RF01-APP-Q08",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "executionCountRequired": "每场 1，共 3",
+      "status": "PASS",
+      "note": "实际三场，各保留 Q01/Q07～Q12。Q10/Q11/Q12 九条独立逐笔、币种与方向对账；同时复用独立 App 操作回归。",
+      "evidence": [
+        "local-evidence/real-sealed/real-app-1.log",
+        "local-evidence/real-sealed/real-app-2.log",
+        "local-evidence/real-sealed/real-app-3.log",
+        "local-evidence/real-sealed/app-reconciliation.log",
+        "local-evidence/real-sealed/app-visible-reconciliation.json",
+        "local-evidence/independent-app-audit.json",
+        "local-evidence/cumulative-sealed/candidate-deterministic-app.log"
+      ]
+    },
+    {
+      "checkId": "RF01-APP-Q09",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "executionCountRequired": "每场 1，共 3",
+      "status": "PASS",
+      "note": "实际三场，各保留 Q01/Q07～Q12。Q10/Q11/Q12 九条独立逐笔、币种与方向对账；同时复用独立 App 操作回归。",
+      "evidence": [
+        "local-evidence/real-sealed/real-app-1.log",
+        "local-evidence/real-sealed/real-app-2.log",
+        "local-evidence/real-sealed/real-app-3.log",
+        "local-evidence/real-sealed/app-reconciliation.log",
+        "local-evidence/real-sealed/app-visible-reconciliation.json",
+        "local-evidence/independent-app-audit.json",
+        "local-evidence/cumulative-sealed/candidate-deterministic-app.log"
+      ]
+    },
+    {
+      "checkId": "RF01-APP-Q10",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "executionCountRequired": "每场 1，共 3",
+      "status": "PASS",
+      "note": "实际三场，各保留 Q01/Q07～Q12。Q10/Q11/Q12 九条独立逐笔、币种与方向对账；同时复用独立 App 操作回归。",
+      "evidence": [
+        "local-evidence/real-sealed/real-app-1.log",
+        "local-evidence/real-sealed/real-app-2.log",
+        "local-evidence/real-sealed/real-app-3.log",
+        "local-evidence/real-sealed/app-reconciliation.log",
+        "local-evidence/real-sealed/app-visible-reconciliation.json",
+        "local-evidence/independent-app-audit.json",
+        "local-evidence/cumulative-sealed/candidate-deterministic-app.log"
+      ]
+    },
+    {
+      "checkId": "RF01-APP-Q11",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "executionCountRequired": "每场 1，共 3",
+      "status": "PASS",
+      "note": "实际三场，各保留 Q01/Q07～Q12。Q10/Q11/Q12 九条独立逐笔、币种与方向对账；同时复用独立 App 操作回归。",
+      "evidence": [
+        "local-evidence/real-sealed/real-app-1.log",
+        "local-evidence/real-sealed/real-app-2.log",
+        "local-evidence/real-sealed/real-app-3.log",
+        "local-evidence/real-sealed/app-reconciliation.log",
+        "local-evidence/real-sealed/app-visible-reconciliation.json",
+        "local-evidence/independent-app-audit.json",
+        "local-evidence/cumulative-sealed/candidate-deterministic-app.log"
+      ]
+    },
+    {
+      "checkId": "RF01-APP-Q12",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "executionCountRequired": "每场 1，共 3",
+      "status": "PASS",
+      "note": "实际三场，各保留 Q01/Q07～Q12。Q10/Q11/Q12 九条独立逐笔、币种与方向对账；同时复用独立 App 操作回归。",
+      "evidence": [
+        "local-evidence/real-sealed/real-app-1.log",
+        "local-evidence/real-sealed/real-app-2.log",
+        "local-evidence/real-sealed/real-app-3.log",
+        "local-evidence/real-sealed/app-reconciliation.log",
+        "local-evidence/real-sealed/app-visible-reconciliation.json",
+        "local-evidence/independent-app-audit.json",
+        "local-evidence/cumulative-sealed/candidate-deterministic-app.log"
+      ]
+    },
+    {
+      "checkId": "RF01-ACT-A",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "executionCountRequired": "3",
+      "status": "PASS",
+      "note": "原冻结 A/D 各三场，B/C/H/S 各一场。实际演示 MCP 先冻结数据真值。",
+      "evidence": [
+        "local-evidence/real-sealed/activity-browser.log",
+        "local-evidence/real-sealed/activity-browser-results.json"
+      ]
+    },
+    {
+      "checkId": "RF01-ACT-B",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "executionCountRequired": "1 Edge；SDK-B 另 1",
+      "status": "PASS",
+      "note": "原冻结 A/D 各三场，B/C/H/S 各一场。实际演示 MCP 先冻结数据真值。",
+      "evidence": [
+        "local-evidence/real-sealed/activity-browser.log",
+        "local-evidence/real-sealed/activity-browser-results.json"
+      ]
+    },
+    {
+      "checkId": "RF01-ACT-C",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "executionCountRequired": "1",
+      "status": "PASS",
+      "note": "原冻结 A/D 各三场，B/C/H/S 各一场。实际演示 MCP 先冻结数据真值。",
+      "evidence": [
+        "local-evidence/real-sealed/activity-browser.log",
+        "local-evidence/real-sealed/activity-browser-results.json"
+      ]
+    },
+    {
+      "checkId": "RF01-ACT-D",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "executionCountRequired": "3",
+      "status": "PASS",
+      "note": "原冻结 A/D 各三场，B/C/H/S 各一场。实际演示 MCP 先冻结数据真值。",
+      "evidence": [
+        "local-evidence/real-sealed/activity-browser.log",
+        "local-evidence/real-sealed/activity-browser-results.json"
+      ]
+    },
+    {
+      "checkId": "RF01-ACT-H",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "executionCountRequired": "1",
+      "status": "PASS",
+      "note": "原冻结 A/D 各三场，B/C/H/S 各一场。实际演示 MCP 先冻结数据真值。",
+      "evidence": [
+        "local-evidence/real-sealed/activity-browser.log",
+        "local-evidence/real-sealed/activity-browser-results.json"
+      ]
+    },
+    {
+      "checkId": "RF01-ACT-S",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "executionCountRequired": "1",
+      "status": "PASS",
+      "note": "原冻结 A/D 各三场，B/C/H/S 各一场。实际演示 MCP 先冻结数据真值。",
+      "evidence": [
+        "local-evidence/real-sealed/activity-browser.log",
+        "local-evidence/real-sealed/activity-browser-results.json"
+      ]
+    },
+    {
+      "checkId": "RF01-ACT-M",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "executionCountRequired": "1 场 2 Run",
+      "status": "PASS",
+      "note": "原活动多轮补参及故障注入；MCP 违规转发为零的逐场断言。",
+      "evidence": [
+        "local-evidence/real-sealed/real-multi-turn.log",
+        "local-evidence/cumulative-sealed/candidate-fault-injection.log"
+      ]
+    },
+    {
+      "checkId": "RF01-ACT-DOWN",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "executionCountRequired": "1（与原常规下钻可共用）",
+      "status": "PASS",
+      "note": "同一 Surface 更新、revision、变化的数据引用、一次创建及原下钻。",
+      "evidence": [
+        "local-evidence/cumulative-sealed/candidate-surface-browser-results.json",
+        "local-evidence/cumulative-sealed/candidate-renderers.log",
+        "local-evidence/14-official-custom.log"
+      ]
+    },
+    {
+      "checkId": "RF01-ACT-COMPAT",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "executionCountRequired": "每输入或成对链路 1",
+      "status": "PASS",
+      "note": "日期语义、错人/错工具/错城市、相对时间与 DST 专项。",
+      "evidence": [
+        "local-evidence/cumulative-sealed/candidate-activity-compatibility.log",
+        "local-evidence/04-mvn-test-final.log"
+      ]
+    },
+    {
+      "checkId": "RF01-FI-01",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "executionCountRequired": "1",
+      "status": "PASS",
+      "note": "原确定性输入实际复验；FI-02/03/04 按原规则共用。",
+      "evidence": [
+        "local-evidence/cumulative-sealed/candidate-fault-injection.log"
+      ]
+    },
+    {
+      "checkId": "RF01-FI-02",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "executionCountRequired": "FI-02/03/04 共用 1",
+      "status": "PASS",
+      "note": "原确定性输入实际复验；FI-02/03/04 按原规则共用。",
+      "evidence": [
+        "local-evidence/cumulative-sealed/candidate-fault-injection.log"
+      ]
+    },
+    {
+      "checkId": "RF01-FI-03",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "executionCountRequired": "与 FI-02 共用",
+      "status": "PASS",
+      "note": "原确定性输入实际复验；FI-02/03/04 按原规则共用。",
+      "evidence": [
+        "local-evidence/cumulative-sealed/candidate-fault-injection.log"
+      ]
+    },
+    {
+      "checkId": "RF01-FI-04",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "executionCountRequired": "与 FI-02 共用",
+      "status": "PASS",
+      "note": "原确定性输入实际复验；FI-02/03/04 按原规则共用。",
+      "evidence": [
+        "local-evidence/cumulative-sealed/candidate-fault-injection.log"
+      ]
+    },
+    {
+      "checkId": "RF01-FI-05",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "executionCountRequired": "1",
+      "status": "PASS",
+      "note": "原确定性输入实际复验；FI-02/03/04 按原规则共用。",
+      "evidence": [
+        "local-evidence/cumulative-sealed/candidate-fault-injection.log"
+      ]
+    },
+    {
+      "checkId": "RF01-FI-06",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "executionCountRequired": "1",
+      "status": "PASS",
+      "note": "原确定性输入实际复验；FI-02/03/04 按原规则共用。",
+      "evidence": [
+        "local-evidence/cumulative-sealed/candidate-fault-injection.log"
+      ]
+    },
+    {
+      "checkId": "RF01-FI-07",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "executionCountRequired": "1 场 2 Run",
+      "status": "PASS",
+      "note": "原确定性输入实际复验；FI-02/03/04 按原规则共用。",
+      "evidence": [
+        "local-evidence/cumulative-sealed/candidate-fault-injection.log"
+      ]
+    },
+    {
+      "checkId": "RF01-FI-08",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "executionCountRequired": "1 场 2 Run",
+      "status": "PASS",
+      "note": "原确定性输入实际复验；FI-02/03/04 按原规则共用。",
+      "evidence": [
+        "local-evidence/cumulative-sealed/candidate-fault-injection.log"
+      ]
+    },
+    {
+      "checkId": "RF01-FI-09",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "executionCountRequired": "1 场 2 Run",
+      "status": "PASS",
+      "note": "原确定性输入实际复验；FI-02/03/04 按原规则共用。",
+      "evidence": [
+        "local-evidence/cumulative-sealed/candidate-fault-injection.log"
+      ]
+    },
+    {
+      "checkId": "RF01-FI-10",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "executionCountRequired": "旧/新各 1 场 3 Run",
+      "status": "PASS",
+      "note": "实际旧候选复现违规；新实现禁行回合的真实 MCP 转发为零。",
+      "evidence": [
+        "local-evidence/cumulative-sealed/candidate-fault-injection.log",
+        "local-evidence/old-fi/old-fi-original.log"
+      ]
+    },
+    {
+      "checkId": "RF01-FI-11",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "executionCountRequired": "旧/新各 1",
+      "status": "PASS",
+      "note": "实际旧候选复现违规；新实现禁行回合的真实 MCP 转发为零。",
+      "evidence": [
+        "local-evidence/cumulative-sealed/candidate-fault-injection.log",
+        "local-evidence/old-fi/old-fi-original.log"
+      ]
+    },
+    {
+      "checkId": "RF01-FI-12",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "executionCountRequired": "1 场 2 Run",
+      "status": "PASS",
+      "note": "原确定性输入实际复验；FI-02/03/04 按原规则共用。",
+      "evidence": [
+        "local-evidence/cumulative-sealed/candidate-fault-injection.log"
+      ]
+    },
+    {
+      "checkId": "RF01-REF-007-ORIG",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "executionCountRequired": "旧/新各 1 场",
+      "status": "PASS",
+      "note": "原固定引用旧失败与新通过对照；实际 ResultStore 到 Timeline DOM。",
+      "evidence": [
+        "local-evidence/old-ref/fixed-reference-original.log",
+        "local-evidence/cumulative-fixed-ref-sealed/fixed-reference-original.log",
+        "local-evidence/cumulative-fixed-ref-sealed/deterministic/multi-turn-trace.json"
+      ]
+    },
+    {
+      "checkId": "RF01-REF-007-LIMIT",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "executionCountRequired": "每类输入 1",
+      "status": "PASS",
+      "note": "合法 ID、极小及精确预算、长摘要、NONE、零视图与合法预算外视图。",
+      "evidence": [
+        "local-evidence/rf01-supplemental-sealed/supplemental-probe.log",
+        "local-evidence/04-mvn-test-final.log"
+      ]
+    },
+    {
+      "checkId": "RF01-REF-007-SEC",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "executionCountRequired": "每类输入 1",
+      "status": "PASS",
+      "note": "结果授权、跨域、TTL、配额、非法视图和沙箱相关确定性回归。",
+      "evidence": [
+        "local-evidence/rf01-supplemental-sealed/view-security-http-results.json",
+        "local-evidence/04-mvn-test-final.log",
+        "local-evidence/cumulative-sealed/candidate-http-regression-results.json"
+      ]
+    },
+    {
+      "checkId": "RF01-APP-SAMPLE-BOUND",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "executionCountRequired": "每类数据或对照 1",
+      "status": "PASS",
+      "note": "样本与不同币种、方向，账户切换选择代次、Graph 快照以及迟到/缺失回执。",
+      "evidence": [
+        "local-evidence/04-mvn-test-final.log",
+        "local-evidence/rf01-supplemental-sealed/supplemental-probe.log",
+        "local-evidence/cumulative-sealed/candidate-deterministic-sdk.log"
+      ]
+    },
+    {
+      "checkId": "RF01-APP-DEADLINE",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "executionCountRequired": "每个受控输入 1",
+      "status": "PASS",
+      "note": "原正常/停滞/持续流/迟到/慢工具/断流及恢复实际 HTTP，断流重放真实 cancelled。",
+      "evidence": [
+        "local-evidence/rf01-supplemental-sealed/deadline-http-results.json",
+        "local-evidence/rf01-supplemental-sealed/deadline-http-execute.log"
+      ]
+    },
+    {
+      "checkId": "RF01-FW-R01",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "executionCountRequired": "1 场 2 Run",
+      "status": "PASS",
+      "note": "真实服务两轮保留正确普通会话记忆。",
+      "evidence": [
+        "local-evidence/cumulative-sealed/candidate-http-regression-results.json",
+        "local-evidence/05-official-interop-retest.log"
+      ]
+    },
+    {
+      "checkId": "RF01-FW-R02-R03",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "executionCountRequired": "每原入口 1，SDK-B 不重计",
+      "status": "PASS",
+      "note": "实际 MCP 正常和非法组织快照对照，检查实际转发、结果 ID、可公开摘要、唯一结果、未创建 Surface、Result API 授权。",
+      "evidence": [
+        "local-evidence/05-official-interop-retest.log",
+        "local-evidence/cumulative-sealed/candidate-http-regression-results.json",
+        "local-evidence/cumulative-sealed/candidate-live-mcp.log",
+        "local-evidence/15-actual-mcp-failure.log",
+        "local-evidence/actual-mcp-failure/actual-mcp-failure-trace.json"
+      ]
+    },
+    {
+      "checkId": "RF01-FW-R04",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "executionCountRequired": "各 1，原十类",
+      "status": "PASS",
+      "note": "Edge 实际渲染十类组件。",
+      "evidence": [
+        "local-evidence/cumulative-sealed/candidate-renderers.log"
+      ]
+    },
+    {
+      "checkId": "RF01-FW-R05-001",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "executionCountRequired": "原 Edge 入口 1",
+      "status": "PASS",
+      "note": "同一 Surface 更新、revision、变化的数据引用、一次创建及原下钻。",
+      "evidence": [
+        "local-evidence/cumulative-sealed/candidate-surface-browser-results.json",
+        "local-evidence/cumulative-sealed/candidate-renderers.log",
+        "local-evidence/14-official-custom.log"
+      ]
+    },
+    {
+      "checkId": "RF01-FW-R05-DRILL",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "executionCountRequired": "不另重复",
+      "status": "PASS",
+      "note": "同一 Surface 更新、revision、变化的数据引用、一次创建及原下钻。",
+      "evidence": [
+        "local-evidence/cumulative-sealed/candidate-surface-browser-results.json",
+        "local-evidence/cumulative-sealed/candidate-renderers.log",
+        "local-evidence/14-official-custom.log"
+      ]
+    },
+    {
+      "checkId": "RF01-FW-R06-R08",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "executionCountRequired": "原三场 + 原 Host 套件 1 次，不重复计场",
+      "status": "PASS",
+      "note": "实际三场，各保留 Q01/Q07～Q12。Q10/Q11/Q12 九条独立逐笔、币种与方向对账；同时复用独立 App 操作回归。",
+      "evidence": [
+        "local-evidence/real-sealed/real-app-1.log",
+        "local-evidence/real-sealed/real-app-2.log",
+        "local-evidence/real-sealed/real-app-3.log",
+        "local-evidence/real-sealed/app-reconciliation.log",
+        "local-evidence/real-sealed/app-visible-reconciliation.json",
+        "local-evidence/independent-app-audit.json",
+        "local-evidence/cumulative-sealed/candidate-deterministic-app.log"
+      ]
+    },
+    {
+      "checkId": "RF01-FW-R09-003",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "executionCountRequired": "每个原场景 1",
+      "status": "PASS",
+      "note": "实际 MCP 闭区间、同端点、两种空窗、服务错误和正常对照。",
+      "evidence": [
+        "local-evidence/cumulative-sealed/candidate-http-regression-results.json",
+        "local-evidence/cumulative-sealed/candidate-activity-boundaries.log"
+      ]
+    },
+    {
+      "checkId": "RF01-FW-R10",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "executionCountRequired": "每原用例 1",
+      "status": "PASS",
+      "note": "结果授权、跨域、TTL、配额、非法视图和沙箱相关确定性回归。",
+      "evidence": [
+        "local-evidence/rf01-supplemental-sealed/view-security-http-results.json",
+        "local-evidence/04-mvn-test-final.log",
+        "local-evidence/cumulative-sealed/candidate-http-regression-results.json"
+      ]
+    },
+    {
+      "checkId": "RF01-FW-004",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "executionCountRequired": "各原用例 1",
+      "status": "PASS",
+      "note": "Surface 先后与多个 Surface 混排，旧 UI 保留。",
+      "evidence": [
+        "local-evidence/11-browser-sandbox.log",
+        "local-evidence/cumulative-sealed/candidate-deterministic-sdk.log"
+      ]
+    },
+    {
+      "checkId": "RF01-FW-002",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "executionCountRequired": "1 套",
+      "status": "PASS",
+      "note": "现行文档无双 runtime 活跃入口，Compose 静态校验及原第 15 节入口。",
+      "evidence": [
+        "local-evidence/10-compose-config.log",
+        "local-evidence/07-sdk-test.log",
+        "local-evidence/agent-package-boundary.txt",
+        "local-evidence/mcp-package-boundary.txt"
+      ]
+    },
+    {
+      "checkId": "RF01-SUPP-A-B-A",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "executionCountRequired": "每独立子输入一次对照；与表内原场共享证据，维持冻结次数。",
+      "status": "PASS",
+      "note": "样本与不同币种、方向，账户切换选择代次、Graph 快照以及迟到/缺失回执。",
+      "evidence": [
+        "local-evidence/04-mvn-test-final.log",
+        "local-evidence/rf01-supplemental-sealed/supplemental-probe.log",
+        "local-evidence/cumulative-sealed/candidate-deterministic-sdk.log"
+      ]
+    },
+    {
+      "checkId": "RF01-SUPP-SELECTION-ASYNC",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "executionCountRequired": "每独立子输入一次对照；与表内原场共享证据，维持冻结次数。",
+      "status": "PASS",
+      "note": "样本与不同币种、方向，账户切换选择代次、Graph 快照以及迟到/缺失回执。",
+      "evidence": [
+        "local-evidence/04-mvn-test-final.log",
+        "local-evidence/rf01-supplemental-sealed/supplemental-probe.log",
+        "local-evidence/cumulative-sealed/candidate-deterministic-sdk.log"
+      ]
+    },
+    {
+      "checkId": "RF01-SUPP-VISIBLE-FACTS",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "executionCountRequired": "每独立子输入一次对照；与表内原场共享证据，维持冻结次数。",
+      "status": "PASS",
+      "note": "实际三场，各保留 Q01/Q07～Q12。Q10/Q11/Q12 九条独立逐笔、币种与方向对账；同时复用独立 App 操作回归。",
+      "evidence": [
+        "local-evidence/real-sealed/real-app-1.log",
+        "local-evidence/real-sealed/real-app-2.log",
+        "local-evidence/real-sealed/real-app-3.log",
+        "local-evidence/real-sealed/app-reconciliation.log",
+        "local-evidence/real-sealed/app-visible-reconciliation.json",
+        "local-evidence/independent-app-audit.json",
+        "local-evidence/cumulative-sealed/candidate-deterministic-app.log"
+      ]
+    },
+    {
+      "checkId": "RF01-SUPP-VIEW-DIRECT",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "executionCountRequired": "每独立子输入一次对照；与表内原场共享证据，维持冻结次数。",
+      "status": "PASS",
+      "note": "原直接 Render/Update 夹具对照，失败不改 revision，合法视图可更新。",
+      "evidence": [
+        "local-evidence/rf01-supplemental-sealed/view-security-execute.log",
+        "local-evidence/rf01-supplemental-sealed/view-security-http-results.json",
+        "local-evidence/04-mvn-test-final.log"
+      ]
+    },
+    {
+      "checkId": "RF01-SUPP-FIXED-REF",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "executionCountRequired": "每独立子输入一次对照；与表内原场共享证据，维持冻结次数。",
+      "status": "PASS",
+      "note": "原固定引用旧失败与新通过对照；实际 ResultStore 到 Timeline DOM。",
+      "evidence": [
+        "local-evidence/old-ref/fixed-reference-original.log",
+        "local-evidence/cumulative-fixed-ref-sealed/fixed-reference-original.log",
+        "local-evidence/cumulative-fixed-ref-sealed/deterministic/multi-turn-trace.json"
+      ]
+    },
+    {
+      "checkId": "OPTIONAL-EDIT",
+      "mandatory": false,
+      "classification": "conditional",
+      "executionCountRequired": "声明支持时 1 场。",
+      "status": "REVIEW_PENDING",
+      "note": "旧候选 FAIL 保留；新候选公开 Schema 及能力均声明不可编辑，直接编辑负例通过。开发建议条件不适用，独立验收按未变更的条件重新判断。",
+      "evidence": [
+        "local-evidence/05-official-interop-retest.log",
+        "local-evidence/official-interop/official-http-interop.json",
+        "local-evidence/old-candidate-repro/edited-args-probe.json"
+      ]
+    },
+    {
+      "checkId": "RF-02-A01",
+      "mandatory": true,
+      "classification": "required",
+      "executionCountRequired": "按每个具名明细的冻结次数；同次执行只计一次。",
+      "status": "PASS",
+      "note": "本行所有强制子项通过。",
+      "evidence": [],
+      "childCheckIds": [
+        "ARCH-STARTER",
+        "BUILD-REACTOR"
+      ],
+      "subAssertions": []
+    },
+    {
+      "checkId": "RF-02-A02",
+      "mandatory": true,
+      "classification": "required",
+      "executionCountRequired": "按每个具名明细的冻结次数；同次执行只计一次。",
+      "status": "PASS",
+      "note": "本行所有强制子项通过。",
+      "evidence": [],
+      "childCheckIds": [
+        "ARCH-NATIVE",
+        "PATH-NATIVE-AGENT"
+      ],
+      "subAssertions": []
+    },
+    {
+      "checkId": "RF-02-A03",
+      "mandatory": true,
+      "classification": "required",
+      "executionCountRequired": "按每个具名明细的冻结次数；同次执行只计一次。",
+      "status": "PASS",
+      "note": "本行所有强制子项通过。",
+      "evidence": [],
+      "childCheckIds": [
+        "P01",
+        "P02",
+        "P03",
+        "P10",
+        "SCHEMA-OFFICIAL"
+      ],
+      "subAssertions": [
+        "P03.MEDIA-MIX",
+        "P03.MEDIA-VALIDATION",
+        "P03.MEDIA-SUPPORTED"
+      ]
+    },
+    {
+      "checkId": "RF-02-A04",
+      "mandatory": true,
+      "classification": "required",
+      "executionCountRequired": "按每个具名明细的冻结次数；同次执行只计一次。",
+      "status": "PASS",
+      "note": "本行所有强制子项通过。",
+      "evidence": [],
+      "childCheckIds": [
+        "P02",
+        "P04",
+        "P05",
+        "P06",
+        "P07",
+        "P08",
+        "REPLAY-BASELINE",
+        "OPTIONAL-EDIT",
+        "SCHEMA-OFFICIAL",
+        "PATH-NATIVE-AGENT",
+        "PATH-CLARIFICATION",
+        "PATH-CONTROLLED-FOLLOWUP"
+      ],
+      "subAssertions": [
+        "P04.SOURCE-ATTRIBUTION",
+        "P05.INTERLEAVED-ARGS",
+        "P05.BUFFER-FAILURE",
+        "P06.TERMINAL-KINDS",
+        "P06.TRUNCATED-STREAM",
+        "P07.COMPLETE-SET",
+        "P07.INVALID-SET",
+        "P07.EXPIRY-RACE",
+        "P08.STATE-AUTHORITY"
+      ]
+    },
+    {
+      "checkId": "RF-02-A05",
+      "mandatory": true,
+      "classification": "required",
+      "executionCountRequired": "按每个具名明细的冻结次数；同次执行只计一次。",
+      "status": "PASS",
+      "note": "本行所有强制子项通过。",
+      "evidence": [],
+      "childCheckIds": [
+        "P01",
+        "P04",
+        "P05",
+        "P09",
+        "CLIENT-OFFICIAL",
+        "MODEL-SMOKE",
+        "SCHEMA-OFFICIAL",
+        "PATH-NATIVE-AGENT"
+      ],
+      "subAssertions": [
+        "P05.INTERLEAVED-ARGS",
+        "P07.COMPLETE-SET",
+        "P08.STATE-AUTHORITY"
+      ]
+    },
+    {
+      "checkId": "RF-02-A06",
+      "mandatory": true,
+      "classification": "required",
+      "executionCountRequired": "按每个具名明细的冻结次数；同次执行只计一次。",
+      "status": "PASS",
+      "note": "本行所有强制子项通过。",
+      "evidence": [],
+      "childCheckIds": [
+        "P05",
+        "P09",
+        "P11",
+        "CLIENT-OFFICIAL",
+        "REPLAY-BASELINE",
+        "RF01-SDK-B",
+        "RF01-SDK-15.1",
+        "RF01-SDK-15.2",
+        "RF01-SDK-15.3",
+        "RF01-SDK-15.4",
+        "RF01-SDK-15.5",
+        "RF01-SDK-15.6",
+        "RF01-SDK-15.7",
+        "RF01-APP-Q01",
+        "RF01-APP-Q07",
+        "RF01-APP-Q08",
+        "RF01-APP-Q09",
+        "RF01-APP-Q10",
+        "RF01-APP-Q11",
+        "RF01-APP-Q12",
+        "RF01-ACT-A",
+        "RF01-ACT-B",
+        "RF01-ACT-C",
+        "RF01-ACT-D",
+        "RF01-ACT-H",
+        "RF01-ACT-S",
+        "RF01-ACT-M",
+        "RF01-ACT-DOWN",
+        "RF01-ACT-COMPAT",
+        "RF01-FI-01",
+        "RF01-FI-02",
+        "RF01-FI-03",
+        "RF01-FI-04",
+        "RF01-FI-05",
+        "RF01-FI-06",
+        "RF01-FI-07",
+        "RF01-FI-08",
+        "RF01-FI-09",
+        "RF01-FI-10",
+        "RF01-FI-11",
+        "RF01-FI-12",
+        "RF01-REF-007-ORIG",
+        "RF01-REF-007-LIMIT",
+        "RF01-REF-007-SEC",
+        "RF01-APP-SAMPLE-BOUND",
+        "RF01-APP-DEADLINE",
+        "RF01-FW-R01",
+        "RF01-FW-R02-R03",
+        "RF01-FW-R04",
+        "RF01-FW-R05-001",
+        "RF01-FW-R05-DRILL",
+        "RF01-FW-R06-R08",
+        "RF01-FW-R09-003",
+        "RF01-FW-R10",
+        "RF01-FW-004",
+        "RF01-FW-002",
+        "RF01-SUPP-A-B-A",
+        "RF01-SUPP-SELECTION-ASYNC",
+        "RF01-SUPP-VISIBLE-FACTS",
+        "RF01-SUPP-VIEW-DIRECT",
+        "RF01-SUPP-FIXED-REF",
+        "PATH-CLARIFICATION",
+        "PATH-CONTROLLED-FOLLOWUP"
+      ],
+      "subAssertions": [
+        "P05.INTERLEAVED-ARGS",
+        "P11.CROSS-FRAGMENT-SANITIZATION",
+        "P06.TERMINAL-KINDS"
+      ]
+    },
+    {
+      "checkId": "RF-02-A07",
+      "mandatory": true,
+      "classification": "required",
+      "executionCountRequired": "按每个具名明细的冻结次数；同次执行只计一次。",
+      "status": "PASS",
+      "note": "本行所有强制子项通过。",
+      "evidence": [],
+      "childCheckIds": [
+        "P01",
+        "P03",
+        "P08",
+        "P09",
+        "CLIENT-OFFICIAL",
+        "OPTIONAL-EDIT"
+      ],
+      "subAssertions": [
+        "P03.MEDIA-SUPPORTED",
+        "P08.STATE-AUTHORITY",
+        "P08.STATE-DELTA"
+      ]
+    },
+    {
+      "checkId": "RF-02-A08",
+      "mandatory": true,
+      "classification": "required",
+      "executionCountRequired": "按每个具名明细的冻结次数；同次执行只计一次。",
+      "status": "PASS",
+      "note": "冻结清单所列 79 个强制子项及 3 项复用子断言均通过开发侧复核。",
+      "evidence": [
+        "document-whitespace-exception-approval.md",
+        "local-evidence/whitespace-renewal-audit.json"
+      ],
+      "childCheckIds": [
+        "P02",
+        "P06",
+        "P07",
+        "P10",
+        "P11",
+        "REPLAY-BASELINE",
+        "BUILD-REACTOR",
+        "MODEL-SMOKE",
+        "R01",
+        "R02",
+        "R03",
+        "R04",
+        "R05",
+        "R06",
+        "R07",
+        "R08",
+        "R09",
+        "R10",
+        "R11",
+        "R12",
+        "RF01-SDK-B",
+        "RF01-SDK-15.1",
+        "RF01-SDK-15.2",
+        "RF01-SDK-15.3",
+        "RF01-SDK-15.4",
+        "RF01-SDK-15.5",
+        "RF01-SDK-15.6",
+        "RF01-SDK-15.7",
+        "RF01-APP-Q01",
+        "RF01-APP-Q07",
+        "RF01-APP-Q08",
+        "RF01-APP-Q09",
+        "RF01-APP-Q10",
+        "RF01-APP-Q11",
+        "RF01-APP-Q12",
+        "RF01-ACT-A",
+        "RF01-ACT-B",
+        "RF01-ACT-C",
+        "RF01-ACT-D",
+        "RF01-ACT-H",
+        "RF01-ACT-S",
+        "RF01-ACT-M",
+        "RF01-ACT-DOWN",
+        "RF01-ACT-COMPAT",
+        "RF01-FI-01",
+        "RF01-FI-02",
+        "RF01-FI-03",
+        "RF01-FI-04",
+        "RF01-FI-05",
+        "RF01-FI-06",
+        "RF01-FI-07",
+        "RF01-FI-08",
+        "RF01-FI-09",
+        "RF01-FI-10",
+        "RF01-FI-11",
+        "RF01-FI-12",
+        "RF01-REF-007-ORIG",
+        "RF01-REF-007-LIMIT",
+        "RF01-REF-007-SEC",
+        "RF01-APP-SAMPLE-BOUND",
+        "RF01-APP-DEADLINE",
+        "RF01-FW-R01",
+        "RF01-FW-R02-R03",
+        "RF01-FW-R04",
+        "RF01-FW-R05-001",
+        "RF01-FW-R05-DRILL",
+        "RF01-FW-R06-R08",
+        "RF01-FW-R09-003",
+        "RF01-FW-R10",
+        "RF01-FW-004",
+        "RF01-FW-002",
+        "RF01-SUPP-A-B-A",
+        "RF01-SUPP-SELECTION-ASYNC",
+        "RF01-SUPP-VISIBLE-FACTS",
+        "RF01-SUPP-VIEW-DIRECT",
+        "RF01-SUPP-FIXED-REF",
+        "COMMON-SCOPE",
+        "PATH-CLARIFICATION",
+        "PATH-CONTROLLED-FOLLOWUP"
+      ],
+      "subAssertions": [
+        "P07.INVALID-SET",
+        "P07.EXPIRY-RACE",
+        "P06.TRUNCATED-STREAM"
+      ]
+    },
+    {
+      "checkId": "COMMON-SCOPE",
+      "mandatory": true,
+      "classification": "required",
+      "executionCountRequired": "每个指定输入/分支 1 次",
+      "status": "PASS",
+      "note": "精确候选、冻结范围、工作区与证据复核通过。原始差异退出码 2，仅两处原件诊断获得本候选专项续批。",
+      "evidence": [
+        "local-evidence/commit-chain.txt",
+        "local-evidence/changed-files-tracked.txt",
+        "local-evidence/freeze-audit.json",
+        "local-evidence/final-git-audit.json",
+        "document-whitespace-exception-approval.md",
+        "local-evidence/whitespace-renewal-audit.json"
+      ]
+    },
+    {
+      "checkId": "SCHEMA-OFFICIAL",
+      "mandatory": true,
+      "classification": "required",
+      "executionCountRequired": "每个指定输入/分支 1 次",
+      "status": "PASS",
+      "note": "实际 wire 帧使用锁定的官方 Schema；包括三执行路径、审批与业务扩展。",
+      "evidence": [
+        "local-evidence/05-official-interop-retest.log",
+        "local-evidence/22-official-schema-audit.log",
+        "local-evidence/independent-wire-audit.json",
+        "local-evidence/wire-validation-real-sealed.json"
+      ]
+    },
+    {
+      "checkId": "PATH-NATIVE-AGENT",
+      "mandatory": true,
+      "classification": "required",
+      "executionCountRequired": "每个指定输入/分支 1 次",
+      "status": "PASS",
+      "note": "真实 Adapter 经 HTTP/SSE，官方 Client 收到多消息、交错参数、授权恢复、取消和错误。",
+      "evidence": [
+        "local-evidence/05-official-interop-retest.log",
+        "local-evidence/14-official-custom.log"
+      ]
+    },
+    {
+      "checkId": "PATH-CLARIFICATION",
+      "mandatory": true,
+      "classification": "required",
+      "executionCountRequired": "按 RF-01 原次数执行；在同次捕获检查协议，无新增真实会话。",
+      "status": "PASS",
+      "note": "原活动多轮补参及故障注入；MCP 违规转发为零的逐场断言。",
+      "evidence": [
+        "local-evidence/real-sealed/real-multi-turn.log",
+        "local-evidence/cumulative-sealed/candidate-fault-injection.log"
+      ]
+    },
+    {
+      "checkId": "PATH-CONTROLLED-FOLLOWUP",
+      "mandatory": true,
+      "classification": "required",
+      "executionCountRequired": "原 3 场及每个原确定性子场景 1 次，无新增模型会话。",
+      "status": "PASS",
+      "note": "实际三场，各保留 Q01/Q07～Q12。Q10/Q11/Q12 九条独立逐笔、币种与方向对账；同时复用独立 App 操作回归。",
+      "evidence": [
+        "local-evidence/real-sealed/real-app-1.log",
+        "local-evidence/real-sealed/real-app-2.log",
+        "local-evidence/real-sealed/real-app-3.log",
+        "local-evidence/real-sealed/app-reconciliation.log",
+        "local-evidence/real-sealed/app-visible-reconciliation.json",
+        "local-evidence/independent-app-audit.json",
+        "local-evidence/cumulative-sealed/candidate-deterministic-app.log"
+      ]
+    },
+    {
+      "checkId": "OBS-SERVLET",
+      "mandatory": false,
+      "classification": "observation",
+      "executionCountRequired": "可选 1 次",
+      "status": "NOT_RUN",
+      "note": "原分类为非阻塞观察。",
+      "evidence": []
+    },
+    {
+      "checkId": "DEFER-LATER",
+      "mandatory": false,
+      "classification": "deferred",
+      "executionCountRequired": "未来阶段另定",
+      "status": "NOT_APPLICABLE",
+      "note": "原分类为后续范围。",
+      "evidence": []
+    }
+  ],
+  "supplement": {
+    "replacesForHandoffOnly": "docs/refactor/RF-02/round-02/development/self-test-matrix.json",
+    "previousMatrixSha256": "e7547ded966d6baa6688222bde92b9242c3071d459c4a6f3848a9115e2e9cf92",
+    "changedCheckIds": [
+      "COMMON-SCOPE",
+      "RF-02-A08"
+    ],
+    "approval": {
+      "path": "docs/refactor/RF-02/round-02/development/document-whitespace-exception-approval.md",
+      "sha256": "4e8668684541e1affbda2c6102d7a86c415081c2d8e79b03f1320ec8cbd4117e"
+    },
+    "supplement": {
+      "path": "docs/refactor/RF-02/round-02/development/post-whitespace-approval.md",
+      "sha256": "a2cdf0b3aead51c3a18ba11ff7374cb9b7e4d2e3e83950a6cd248eed1a7cf975"
+    },
+    "functionAndModelTestsRerun": false
+  }
+}
