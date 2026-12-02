@@ -52,6 +52,10 @@ try {
   }
   assert.ok(port, log);
   const url = 'http://127.0.0.1:' + port + '/api/agent';
+  const capabilities = await actualFetch(url+'/capabilities',{headers:header});
+  assert.equal(capabilities.status,200);
+  results.capabilities = await capabilities.json();
+  assert.equal(results.capabilities.approvalArgumentEditing,false);
   async function send(name, body, status = 200, headers = postHeaders) {
     const response = await actualFetch(url, {method:'POST', headers, body:JSON.stringify(body), signal:AbortSignal.timeout(9000)});
     const raw = await response.text();
@@ -179,6 +183,14 @@ try {
     const pending = opened.at(-1).outcome.interrupts;
     assert.equal(pending.length,2);
     assert.ok(pending.every(item=>item.responseSchema&&item.expiresAt&&!item.metadata));
+    for (const {responseSchema} of pending) {
+      assert.equal(responseSchema.additionalProperties,false);
+      assert.deepEqual(Object.keys(responseSchema.properties).sort(),['approved','reason']);
+      const accepts = ajv.compile(responseSchema);
+      assert.ok(accepts({approved:true}));
+      assert.ok(accepts({approved:false,reason:'Details'}));
+      assert.ok(!accepts({approved:true,editedArgs:{value:'edited-safe-value'}}));
+    }
     return pending.map(item=>({interruptId:item.id,status:'resolved',payload:{approved:item.toolCallId==='ask-one'}}));
   }
   function resume(thread,runId,decisions) {return {...input(thread,runId,[]),parentRunId:'parent',resume:decisions};}
@@ -205,6 +217,8 @@ try {
   }));
   assert.deepEqual(contenders.sort(),[200,400]);
   await send('replay-rejected',resume('race','replay',racing),400);
+  assert.equal(count('INTEROP_RECOVERY a')+count('INTEROP_RECOVERY b'),1);
+  assert.equal(count('INTEROP_RECOVERY replay'),0);
   assert.equal(count('INTEROP_APPROVED allowed'),2);
   assert.equal(count('INTEROP_APPROVED refused'),0);
   const checkpoint = {approvalCase:'persisted',permissions:'canary'};
@@ -310,6 +324,49 @@ try {
   assert.ok(!JSON.stringify(failed).includes('PRIVATE_PROVIDER_ERROR'));
   const timeout = await send('timeout',input('deadline','timeout',[user('slow')]));
   assert.equal(timeout.at(-1).code,'RUN_TIMEOUT');
+
+  // Same question, parent, fixture tools, and edited value as the independent RF-02-002 failure.
+  const editThread = 'observed-schema-contract';
+  const recoveryCount = () => log.split(/\r?\n/).filter(line=>line.startsWith('INTEROP_RECOVERY ')).length;
+  const toolCount = () => log.split(/\r?\n/).filter(line=>line.startsWith('INTEROP_APPROVED ')).length;
+  const beforeEdit = {nativeRecoveries:recoveryCount(),effects:toolCount()};
+  const unedited = await pause(editThread);
+  const edited = structuredClone(unedited);
+  edited.find(item=>item.payload.approved).payload.editedArgs = {value:'edited-safe-value'};
+  const disallowed = [
+    ['with-edit',edited],
+    ['with-edit-abandoned',edited.map(item=>item.payload.approved?{...item,status:'cancelled'}:item)],
+    ['with-edit-on-envelope',[{...unedited[0],editedArgs:{value:'edited-safe-value'}},unedited[1]]],
+    ['with-unrecognized-edit',[{...unedited[0],payload:{approved:true,arguments:{value:'edited-safe-value'}}},unedited[1]]],
+    ['with-unrecognized-abandonment-edit',[{...unedited[0],status:'cancelled',payload:{arguments:{value:'edited-safe-value'}}},unedited[1]]],
+  ];
+  for (const [id,decisions] of disallowed) {
+    await send(id,resume(editThread,id,decisions),400);
+    assert.equal(JSON.parse(results[id].raw).code,'INVALID_RESUME');
+    assert.equal(recoveryCount(),beforeEdit.nativeRecoveries);
+    assert.equal(toolCount(),beforeEdit.effects);
+  }
+  const beforeControl = {nativeRecoveries:recoveryCount(),effects:toolCount()};
+  const control = await official('same-parent-no-edit-control',editThread,[],undefined,{
+    runId:'no-edit',parentRunId:'parent',resume:unedited,
+  });
+  assert.equal(control.wire[0].parentRunId,'parent');
+  assert.equal(control.wire.at(-1).type,'RUN_FINISHED');
+  for (const [id,kind] of [['ask-one','TOOL_RESULT'],['ask-two','TOOL_ERROR']]) {
+    const outcomes = control.wire.filter(event=>event.type==='TOOL_CALL_RESULT'&&event.toolCallId===id);
+    assert.equal(outcomes.length,1);
+    assert.equal(JSON.parse(outcomes[0].content).kind,kind);
+  }
+  assert.equal(count('INTEROP_RECOVERY no-edit'),1);
+  assert.equal(count('INTEROP_APPROVED edited-safe-value'),0);
+  assert.equal(count('INTEROP_APPROVED refused'),0);
+  assert.equal(recoveryCount(),beforeControl.nativeRecoveries+1);
+  assert.equal(toolCount(),beforeControl.effects+1);
+  assert.equal(log.split(/\r?\n/).filter(line=>line.startsWith('INTEROP_APPROVED ')).at(-1),'INTEROP_APPROVED allowed');
+  results['editing-approval-counters'] = {
+    beforeEdit,beforeControl,afterControl:{nativeRecoveries:recoveryCount(),effects:toolCount()},
+    rejectedRunIds:disallowed.map(([id])=>id),
+  };
   console.log('Native product Controller and Adapter: official HttpAgent/Schema, tools, state, media, HITL, cancel, errors and timeout');
 } finally {
   globalThis.fetch = actualFetch;

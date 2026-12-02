@@ -84,6 +84,9 @@ public final class AgUiRunInputDecoder {
         for (JsonNode item : array(request, "resume", MAX_ITEMS, false)) {
             ObjectNode reply = object(item, "resume entry");
             require(reply, "interruptId", 512);
+            if (reply.has("editedArgs")) {
+                throw new AgUiProtocolException("INVALID_RESUME", "Editing approval arguments is not supported");
+            }
             if (!Set.of("resolved", "cancelled").contains(require(reply, "status", 32))) {
                 throw invalid("Invalid resume status");
             }

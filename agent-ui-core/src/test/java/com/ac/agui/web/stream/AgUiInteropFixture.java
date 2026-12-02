@@ -12,6 +12,11 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import io.agentscope.core.ReActAgent;
 import io.agentscope.core.agent.Agent;
 import io.agentscope.core.agent.RuntimeContext;
+import io.agentscope.core.agui.event.AguiEvent;
+import io.agentscope.core.agui.model.RunAgentInput;
+import com.ac.agui.web.spi.AgUiRunHandler;
+import com.ac.richui.core.context.RunScope;
+import io.agentscope.core.agui.adapter.AguiAgentAdapter;
 import io.agentscope.core.event.AgentEvent;
 import io.agentscope.core.event.AgentStartEvent;
 import io.agentscope.core.event.CustomEvent;
@@ -75,7 +80,25 @@ public class AgUiInteropFixture {
     AgUiController fixtureController(ObjectMapper mapper, ReActAgent agent, FixtureClock clock) {
         var events = new AgUiEventStream(mapper, Duration.ofMinutes(30), 512, 128, clock);
         var runtime = new AgentScopeAgUiRuntime(agent, events, mapper);
-        return new AgUiController(new AgUiRunInputDecoder(mapper), events, new AgentScopeAgUiRunHandler(runtime, null),
+        var delegate = new AgentScopeAgUiRunHandler(runtime, null);
+        var recordingHandler = new AgUiRunHandler() {
+            @Override
+            public Mono<Void> execute(RunAgentInput input, RunScope scope) {
+                return delegate.execute(input, scope);
+            }
+
+            @Override
+            public Mono<Void> execute(RunAgentInput input, RunScope scope, Map<String, AguiEvent.Interrupt> approvals) {
+                if (!approvals.isEmpty()) System.out.println("INTEROP_RECOVERY " + scope.runId());
+                return delegate.execute(input, scope, approvals);
+            }
+
+            @Override
+            public boolean cancel(RunScope scope) {
+                return delegate.cancel(scope);
+            }
+        };
+        return new AgUiController(new AgUiRunInputDecoder(mapper), events, recordingHandler,
                 req -> {
                     String subject = req.getHeaders().getFirst("X-Fixture-Subject");
                     if (subject == null) throw new AgUiProtocolException("UNAUTHENTICATED", "Fixture identity required");

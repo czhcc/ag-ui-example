@@ -8,8 +8,10 @@ import com.ac.richui.core.text.BoundedText;
 import com.ac.richui.core.text.SensitiveTextSanitizer;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.networknt.schema.SchemaRegistry;
 import com.networknt.schema.SpecificationVersion;
+import io.agentscope.core.agui.AguiInterruptConstants;
 import io.agentscope.core.agui.event.AguiEvent;
 import io.agentscope.core.agui.model.AguiMessage;
 import io.agentscope.core.agui.model.AguiResume;
@@ -31,6 +33,14 @@ import reactor.core.publisher.Sinks;
 /** In-process authority for run registration, approval consumption and scoped SSE replay. */
 public final class AgUiEventStream implements AgUiRunStateStore {
     private static final Duration APPROVAL_TTL = Duration.ofMinutes(5);
+    private static final int MAX_APPROVAL_REASON = 2_000;
+    private static final Map<String, Object> PERMISSION_RESPONSE_SCHEMA = Map.of(
+            "type", "object",
+            "required", List.of("approved"),
+            "additionalProperties", false,
+            "properties", Map.of(
+                    "approved", Map.of("type", "boolean"),
+                    "reason", Map.of("type", "string", "maxLength", MAX_APPROVAL_REASON)));
     private static final int HISTORY_LIMIT = 128;
     private final Map<RunKey, RunState> runs = new HashMap<>();
     private final Map<ThreadKey, RunState> paused = new HashMap<>();
@@ -125,21 +135,36 @@ public final class AgUiEventStream implements AgUiRunStateStore {
             if (original == null || !ids.add(reply.getInterruptId())) {
                 throw error("INVALID_RESUME", "Approval identifiers must match the paused run");
             }
-            if (reply.isCancelled()) continue;
+            JsonNode payload = mapper.valueToTree(reply.getPayload());
+            if (payload.has("editedArgs")) {
+                throw error("INVALID_RESUME", "Editing approval arguments is not supported");
+            }
+            if (reply.isCancelled()) {
+                if (isPermissionConfirmation(original) && !payload.isNull()) {
+                    if (payload instanceof ObjectNode decision && !decision.has("approved")) {
+                        decision.put("approved", false);
+                    }
+                    if (!validDecision(payload, original)) {
+                        throw error("INVALID_RESUME", "Invalid approval abandonment payload");
+                    }
+                }
+                continue;
+            }
             if (!reply.isResolved() || !clock.instant().isBefore(Instant.parse(original.expiresAt()))
-                    || !validDecision(reply.getPayload(), original.responseSchema())) {
+                    || !validDecision(payload, original)) {
                 throw error("INVALID_RESUME", "Invalid or expired approval decision");
             }
         }
         return previous.approvals;
     }
 
-    private boolean validDecision(Object decision, Map<String, Object> schema) {
-        JsonNode payload = mapper.valueToTree(decision);
-        if (!payload.isObject() || !payload.path("approved").isBoolean() || payload.has("editedArgs")) return false;
-        if (payload.has("reason") && (!payload.get("reason").isTextual() || payload.get("reason").asText().length() > 2_000)) {
+    private boolean validDecision(JsonNode payload, AguiEvent.Interrupt interrupt) {
+        if (!payload.isObject() || !payload.path("approved").isBoolean()) return false;
+        if (!isPermissionConfirmation(interrupt) && payload.has("reason")
+                && (!payload.get("reason").isTextual() || payload.get("reason").asText().length() > MAX_APPROVAL_REASON)) {
             return false;
         }
+        Map<String, Object> schema = responseSchema(interrupt);
         if (schema == null) return true;
         try {
             JsonNode trusted = mapper.valueToTree(schema);
@@ -147,6 +172,17 @@ public final class AgUiEventStream implements AgUiRunStateStore {
         } catch (RuntimeException exception) {
             return false;
         }
+    }
+
+    private static boolean isPermissionConfirmation(AguiEvent.Interrupt interrupt) {
+        return AguiInterruptConstants.TOOL_CALL_INTERRUPT_REASON.equals(interrupt.reason())
+                && interrupt.metadata() != null
+                && AguiInterruptConstants.INTERRUPT_KIND_PERMISSION_CONFIRM.equals(
+                        interrupt.metadata().get(AguiInterruptConstants.METADATA_AGENTSCOPE_INTERRUPT_KIND));
+    }
+
+    private static Map<String, Object> responseSchema(AguiEvent.Interrupt interrupt) {
+        return isPermissionConfirmation(interrupt) ? PERMISSION_RESPONSE_SCHEMA : interrupt.responseSchema();
     }
 
     private boolean localSchema(JsonNode node) {
@@ -329,7 +365,7 @@ public final class AgUiEventStream implements AgUiRunStateStore {
         state.approvals = Map.copyOf(originals);
         var safe = originals.values().stream().map(item -> new AguiEvent.Interrupt(item.id(), item.reason(),
                 item.message() == null ? null : BoundedText.sanitizeAndLimit(item.message(), sanitizer, 1_000),
-                item.toolCallId(), item.responseSchema(), item.expiresAt(), null)).toList();
+                item.toolCallId(), responseSchema(item), item.expiresAt(), null)).toList();
         return new AguiEvent.RunFinished(finish.threadId(), finish.runId(), null,
                 new AguiEvent.RunFinishedInterruptOutcome(safe), finish.timestamp(), null);
     }

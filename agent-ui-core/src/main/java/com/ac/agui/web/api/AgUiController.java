@@ -120,6 +120,7 @@ public final class AgUiController {
                 "stateSnapshot", true,
                 "stateDelta", false,
                 "frontendToolExecution", false,
+                "approvalArgumentEditing", false,
                 "reconnect", Map.of("lastEventId", true, "idempotentRunId", true));
     }
 

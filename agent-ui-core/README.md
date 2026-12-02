@@ -19,3 +19,5 @@
 `AgUiRunInputDecoder` 校验输入和大小并生成原生 `RunAgentInput`。WebFlux Controller 使用可信主体登记运行，原生 `AguiAgentAdapter` 发布事件，`AgUiWire` 使用 AgentScope 序列化能力输出 AG-UI 1.0。每次工具调用的公开事件经过参数边界检查和安全投影。SSE 的 `id` 为 `<runId>:<sequence>`，显式取消以 `cancelled` 终态结束。Result API 校验结果所有权并执行限流和审计。
 
 默认存储策略及共享存储启动检查见 [安全、数据分类和存储策略](../docs/安全与存储策略.md)。`mcp-contract` 提供结果及展示契约。
+
+权限确认中断的公开 `responseSchema` 描述普通批准和拒绝。使用 `resolved` 提交布尔值 `approved`，可附 `reason`。使用 `cancelled` 显式放弃，允许省略 `payload`。恢复请求必须包含同一父 Run 的完整中断集合。`GET /api/agent/capabilities` 返回 `approvalArgumentEditing: false`。编辑参数的请求在领取审批前返回 `INVALID_RESUME`，原审批仍可用于合法恢复。
