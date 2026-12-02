@@ -1,0 +1,25 @@
+1ecab3275a05d645c2ab56600fb2dcfe3d3986820c61793fdf59bd974ae539b6  AGENTS.md
+9257868dc1c722b6eed7b8b1213a179430b09afe504f468c8945fb29dcd01cec  docs/refactor/ag-ui-refactor-implementation.md
+905e98542630e376c01a354b59b1833b637135fc5eeafad7d77751d3ed6b278d  docs/refactor/ag-ui-refactor-acceptance.md
+51d5dc02a3677ae32d426002b4475d9499abdf694abc672d6bcb461b3de19803  docs/refactor/RF-02/preflight.md
+e155f65037eb49904426c3e6e2c650c005e1c713741a2855ffbf605c56e34b13  docs/refactor/RF-02/implementation-plan.md
+2952f24ada42efed3e61287211ba239a8480b7ca1f9520ecc80f51a2090178ce  docs/refactor/RF-02/protocol-target.md
+057be0a767d2aebb8df9ffa66f7094a299f97e56cb66e33350a48680992938ab  docs/refactor/RF-02/rf-01-cumulative-regression.md
+66619c32e057bbdf2fc2efa790da870e46154f6f42161ef218c7d1f5b3288698  docs/refactor/RF-02/check-manifest-draft.json
+63b94d7331de62345d84021fb1f7dcfb3fee3ed63cfc5be0cce36131d410dd1c  docs/refactor/RF-02/design-review-02.md
+e244253a4e012d6fb359e7eacbd2b241ef7a78c513931b75a6cce54e2ae53a52  docs/refactor/RF-02/approval.md
+82441fa98b4b8db89f86ee229a8c9e199e5dab4a8ecfba12c35e0f142bdff897  docs/refactor/RF-02/check-manifest.json
+ab872e28ce4fe12b3b748547d5e8729c917c06cf23e1fcab1a237e63200a34ee  docs/refactor/RF-01/round-07/development/frozen-acceptance-matrix.md
+23c01361319c8333c077d0857b5d309ffb795d155875bff6c208e6e8fcd56cbb  docs/refactor/RF-01/round-07/acceptance/local-evidence/gate-result.json
+4b5c93226838a0e72d88e6c5df20633c686c49fcb75d9be2815c6cbf9e48e71a  docs/refactor/RF-02/local-evidence/design-revision-01/schema.json
+
+AG-UI 1.0 official commit 96caee88f5e441d4901d626b5d199a3e9de7c667
+AgentScope Java 2.0.5 official commit 5df96ea7262e9d2e50953cdb1ac01061ff6e6002
+JDK 21; Spring Boot Agent 3.5.8; Agent MCP 0.17.0; MCP Server Spring Boot 4.0.8 / Spring AI MCP 2.0.1 / MCP SDK 2.0.0
+Official @ag-ui/client and @ag-ui/core 1.0.5; Ajv 8.17.1; Draft 2020-12
+AG-UI behavior sources git blobs:
+43907a25c837d93fa04bf6f9413f73a67f21e084  official-interrupt-resume.mdx
+20c1adf5b98da77349c10f5218b1c80be91448e5  official-lifecycle.mdx
+96dabc92854f8bffa423450edff54f83585c4cbf  official-run-input.mdx
+f0c2c4c2a30b473c446cfc3ddd91945dfe171a3d  official-streaming.mdx
+62e550f96bcc7699edf62cbb9bd4fc194c49044e  official-tool-calls.mdx
