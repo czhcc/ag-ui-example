@@ -63,4 +63,4 @@ Maven 使用本机 JDK 21、本地 Maven 缓存和离线 `-B -s … -Dmaven.repo
 
 独立治理提交包含 `hitl-remediation-approval.md`、`hitl-remediation-decision.md`。专项批准 SHA-256 为 `cfcb2af9b67c00e8e9bffa4e3fac3fafc166532b818bcf66f083159b2d429198`。14 份冻结原文件逐一核对通过，其中 12 份 Git 文件的原始 blob 与旧候选逐字节一致，另外 2 份本地原件 SHA-256 不变。未变更依赖、构建锁、原清单或历史门禁。代码候选不含原始证据及模型记录。[冻结及 Git 核查](local-evidence/final-git-audit.json)
 
-基线至候选的原始 `git diff --check` 退出码为 2，诊断与旧候选逐字节一致。旧候选至新候选的增量、排除两个原文件后的全阶段检查均退出 0。[候选专项续批申请](document-whitespace-exception-request.md) · [独立验收交接 JSON](candidate-handoff.json)
+基线至候选的原始 `git diff --check` 退出码为 2，诊断与旧候选逐字节一致。旧候选至新候选的增量、排除两个原文件后的全阶段检查均退出 0。[候选专项续批申请](document-whitespace-exception-request.md) · [续批前自测结果摘要](self-test-matrix.json)

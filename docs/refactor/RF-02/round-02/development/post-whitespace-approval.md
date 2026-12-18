@@ -20,4 +20,4 @@
 
 101 条检查中，98 条强制自测均通过。`OPTIONAL-EDIT` 的适用性待独立验收判断，`OBS-SERVLET` 为未执行的非阻塞观察项，`DEFER-LATER` 为后续阶段事项。既有正式门禁记录仍为 `FAIL`，`nextStageAllowed=false`。
 
-[最终开发交接](candidate-handoff-final.json) · [最终自测矩阵](self-test-matrix-final.json) · [续批前 BLOCKED 交接](candidate-handoff.json) · [续批前自测矩阵](self-test-matrix.json)
+[第二轮开发交接索引](../../stage-summary.md) · [最终自测矩阵](self-test-matrix-final.json) · [续批前 BLOCKED 摘要](implementation.md) · [续批前自测矩阵](self-test-matrix.json)
