@@ -14,7 +14,7 @@ export interface McpAppDescriptor {
   error?: string
   needsSync?: boolean
 }
-export interface McpAppFollowup {question: string; appFollowupRef: string; threadId: string; parentRunId: string}
+export interface McpAppFollowup {question: string; appFollowupRef: string; threadId: string; parentRunId: string; appInstanceId?: string; selectionReceipt?: string | null}
 export function validateApp(value: unknown, threadId: string, runId: string): McpAppDescriptor | null {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null
   const v = value as Record<string, unknown>

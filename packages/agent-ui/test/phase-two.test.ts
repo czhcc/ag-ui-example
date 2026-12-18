@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {createAgentUiState, reduceAgentUiEvent, runMessages} from '../src/core/reducer.ts'
+import {validateSurface} from '../src/core/presentation.ts'
+import {agentFixture, custom, text} from './support/agent-fixture.ts'
 
 const surface = (revision: number, dataRef: string) => ({
     profile: 'ac.rich-ui', profileVersion: '1.1', surfaceId: 'surface-1', revision, dataRef,
@@ -10,48 +11,37 @@ const surface = (revision: number, dataRef: string) => ({
 })
 
 test('metric encoding rejects explicit null and accepts omitted optional fields', () => {
-    const state = createAgentUiState()
-    reduceAgentUiEvent(state, {type: 'RUN_STARTED', threadId: 'thread', runId: 'run'}, 'run')
     const invalid = surface(1, 'result-1')
     Object.assign(invalid.components[0].props.encoding, {change: null})
-    reduceAgentUiEvent(state, {type: 'CUSTOM', name: 'ui.surface.create', value: invalid}, 'run')
-    assert.equal(state.surfaces['surface-1'].validationIssue?.code, 'INVALID_SURFACE')
-    const valid = {...surface(1, 'result-2'), surfaceId: 'surface-2'}
-    reduceAgentUiEvent(state, {type: 'CUSTOM', name: 'ui.surface.create', value: valid}, 'run')
-    assert.equal(state.surfaces['surface-2'].validationIssue, undefined)
+    assert.equal(validateSurface(invalid)?.validationIssue?.code, 'INVALID_SURFACE')
+    assert.equal(validateSurface(surface(1, 'result-2'))?.validationIssue, undefined)
 })
 
-test('phase-two update requires the creating run and next revision', () => {
-    const state = createAgentUiState()
-    reduceAgentUiEvent(state, {type: 'RUN_STARTED', threadId: 'thread', runId: 'run-1'}, 'run-1')
-    reduceAgentUiEvent(state, {type: 'CUSTOM', name: 'ui.surface.create', value: surface(1, 'result-1')}, 'run-1')
-    assert.equal(state.surfaces['surface-1'].revision, 1)
-    reduceAgentUiEvent(state, {type: 'CUSTOM', name: 'ui.surface.update', value: surface(2, 'result-2')}, 'run-1')
-    assert.equal(state.surfaces['surface-1'].dataRef, 'result-2')
-    reduceAgentUiEvent(state, {type: 'CUSTOM', name: 'ui.surface.update', value: surface(2, 'stale')}, 'run-1')
-    assert.equal(state.surfaces['surface-1'].dataRef, 'result-2')
-    reduceAgentUiEvent(state, {type: 'RUN_STARTED', threadId: 'thread', runId: 'run-2'}, 'run-2')
-    reduceAgentUiEvent(state, {type: 'CUSTOM', name: 'ui.surface.update', value: surface(3, 'wrong-run')}, 'run-2')
-    assert.equal(state.surfaces['surface-1'].dataRef, 'result-2')
+test('only the creating run and next revision may update a surface', async () => {
+    const {host} = agentFixture([
+        [custom('ac.rich-ui.surface.create', surface(1, 'result-1')), custom('ui.surface.create', surface(1, 'duplicate')),
+            custom('ac.rich-ui.surface.update', surface(2, 'result-2')), custom('ui.surface.update', surface(2, 'stale'))],
+        [custom('ac.rich-ui.surface.update', surface(3, 'wrong-run'))],
+    ])
+    await host.send('one')
+    assert.equal(host.surfaces.value.length, 1)
+    assert.equal(host.surfaces.value[0].revision, 2)
+    assert.equal(host.surfaces.value[0].dataRef, 'result-2')
+    await host.send('two')
+    assert.equal(host.surfaces.value[0].dataRef, 'result-2')
 })
 
 for (const surfaceFirst of [true, false]) {
-    test(surfaceFirst ? 'keeps a pre-text surface in the assistant message' : 'keeps a surface after existing text', () => {
-        const state = createAgentUiState()
-        const runId = 'run'
-        const messageId = 'run:assistant'
-        reduceAgentUiEvent(state, {type: 'RUN_STARTED', threadId: 'thread', runId}, runId)
-        const create = {type: 'CUSTOM', name: 'ui.surface.create', value: surface(1, 'result-1')} as const
-        if (surfaceFirst) reduceAgentUiEvent(state, create, runId)
-        reduceAgentUiEvent(state, {type: 'TEXT_MESSAGE_START', messageId, role: 'assistant'}, runId)
-        reduceAgentUiEvent(state, {type: 'TEXT_MESSAGE_CONTENT', messageId, delta: 'first'}, runId)
-        if (!surfaceFirst) reduceAgentUiEvent(state, create, runId)
-        const second = {...surface(1, 'result-2'), surfaceId: 'surface-2'}
-        reduceAgentUiEvent(state, {type: 'CUSTOM', name: 'ui.surface.create', value: second}, runId)
-        reduceAgentUiEvent(state, {type: 'TEXT_MESSAGE_CONTENT', messageId, delta: 'last'}, runId)
-        reduceAgentUiEvent(state, {type: 'TEXT_MESSAGE_END', messageId}, runId)
-
-        const messages = runMessages(state, runId)
+    test(surfaceFirst ? 'keeps a pre-text surface in the assistant message' : 'keeps a surface after existing text', async () => {
+        const [start, first, end] = text('first')
+        const create = custom('ui.surface.create', surface(1, 'result-1'))
+        const {host} = agentFixture([[
+            ...(surfaceFirst ? [create] : []), start, first, ...(!surfaceFirst ? [create] : []),
+            custom('ac.rich-ui.surface.create', {...surface(1, 'result-2'), surfaceId: 'surface-2'}),
+            {...first, delta: 'last'}, end,
+        ]])
+        await host.send('question')
+        const messages = host.richMessages.value.filter(m => m.role === 'assistant')
         assert.equal(messages.length, 1)
         assert.equal(messages[0].streaming, false)
         const parts = messages[0].parts.flatMap(part => part.kind === 'ui' ? [part.surfaceId]

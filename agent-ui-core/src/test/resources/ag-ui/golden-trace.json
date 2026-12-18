@@ -7,7 +7,7 @@
   {"type":"TOOL_CALL_ARGS","timestamp":1000,"toolCallId":"tool-1","delta":"{\"q\":\"sales\"}"},
   {"type":"TOOL_CALL_END","timestamp":1000,"toolCallId":"tool-1"},
   {"type":"TOOL_CALL_RESULT","timestamp":1000,"messageId":"native-tool-result","toolCallId":"tool-1","content":"{\"kind\":\"RICH_RESULT\",\"summary\":\"1 row\",\"resultRef\":\"result://1\"}","role":"tool"},
-  {"type":"CUSTOM","timestamp":1000,"name":"ui.surface.create","value":{"profile":"ac.rich-ui","profileVersion":"1.0","surfaceId":"surface-1","dataRef":"result://1","components":[{"id":"c1","type":"Table","props":{}}]}},
+  {"type":"CUSTOM","timestamp":1000,"name":"ac.rich-ui.surface.create","value":{"profile":"ac.rich-ui","profileVersion":"1.0","surfaceId":"surface-1","dataRef":"result://1","components":[{"id":"c1","type":"Table","props":{}}]}},
   {"type":"TEXT_MESSAGE_END","timestamp":1000,"messageId":"native-reply-text"},
   {"type":"RUN_FINISHED","timestamp":1000,"threadId":"thread-1","runId":"run-1","outcome":{"type":"success"}}
 ]

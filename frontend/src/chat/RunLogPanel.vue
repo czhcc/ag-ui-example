@@ -1,15 +1,9 @@
 <script setup lang="ts">
 import {computed, ref} from 'vue'
 
-export interface RunLogEntry {
-    id: number
-    time: string
-    kind: 'run_start' | 'llm_start' | 'tool_start' | 'tool_end' | 'ui' | 'llm_end' | 'run_end' | 'error'
-    title: string
-    detail?: string
-}
+import type {RunLogEntry} from '@ac/agent-ui'
 
-const props = defineProps<{ entries: RunLogEntry[] }>()
+const props = defineProps<{ entries: readonly RunLogEntry[] }>()
 
 const open = ref(false)
 

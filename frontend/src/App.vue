@@ -1,232 +1,75 @@
 <script setup lang="ts">
-import {computed, nextTick, onBeforeUnmount, reactive, ref} from 'vue'
-import {
-  createAgentUiState,
-  runMessages,
-  reduceAgentUiEvent,
-  RunActivityPanel,
-  streamAgent,
-  McpAppPart,
-  configureMcpApps,
-} from '@ac/agent-ui'
-import type {AgentUiState, AgUiEvent, MessagePart, RichMessage, RunAgentInput} from '@ac/agent-ui'
-import UiSurfacePart from '@ac/agent-ui/components/UiSurfacePart.vue'
+import {computed, nextTick, ref, watch} from 'vue'
+import {McpAppPart, RunActivityPanel, UiSurfacePart, useAgent} from '@ac/agent-ui'
+import type {RichMessage} from '@ac/agent-ui'
 import RunLogPanel from './chat/RunLogPanel.vue'
-import type {RunLogEntry} from './chat/RunLogPanel.vue'
+import {clearLegacyHistory, useDemoHistory} from './chat/demoHistory'
 
-interface DisplayMessage extends RichMessage { logs: RunLogEntry[] }
+const identityHeaders = (): HeadersInit => import.meta.env.DEV ? {
+  'X-Tenant-Id': import.meta.env.VITE_TENANT_ID || 'local-tenant',
+  'X-User-Id': import.meta.env.VITE_USER_ID || 'local-user',
+} : {}
+const {threadId, activeRunId, richMessages, activities, running: isSending, error, interrupts, send: sendQuestion,
+  drillDown, cancel, resume, switchThread} = useAgent({
+  headers: identityHeaders, credentials: 'include',
+  metadata: {locale: navigator.language, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone},
+  app: {sandboxUrl: import.meta.env.VITE_MCP_APP_SANDBOX_URL || 'http://localhost:5174/proxy.html'},
+})
 
-const createId = () => globalThis.crypto?.randomUUID?.()
-    ?? `${Date.now()}-${Math.random().toString(16).slice(2)}`
-const threadId = ref(sessionStorage.getItem('agent-thread-id') ?? `thread-${createId()}`)
-const state = reactive(createAgentUiState()) as AgentUiState
-const messages = ref<DisplayMessage[]>([
-  {
-    id: 'welcome', runId: 'welcome', role: 'assistant', logs: [],
-    parts: [{kind: 'text', text: '你好，我是智能分析助手。告诉我你想查询或分析什么，我会按需调用工具。'}],
-  },
-])
-const welcomeMessage = messages.value[0]!
+clearLegacyHistory()
+const demo = import.meta.env.DEV ? useDemoHistory(Object.fromEntries(new Headers(identityHeaders()))) : undefined
+watch(activeRunId, (id, previous) => {
+  if (!id && previous && activities.value[previous]) demo?.record(activities.value[previous].status)
+})
+
+const welcome: RichMessage = {
+  id: 'welcome', runId: 'welcome', role: 'assistant',
+  parts: [{kind: 'text', text: '你好，我是智能分析助手。告诉我你想查询或分析什么，我会按需调用工具。'}],
+}
+const messages = computed(() => [welcome, ...richMessages.value])
 const input = ref('')
-const isSending = ref(false)
-const errorMessage = ref('')
-const controller = ref<AbortController | null>(null)
+const formError = ref('')
+const errorMessage = computed(() => formError.value || error.value)
 const list = ref<HTMLElement | null>(null)
-const appSelections = new Map<string, {threadId: string; receipt: string | null; pending: boolean}>()
-configureMcpApps({
-  sandboxUrl: import.meta.env.VITE_MCP_APP_SANDBOX_URL || 'http://localhost:5174/proxy.html',
-  headers: () => identityHeaders.value,
-  isBusy: () => isSending.value,
-  onSelection: (instanceId, threadId, receipt, pending) => {
-    if (receipt || pending) appSelections.set(instanceId, {threadId, receipt, pending})
-    else appSelections.delete(instanceId)
-  },
-  onFollowup: async intent => {
-    if (intent.threadId !== threadId.value || isSending.value) throw new Error('APP_SESSION_BUSY')
-    await send(intent.question, intent)
-  },
-})
-let logSequence = 0
+const decisions = ref<Record<string, 'approve' | 'reject' | 'cancel'>>({})
+const waiting = computed(() => interrupts.value.length > 0)
+const approvalsComplete = computed(() => interrupts.value.every(({id}) => Boolean(decisions.value[id])))
 
-sessionStorage.setItem('agent-thread-id', threadId.value)
-const historyKey = () => `agent-history:${threadId.value}`
-try {
-  const saved = JSON.parse(sessionStorage.getItem(historyKey()) ?? 'null')
-  if (Array.isArray(saved) && saved.length > 0 && saved.length <= 100
-    && saved.every(m => m && typeof m.id === 'string' && typeof m.runId === 'string'
-      && ['user', 'assistant'].includes(m.role) && Array.isArray(m.parts)
-      && m.parts.every((p: MessagePart) => p && ['text', 'surface', 'mcp_app'].includes(p.kind)))) {
-    messages.value = saved.map(m => ({...m, logs: [], streaming: false}))
-  }
-} catch {sessionStorage.removeItem(historyKey())}
-function saveHistory() {
-  const value = JSON.stringify(messages.value.slice(-100).map(m => ({...m, logs: [], streaming: false})))
-  if (value.length <= 256000) try {sessionStorage.setItem(historyKey(), value)} catch { /* optional storage quota */ }
-}
-
-const identityHeaders = computed<Record<string, string>>(() => {
-  if (!import.meta.env.DEV) return {} as Record<string, string>
-  return {
-    'X-Tenant-Id': import.meta.env.VITE_TENANT_ID || 'local-tenant',
-    'X-User-Id': import.meta.env.VITE_USER_ID || 'local-user',
-  }
-})
-
-function pushLog(message: DisplayMessage, kind: RunLogEntry['kind'], title: string, detail?: string) {
-  message.logs.push({
-    id: ++logSequence,
-    time: new Date().toLocaleTimeString('zh-CN', {hour12: false}),
-    kind,
-    title,
-    detail,
-  })
-}
-
-async function send(contentOverride?: string, appIntent?: {appFollowupRef: string; parentRunId: string}) {
-  const content = (contentOverride ?? input.value).trim()
-  if (!content || isSending.value) return
-  if (contentOverride === undefined) input.value = ''
-  errorMessage.value = ''
-  const runId = `run-${createId()}`
-  const user: DisplayMessage = {
-    id: `message-${createId()}`, runId, role: 'user', logs: [],
-    parts: [{kind: 'text', text: content}],
-  }
-  const reply = reactive<DisplayMessage>({
-    id: `${runId}:pending`, runId, role: 'assistant', logs: [], streaming: true,
-    parts: [{kind: 'text', text: ''}],
-  })
-  messages.value.push(user, reply)
-  const selections = [...appSelections.values()].filter(selection => selection.threadId === threadId.value)
-  const appSelectionReceipt = selections.length === 1 && !selections[0]?.pending ? selections[0]?.receipt : undefined
-  const request: RunAgentInput = {
-    threadId: threadId.value,
-    runId,
-    parentRunId: appIntent?.parentRunId,
-    messages: [{id: user.id, role: 'user', content}],
-    tools: [],
-    context: [],
-    state: {},
-    forwardedProps: {
-      locale: navigator.language,
-      timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-      clientName: '@ac/agent-ui',
-      ...(appIntent ? {appFollowupRef: appIntent.appFollowupRef} : {}),
-      ...(!appIntent && appSelectionReceipt ? {appSelectionReceipt} : {}),
-    },
-    resume: [],
-  }
-  isSending.value = true
-  controller.value = new AbortController()
-  try {
-    await streamAgent(request, (event) => handleEvent(reply, runId, event), controller.value.signal, {
-      headers: identityHeaders.value,
-      credentials: 'include',
-    })
-    markDisconnected(reply, runId)
-  } catch (error) {
-    if (markDisconnected(reply, runId) || (error instanceof DOMException && error.name === 'AbortError')) return
-    reply.failed = true
-    reply.streaming = false
-    const detail = error instanceof Error ? error.message : 'Agent connection failed'
-    if (!reply.parts.some((part) => part.kind === 'text' && part.text)) {
-      reply.parts = [{kind: 'text', text: '连接智能体失败，请确认后端已启动后重试。'}]
-    }
-    pushLog(reply, 'error', '连接失败', detail)
-    errorMessage.value = detail
-  } finally {
-    reply.streaming = false
-    isSending.value = false
-    controller.value = null
-    saveHistory()
-    await scrollToBottom()
-  }
-}
-
-function markDisconnected(reply: DisplayMessage, runId: string): boolean {
-  const run = state.runs[runId]
-  if (run?.status !== 'running') return false
-  run.status = 'disconnected'
-  reply.streaming = false
-  pushLog(reply, 'run_end', '连接中断，运行状态未确认')
-  return true
-}
-
-function handleEvent(reply: DisplayMessage, runId: string, event: AgUiEvent) {
-  reduceAgentUiEvent(state, event, runId)
-  const assistant = runMessages(state, runId).filter((message) => message.role === 'assistant')
-  if (assistant.length) {
-    reply.parts = assistant.flatMap((message) => message.parts)
-    reply.streaming = assistant.some((message) => message.streaming)
-    reply.failed = assistant.some((message) => message.failed)
-  }
-  const run = state.runs[runId]
-  switch (event.type) {
-    case 'RUN_STARTED':
-      pushLog(reply, 'run_start', '本轮执行开始')
-      break
-    case 'TEXT_MESSAGE_START':
-      pushLog(reply, 'llm_start', '开始生成回复')
-      break
-    case 'TEXT_MESSAGE_END':
-      pushLog(reply, 'llm_end', '回复生成完成')
-      break
-    case 'TOOL_CALL_START':
-      pushLog(reply, 'tool_start', `调用 ${event.toolCallName}`)
-      break
-    case 'TOOL_CALL_RESULT': {
-      const safe = state.toolCalls[event.toolCallId]?.result
-      const detail = [safe?.summary, safe?.resultRef ? `resultRef: ${safe.resultRef}` : undefined]
-          .filter(Boolean).join('\n') || undefined
-      pushLog(reply, 'tool_end', `${state.toolCalls[event.toolCallId]?.name ?? 'Tool'} 返回`, detail)
-      break
-    }
-    case 'CUSTOM':
-      if (event.name.startsWith('ui.surface.')) {
-        const value = event.value && typeof event.value === 'object'
-            ? event.value as Record<string, unknown> : {}
-        pushLog(reply, 'ui', event.name, typeof value.surfaceId === 'string'
-            ? `surfaceId: ${value.surfaceId}` : undefined)
-      }
-      break
-    case 'RUN_FINISHED':
-      const status = run?.status
-      pushLog(reply, 'run_end', status === 'cancelled' ? '本轮已取消'
-          : status === 'interrupted' ? '等待人工处理' : '本轮执行结束')
-      reply.streaming = false
-      break
-    case 'RUN_ERROR':
-      reply.failed = true
-      reply.streaming = false
-      pushLog(reply, 'error', event.code || '执行出错', event.message)
-      errorMessage.value = event.message
-      break
-  }
-  void scrollToBottom()
-}
-
-async function scrollToBottom() {
+watch(() => interrupts.value.map(({id}) => id).join('\n'), () => { decisions.value = {} })
+watch(richMessages, async () => {
   await nextTick()
   list.value?.scrollTo({top: list.value.scrollHeight, behavior: 'smooth'})
+})
+
+async function send() {
+  const content = input.value.trim()
+  if (!content || isSending.value || waiting.value) return
+  input.value = ''
+  formError.value = ''
+  await sendQuestion(content)
 }
 
-function text(message: DisplayMessage): string {
-  return message.parts.filter((part): part is Extract<MessagePart, {kind: 'text'}> => part.kind === 'text')
-      .map((part) => part.text).join('\n')
+async function decide(abandon = false) {
+  formError.value = ''
+  try {
+    await resume(abandon ? Object.fromEntries(interrupts.value.map(({id}) => [id, 'cancel'])) : decisions.value)
+  } catch (failure) {
+    formError.value = failure instanceof Error ? failure.message : '审批提交失败'
+  }
 }
 
-async function copyMessage(message: DisplayMessage) {
-  await navigator.clipboard?.writeText(text(message))
+function text(message: RichMessage): string {
+  return message.parts.filter(part => part.kind === 'text').map(part => part.text).join('\n')
+}
+
+function copyMessage(message: RichMessage) {
+  return navigator.clipboard?.writeText(text(message))
 }
 
 function reset() {
-  controller.value?.abort()
-  sessionStorage.removeItem(historyKey())
-  threadId.value = `thread-${createId()}`
-  sessionStorage.setItem('agent-thread-id', threadId.value)
-  Object.assign(state, createAgentUiState())
-  messages.value = [welcomeMessage]
-  errorMessage.value = ''
+  switchThread()
+  formError.value = ''
+  input.value = ''
 }
 
 function onKeydown(event: KeyboardEvent) {
@@ -235,8 +78,6 @@ function onKeydown(event: KeyboardEvent) {
     void send()
   }
 }
-
-onBeforeUnmount(() => controller.value?.abort())
 </script>
 
 <template>
@@ -252,13 +93,20 @@ onBeforeUnmount(() => controller.value?.abort())
         <span :class="['status-dot', {active: isSending}]"></span>
         <div><strong>{{ isSending ? '智能体执行中' : '准备就绪' }}</strong><small>{{ threadId }}</small></div>
       </div>
+      <div v-if="demo">
+        <label><input v-model="demo.enabled.value" type="checkbox"> 保存演示运行摘要</label>
+        <div v-if="demo.enabled.value">
+          <p>最近的运行记录 {{ demo.entries.value.length }} 条</p>
+          <button type="button" @click="demo.clear">清除摘要</button>
+        </div>
+      </div>
       <p class="sidebar-note">文本、工具、状态、推理和 Rich UI 均由标准 AG-UI 事件驱动。</p>
     </aside>
 
     <section class="chat-shell">
       <header><div><h2>智能分析助手</h2><p>正式 AG-UI 流式会话</p></div></header>
       <div ref="list" class="message-list">
-        <article v-for="message in messages" :key="message.id" :class="['message', message.role]">
+        <article v-for="message in messages" :key="message.id" :class="['message', message.role]" :data-run-id="message.runId" :data-run-status="activities[message.runId]?.status">
           <div class="avatar">{{ message.role === 'user' ? '你' : 'AI' }}</div>
           <div class="message-body">
             <div class="message-meta">{{ message.role === 'user' ? '你' : 'Agent' }}</div>
@@ -266,25 +114,39 @@ onBeforeUnmount(() => controller.value?.abort())
               <div v-if="part.kind === 'text'" :class="['text-part', {failed: message.failed}]">
                 {{ part.text }}<i v-if="message.streaming && index === message.parts.length - 1" class="cursor"></i>
               </div>
-              <UiSurfacePart v-else-if="part.kind === 'ui'" :surface="part.surface" @drill-down="(item) => { void send(item.question) }"/>
+              <UiSurfacePart v-else-if="part.kind === 'ui'" :surface="part.surface" @drill-down="drillDown"/>
               <McpAppPart v-else-if="part.kind === 'mcp_app'" :descriptor="part.descriptor"/>
             </template>
             <div v-if="message.role === 'assistant' && message.runId !== 'welcome'" class="message-actions">
-              <RunLogPanel v-if="message.logs.length" :entries="message.logs"/>
-              <RunActivityPanel :state="state" :run-id="message.runId"/>
+              <RunLogPanel v-if="activities[message.runId]?.logs.length" :entries="activities[message.runId].logs"/>
+              <RunActivityPanel :activity="activities[message.runId]"/>
               <button v-if="text(message)" type="button" @click="copyMessage(message)">复制</button>
             </div>
           </div>
         </article>
       </div>
       <footer>
+        <section v-if="waiting" aria-label="人工审批">
+          <label v-for="interrupt in interrupts" :key="interrupt.id">
+            {{ interrupt.reason }}
+            <select v-model="decisions[interrupt.id]" :disabled="isSending">
+              <option disabled value="">请选择</option>
+              <option value="approve">批准</option>
+              <option value="reject">拒绝</option>
+              <option value="cancel">放弃</option>
+            </select>
+          </label>
+          <button type="button" :disabled="!approvalsComplete || isSending" @click="decide()">提交审批</button>
+          <button type="button" :disabled="isSending" @click="decide(true)">全部放弃</button>
+        </section>
         <p v-if="errorMessage" class="error-banner">{{ errorMessage }}</p>
         <div class="composer">
-          <textarea v-model="input" rows="1" maxlength="8000" :disabled="isSending"
+          <textarea v-model="input" rows="1" maxlength="8000" :disabled="isSending || waiting"
                     placeholder="输入问题；Enter 发送，Shift + Enter 换行" @keydown="onKeydown"></textarea>
-          <button type="button" :disabled="!input.trim() || isSending" @click="send()">
+          <button type="button" :disabled="!input.trim() || isSending || waiting" @click="send()">
             {{ isSending ? '执行中' : '发送' }}
           </button>
+          <button v-if="isSending" type="button" @click="cancel()">停止</button>
         </div>
       </footer>
     </section>

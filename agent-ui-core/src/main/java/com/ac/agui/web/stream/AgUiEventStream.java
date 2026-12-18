@@ -315,6 +315,15 @@ public final class AgUiEventStream implements AgUiRunStateStore {
                     String key = value.path("dataRef").asText() + "|" + components;
                     if (!state.surfaces.add(key)) return;
                 }
+                String wireName = switch (custom.name()) {
+                    case "ui.surface.create" -> "ac.rich-ui.surface.create";
+                    case "ui.surface.update" -> "ac.rich-ui.surface.update";
+                    case "mcp.app.create" -> "ac.mcp-apps.create";
+                    default -> custom.name();
+                };
+                emit(state, new AguiEvent.Custom(custom.threadId(), custom.runId(), wireName,
+                        custom.value(), custom.timestamp(), custom.rawEvent()), false);
+                return;
             }
             default -> { return; }
         }

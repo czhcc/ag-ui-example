@@ -1,7 +1,7 @@
 {
   "name": "@ac/agent-ui",
   "version": "0.1.0",
-  "description": "Official AG-UI Vue SDK with keyed reducer, secure rich-result loading, and pluggable ac.rich-ui renderers",
+  "description": "Official AG-UI Vue SDK with scoped rich results, MCP Apps, and ac.rich-ui renderers",
   "type": "module",
   "main": "./src/index.ts",
   "exports": {
@@ -15,7 +15,7 @@
   ],
   "scripts": {
     "test": "node --experimental-transform-types --test test/*.test.ts",
-    "typecheck": "vue-tsc -b"
+    "typecheck": "pnpm --dir ../../frontend exec vue-tsc -p ../packages/agent-ui/tsconfig.json --noEmit"
   },
   "peerDependencies": {
     "vue": "^3.5.0"
@@ -29,8 +29,12 @@
     }
   },
   "dependencies": {
+    "@ag-ui/client": "1.0.5",
+    "@ag-ui/core": "1.0.5",
     "@antv/g6": "^5.0.0",
     "@modelcontextprotocol/ext-apps": "1.1.2",
-    "echarts": "^6.0.0"
+    "echarts": "^6.0.0",
+    "rxjs": "7.8.1",
+    "zod": "3.25.76"
   }
 }

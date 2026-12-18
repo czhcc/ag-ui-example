@@ -33,8 +33,9 @@ test('AgentScope: real text, MCP tool, surface, authorized result', {
     const calls = events.filter(e => e.type === 'TOOL_CALL_START')
     assert.ok(calls.some(e => e.toolCallName.includes('kg_activity_statistics')))
     assert.ok(calls.some(e => e.toolCallName.includes('ui_render')))
-    const surfaces = events.filter(e => e.type === 'CUSTOM' && e.name === 'ui.surface.create')
+    const surfaces = events.filter(e => e.type === 'CUSTOM' && e.name === 'ac.rich-ui.surface.create')
     assert.ok(surfaces.length > 0)
+    assert.ok(!events.some(e => e.type === 'CUSTOM' && e.name === 'ui.surface.create'))
     for (const event of surfaces) {
         if (event.type !== 'CUSTOM') continue
         const surface = event.value as {profile: string; profileVersion: string; dataRef: string; components: unknown[]}

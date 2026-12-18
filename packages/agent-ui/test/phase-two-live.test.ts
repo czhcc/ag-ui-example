@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {randomUUID} from 'node:crypto'
 import {readFileSync} from 'node:fs'
 import {streamAgent, fetchResult} from '../src/core/stream.ts'
-import {createAgentUiState, reduceAgentUiEvent} from '../src/core/reducer.ts'
+import {useAgent} from '../src/core/useAgent.ts'
 import type {AgUiEvent} from '../src/core/types.ts'
 
 const enabled = process.env.AC_LIVE_PHASE_TWO === '1'
@@ -16,6 +16,26 @@ const source = readFileSync(new URL('../../../docs/测试问句.md', import.meta
 const section = source.slice(source.indexOf('## 15.'))
 const prompts = new Map([...section.matchAll(/### 15\.(\d+)[^\r\n]*[\s\S]*?\r?\n> ([^\r\n]+)/g)]
     .map(match => [Number(match[1]), match[2]]))
+
+async function runQuestion(threadId: string, question: string) {
+    const signal = AbortSignal.timeout(140_000)
+    let captured: Promise<string> | undefined
+    const host = useAgent({threadId, url: base + '/api/agent', headers, fetchImpl: async (url, init) => {
+        const response = await fetch(url, init)
+        captured = response.clone().text()
+        return response
+    }})
+    const runId = await host.send(question, {signal})
+    assert.ok(runId && captured)
+    const body = await captured
+    const events: AgUiEvent[] = []
+    await streamAgent({threadId, runId, messages: []}, event => events.push(event), signal, {
+        fetchImpl: async () => new Response(body, {headers: {'content-type': 'text/event-stream'}}),
+    })
+    assert.ok(!events.some(event => event.type === 'CUSTOM' && ['ui.surface.create', 'ui.surface.update'].includes(event.name)))
+    return {runId, events, signal, surfaces: host.surfaces.value}
+}
+
 const cases = [
     {number: 1, tool: 'kg_knowledge_overview', component: 'Metric', count: 3},
     {number: 2, tool: 'kg_entity_cards', component: 'EntityCard', count: 2},
@@ -30,31 +50,19 @@ for (const item of cases) {
         const question = prompts.get(item.number)
         assert.ok(question, `Missing test question 15.${item.number}`)
         const threadId = `phase-two-${randomUUID()}`
-        const runId = `phase-two-${randomUUID()}`
-        const events: AgUiEvent[] = []
-        const uiState = createAgentUiState()
-        const signal = AbortSignal.timeout(140_000)
-        await streamAgent({threadId, runId, state: {}, tools: [], context: [], forwardedProps: {},
-            messages: [{id: randomUUID(), role: 'user', content: question}]},
-        event => {
-            events.push(event)
-            reduceAgentUiEvent(uiState, event, runId)
-            if (process.env.AC_TRACE_PHASE_TWO === '1'
-                && ['TOOL_CALL_START', 'TOOL_CALL_ARGS', 'TOOL_CALL_RESULT', 'CUSTOM'].includes(event.type))
-                process.stdout.write(`${item.number}: ${JSON.stringify(event).slice(0, 700)}\n`)
-        }, signal, {url: `${base}/api/agent`, headers})
+        const {runId, events, signal, surfaces: projected} = await runQuestion(threadId, question)
         assert.equal(events.at(-1)?.type, 'RUN_FINISHED', `Last event: ${JSON.stringify(events.at(-1))}`)
         assert.ok(events.some(event => event.type === 'TOOL_CALL_START'
             && event.toolCallName.includes(item.tool)), `Missing ${item.tool}`)
-        const surfaces = events.filter(event => event.type === 'CUSTOM' && event.name === 'ui.surface.create')
+        const surfaces = events.filter(event => event.type === 'CUSTOM' && event.name === 'ac.rich-ui.surface.create')
         const matching = surfaces.find(event => event.type === 'CUSTOM'
             && (event.value as {components?: Array<{type: string}>})?.components?.[0]?.type === item.component)
         assert.ok(matching && matching.type === 'CUSTOM', `Missing ${item.component} surface`)
         const surface = matching.value as {surfaceId: string; dataRef: string; profileVersion: string}
         assert.equal(surface.profileVersion, '1.1')
-        assert.ok(uiState.surfaces[surface.surfaceId], 'Frontend did not register the surface')
-        assert.equal(uiState.surfaces[surface.surfaceId]?.validationIssue, undefined,
-            `Surface rejected by frontend: ${JSON.stringify(uiState.surfaces[surface.surfaceId]?.validationIssue)}`)
+        assert.ok(projected.find(item => item.surfaceId === surface.surfaceId), 'Frontend did not register the surface')
+        assert.equal(projected.find(item => item.surfaceId === surface.surfaceId)?.validationIssue, undefined,
+            `Surface rejected by frontend: ${JSON.stringify(projected.find(item => item.surfaceId === surface.surfaceId)?.validationIssue)}`)
         const result = await fetchResult(surface.dataRef, {threadId, runId, signal},
             {resultUrl: `${base}/api/results`, headers})
         assert.equal((result.data as unknown[]).length, item.count)
@@ -65,23 +73,13 @@ test('phase-two question 15.7: same-run tree update', {skip: !enabled, timeout: 
     const question = prompts.get(7)
     assert.ok(question)
     const threadId = `phase-two-${randomUUID()}`
-    const runId = `phase-two-${randomUUID()}`
-    const events: AgUiEvent[] = []
-    const signal = AbortSignal.timeout(140_000)
-    await streamAgent({threadId, runId, state: {}, tools: [], context: [], forwardedProps: {},
-        messages: [{id: randomUUID(), role: 'user', content: question}]},
-    event => {
-        events.push(event)
-        if (process.env.AC_TRACE_PHASE_TWO === '1'
-            && ['TOOL_CALL_START', 'TOOL_CALL_ARGS', 'TOOL_CALL_RESULT', 'CUSTOM'].includes(event.type))
-            process.stdout.write(`7: ${JSON.stringify(event).slice(0, 700)}\n`)
-    }, signal, {url: `${base}/api/agent`, headers})
+    const {runId, events, signal, surfaces: projected} = await runQuestion(threadId, question)
     assert.equal(events.at(-1)?.type, 'RUN_FINISHED')
-    const created = events.find(event => event.type === 'CUSTOM' && event.name === 'ui.surface.create')
-    const updated = events.find(event => event.type === 'CUSTOM' && event.name === 'ui.surface.update')
+    const created = events.find(event => event.type === 'CUSTOM' && event.name === 'ac.rich-ui.surface.create')
+    const updated = events.find(event => event.type === 'CUSTOM' && event.name === 'ac.rich-ui.surface.update')
     assert.ok(created && created.type === 'CUSTOM')
     assert.ok(updated && updated.type === 'CUSTOM')
-    assert.equal(events.filter(event => event.type === 'CUSTOM' && event.name === 'ui.surface.update').length, 1)
+    assert.equal(events.filter(event => event.type === 'CUSTOM' && event.name === 'ac.rich-ui.surface.update').length, 1)
     const updateCall = events.findIndex(event => event.type === 'TOOL_CALL_START' && event.toolCallName === 'ui_update')
     assert.ok(events.indexOf(created) < updateCall && updateCall < events.indexOf(updated))
     const before = created.value as {surfaceId: string; dataRef: string}
@@ -90,6 +88,7 @@ test('phase-two question 15.7: same-run tree update', {skip: !enabled, timeout: 
     assert.equal(after.surfaceId, before.surfaceId)
     assert.notEqual(after.dataRef, before.dataRef)
     assert.equal(after.revision, 2)
+    assert.equal(projected.find(item => item.surfaceId === before.surfaceId)?.revision, 2)
     assert.deepEqual(after.components.map(({id, type}) => ({id, type})), [{id: 'org-tree', type: 'Tree'}])
     const result = await fetchResult(after.dataRef, {threadId, runId, signal},
         {resultUrl: `${base}/api/results`, headers})

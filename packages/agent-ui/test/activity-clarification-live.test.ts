@@ -29,7 +29,7 @@ for (const prompt of [
             assert.deepEqual(events.filter(e => e.type === 'RUN_FINISHED' || e.type === 'RUN_ERROR')
                 .map(e => e.type), ['RUN_FINISHED'])
             assert.ok(!events.some(e => e.type === 'TOOL_CALL_START'))
-            assert.ok(!events.some(e => e.type === 'CUSTOM' && e.name === 'ui.surface.create'))
+            assert.ok(!events.some(e => e.type === 'CUSTOM' && ['ui.surface.create', 'ac.rich-ui.surface.create'].includes(e.name)))
             const answer = events.map(e => e.type === 'TEXT_MESSAGE_CONTENT' ? e.delta : '').join('')
             assert.match(answer, /开始|起始|起点/)
             assert.match(answer, /结束|截止|终点/)

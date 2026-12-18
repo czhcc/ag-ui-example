@@ -33,7 +33,8 @@ try {
     assert.ok(call, 'Missing tool ' + required);
     assert.equal(events.filter(event => event.type === 'TOOL_CALL_RESULT' && event.toolCallId === call.toolCallId).length, 1);
   }
-  const chart = events.find(event => event.type === 'CUSTOM' && event.name === 'ui.surface.create');
+  const chart = events.find(event => event.type === 'CUSTOM' && event.name === 'ac.rich-ui.surface.create');
+  assert.ok(!events.some(event => event.type === 'CUSTOM' && event.name === 'ui.surface.create'));
   assert.ok(chart?.value?.dataRef && chart.value.components.some(component => component.type === 'Chart'));
   assert.ok(events.some(event => event.type === 'TEXT_MESSAGE_CONTENT' && event.delta.trim()));
   assert.equal(events.filter(event => ['RUN_FINISHED', 'RUN_ERROR'].includes(event.type)).length, 1);

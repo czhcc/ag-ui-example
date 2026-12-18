@@ -2,10 +2,15 @@
 import {onMounted, onBeforeUnmount, ref, watch} from 'vue'
 import {AppBridge} from '@modelcontextprotocol/ext-apps/app-bridge'
 import type {McpAppDescriptor} from '../mcp-apps/types'
-import {appRequest, appOptions} from '../mcp-apps/client'
+import {appRequest, useAppOptions} from '../mcp-apps/client'
 import {OriginBoundTransport} from '../mcp-apps/transport'
 
 const props = defineProps<{descriptor: McpAppDescriptor}>()
+const config = useAppOptions()
+function request<T>(id: string, path = '', body?: unknown, method?: string, signal?: AbortSignal) {
+  if (!config) return Promise.reject(new Error('APP_SANDBOX_UNAVAILABLE'))
+  return appRequest<T>(config, id, path, body, method, signal)
+}
 const frame = ref<HTMLIFrameElement | null>(null)
 const status = ref('正在加载应用')
 const error = ref('')
@@ -23,30 +28,34 @@ let generation = 0
 let timer: ReturnType<typeof setTimeout> | undefined
 function publishSelection(value: string | null, pending = false) {
   receipt = value
-  appOptions().onSelection?.(props.descriptor.appInstanceId, props.descriptor.threadId, value, pending)
+  config?.onSelection?.(props.descriptor.appInstanceId, props.descriptor.threadId, value, pending)
 }
 async function load() {
   const ownGeneration = ++generation
   controller.abort(); controller = new AbortController()
-  await bridge?.close(); bridge = undefined; initialized = false; error.value = ''
+  const signal = controller.signal
+  await bridge?.close()
+  if (ownGeneration !== generation || signal.aborted) return
+  bridge = undefined; initialized = false; error.value = ''
   if (selectionRevision !== undefined) publishSelection(null)
   synchronizing = false
   status.value = '正在加载应用'
   if (timer) clearTimeout(timer)
   try {
-    const config = appOptions()
+    if (!config) throw new Error('APP_SANDBOX_UNAVAILABLE')
     const url = new URL(config.sandboxUrl, window.location.href)
     if (url.origin === window.location.origin || !['https:', 'http:'].includes(url.protocol)
       || (url.protocol === 'http:' && !['localhost', '127.0.0.1'].includes(url.hostname))) throw new Error('APP_SANDBOX_ORIGIN_INVALID')
-    const snapshot = await appRequest<McpAppDescriptor & {selectionRevision?: number}>(
-      props.descriptor.appInstanceId, '', undefined, undefined, controller.signal)
+    const snapshot = await request<McpAppDescriptor & {selectionRevision?: number}>(
+      props.descriptor.appInstanceId, '', undefined, undefined, signal)
+    if (ownGeneration !== generation || signal.aborted) return
     if (snapshot.status !== 'ACTIVE') {closed.value = true; status.value = '应用已关闭'; return}
-    const resource = await appRequest<{html: string; resourceHash: string}>(props.descriptor.appInstanceId, '/resource', undefined, undefined, controller.signal)
+    const resource = await request<{html: string; resourceHash: string}>(props.descriptor.appInstanceId, '/resource', undefined, undefined, signal)
     if (resource.resourceHash !== props.descriptor.resourceHash) throw new Error('APP_VERSION_MISMATCH')
     const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(resource.html))
     const hash = 'sha256:' + [...new Uint8Array(digest)].map(v => v.toString(16).padStart(2, '0')).join('')
     if (hash !== resource.resourceHash) throw new Error('APP_VERSION_MISMATCH')
-    const result = await appRequest<Parameters<AppBridge['sendToolResult']>[0]>(props.descriptor.appInstanceId, '/latest-result', undefined, undefined, controller.signal)
+    const result = await request<Parameters<AppBridge['sendToolResult']>[0]>(props.descriptor.appInstanceId, '/latest-result', undefined, undefined, signal)
     if (ownGeneration !== generation || !frame.value?.contentWindow) return
     revision = snapshot.revision
     selectionRevision = snapshot.selectionRevision
@@ -56,7 +65,7 @@ async function load() {
       sandbox: {csp: {connectDomains: [], resourceDomains: []}},
     })
     bridge = current
-    current.onsandboxready = () => {void current.sendSandboxResourceReady({html: resource.html, sandbox: 'allow-scripts', csp: {connectDomains: [], resourceDomains: []}})}
+    current.onsandboxready = () => {if (ownGeneration !== generation) return; void current.sendSandboxResourceReady({html: resource.html, sandbox: 'allow-scripts', csp: {connectDomains: [], resourceDomains: []}})}
     current.oninitialized = () => {
       if (ownGeneration !== generation) return
       initialized = true; status.value = '应用已就绪'; if (timer) clearTimeout(timer)
@@ -64,7 +73,7 @@ async function load() {
     }
     current.onsizechange = size => {height.value = Math.max(320, Math.min(900, size.height ?? 560))}
     current.oncalltool = async params => {
-      if (!initialized || closed.value || synchronizing) throw new Error('APP_NOT_READY')
+      if (ownGeneration !== generation || !initialized || closed.value || synchronizing) throw new Error('APP_NOT_READY')
       const changesGraph = selectionRevision !== undefined && params.name !== 'kg_fund_flow_transactions'
       if (changesGraph) {
         synchronizing = true
@@ -72,9 +81,9 @@ async function load() {
       }
       let response: {revision: number; selectionRevision?: number; graphRef?: string;
         result: Awaited<ReturnType<NonNullable<AppBridge['oncalltool']>>>}
-      try {response = await appRequest(props.descriptor.appInstanceId, '/tool-calls', {
+      try {response = await request(props.descriptor.appInstanceId, '/tool-calls', {
         clientRequestId: crypto.randomUUID(), expectedRevision: revision, toolName: params.name, arguments: params.arguments ?? {},
-      }, undefined, controller.signal)} catch (e) {
+      }, undefined, signal)} catch (e) {
         if (e instanceof Error && ['APP_ACCESS_DENIED', 'APP_NOT_ALLOWED', 'APP_EXPIRED', 'APP_CLOSED', 'APP_VERSION_MISMATCH'].includes(e.message)) {
           showError(e); setTimeout(() => {void dispose()}, 0)
         }
@@ -91,19 +100,19 @@ async function load() {
       return response.result
     }
     current.onupdatemodelcontext = async params => {
-      if (!initialized || closed.value || synchronizing) throw new Error('APP_NOT_READY')
+      if (ownGeneration !== generation || !initialized || closed.value || synchronizing) throw new Error('APP_NOT_READY')
       if (selectionRevision === undefined) {
-        await appRequest(props.descriptor.appInstanceId, '/context', params.structuredContent ?? {})
+        await request(props.descriptor.appInstanceId, '/context', params.structuredContent ?? {}, undefined, signal)
         return {}
       }
       synchronizing = true
       publishSelection(null, true)
       try {
-        const confirmed = await appRequest<{selectionRevision: number; selectionReceipt?: string}>(
+        const confirmed = await request<{selectionRevision: number; selectionReceipt?: string}>(
           props.descriptor.appInstanceId, '/context', {
             ...params.structuredContent, expectedRevision: revision, expectedSelectionRevision: selectionRevision,
             expectedGraphRef: graphRef,
-          }, undefined, controller.signal)
+          }, undefined, signal)
         if (ownGeneration !== generation || closed.value
           || !Number.isSafeInteger(confirmed.selectionRevision) || confirmed.selectionRevision < selectionRevision) {
           throw new Error('APP_REVISION_CONFLICT')
@@ -116,19 +125,19 @@ async function load() {
       }
     }
     current.onmessage = async params => {
-      if (!initialized || closed.value || synchronizing || config.isBusy?.()) throw new Error('APP_SESSION_BUSY')
+      if (ownGeneration !== generation || !initialized || closed.value || synchronizing || config.isBusy?.()) throw new Error('APP_SESSION_BUSY')
       if (!config.onFollowup) throw new Error('APP_FOLLOWUP_UNAVAILABLE')
       const question = params.content.filter(v => v.type === 'text').map(v => v.type === 'text' ? v.text : '').join('\n')
       if (!question.trim()) throw new Error('APP_INPUT_INVALID')
       const selectionReceipt = receipt
       if (selectionRevision !== undefined && !selectionReceipt) throw new Error('APP_FOLLOWUP_INVALID')
-      const intent = await appRequest<{appFollowupRef: string; threadId: string; parentRunId: string}>(
+      const intent = await request<{appFollowupRef: string; threadId: string; parentRunId: string}>(
         props.descriptor.appInstanceId, '/followups', {question, ...(selectionReceipt ? {selectionReceipt} : {})},
-        undefined, controller.signal)
+        undefined, signal)
       if (ownGeneration !== generation || closed.value || synchronizing || receipt !== selectionReceipt) {
         throw new Error('APP_FOLLOWUP_INVALID')
       }
-      await config.onFollowup({...intent, question})
+      await config.onFollowup({...intent, question, appInstanceId: props.descriptor.appInstanceId, selectionReceipt})
       return {}
     }
     current.onerror = showError
@@ -136,12 +145,12 @@ async function load() {
     timer = setTimeout(() => {showError(new Error('APP_INIT_TIMEOUT')); void current.close()}, 10000)
     url.searchParams.set('parentOrigin', window.location.origin)
     frame.value.src = url.href
-  } catch (e) {if (ownGeneration === generation && !controller.signal.aborted) showError(e)}
+  } catch (e) {if (ownGeneration === generation && !signal.aborted) showError(e)}
 }
 function showError(e: unknown) {error.value = e instanceof Error ? e.message : 'APP_LOAD_FAILED'; status.value = '应用暂不可用'}
 async function close() {
   if (selectionRevision !== undefined) publishSelection(null, true)
-  try {await appRequest(props.descriptor.appInstanceId, '', undefined, 'DELETE'); closed.value = true; status.value = '应用已关闭'; await dispose()}
+  try {await request(props.descriptor.appInstanceId, '', undefined, 'DELETE'); closed.value = true; status.value = '应用已关闭'; await dispose()}
   catch (e) {showError(e)}
 }
 async function dispose() {

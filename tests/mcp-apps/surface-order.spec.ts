@@ -1,8 +1,10 @@
 import {test, expect} from '@playwright/test'
 
 test('keeps Surfaces and text in SSE arrival order', async ({page}) => {
+  const resultReads = new Map<string, number>()
   await page.route(url => url.pathname.startsWith('/api/results/result-surface-'), route => {
-    const resultRef = new URL(route.request().url()).pathname.split('/').at(-1)
+    const resultRef = new URL(route.request().url()).pathname.split('/').at(-1)!
+    resultReads.set(resultRef, (resultReads.get(resultRef) ?? 0) + 1)
     return route.fulfill({json: {resultRef, specVersion: '1.1', data: [{city: resultRef}]}})
   })
   await page.route('**/api/agent', route => {
@@ -19,7 +21,8 @@ test('keeps Surfaces and text in SSE arrival order', async ({page}) => {
       {type: 'TEXT_MESSAGE_START', messageId, role: 'assistant'},
       {type: 'TEXT_MESSAGE_CONTENT', messageId, delta: 'First text'},
       surface('surface-second'),
-      {type: 'TEXT_MESSAGE_CONTENT', messageId, delta: 'Last text'},
+      ...Array.from({length: 24}, (_, index) => ({type: 'TEXT_MESSAGE_CONTENT', messageId,
+        delta: index === 0 ? 'Last text' : ' continued'})),
       {type: 'TEXT_MESSAGE_END', messageId},
       {type: 'RUN_FINISHED', threadId, runId},
     ]
@@ -34,7 +37,9 @@ test('keeps Surfaces and text in SSE arrival order', async ({page}) => {
   await expect(message.locator('.agent-ui-surface')).toHaveCount(2)
   await expect(message.locator('.agent-ui-surface td')).toHaveText(['result-surface-first', 'result-surface-second'])
   await expect(message.locator('.message-body > .agent-ui-surface, .message-body > .text-part').filter({hasText: /\S/}))
-    .toHaveText([/result-surface-first/, 'First text', /result-surface-second/, 'Last text'])
+    .toHaveText([/result-surface-first/, 'First text', /result-surface-second/, 'Last text' + ' continued'.repeat(23)])
+  await expect(message).toHaveAttribute('data-run-status', 'finished')
+  expect(Object.fromEntries(resultReads)).toEqual({'result-surface-first': 1, 'result-surface-second': 1})
 })
 
 test('displays a cancelled run without marking it as success or failure', async ({page}) => {

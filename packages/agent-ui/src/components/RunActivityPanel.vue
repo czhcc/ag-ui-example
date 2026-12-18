@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import {computed, ref} from 'vue'
-import type {AgentUiState} from '../core/types'
+import type {RunActivity} from '../core/types'
 
-const props = defineProps<{state: AgentUiState; runId: string}>()
+const props = defineProps<{activity?: RunActivity}>()
 const open = ref(false)
-const run = computed(() => props.state.runs[props.runId])
-const reasoning = computed(() => run.value?.reasoningIds.map((id) => props.state.reasoning[id]).filter(Boolean) ?? [])
-const subagents = computed(() => Object.values(props.state.subagents).filter((item) => item.runId === props.runId))
+const run = computed(() => props.activity)
+const reasoning = computed(() => run.value?.reasoning ?? [])
+const subagents = computed(() => run.value?.subagents ?? [])
 const hasActivity = computed(() => Boolean(
     run.value && (run.value.state != null || reasoning.value.length || run.value.interrupts.length || subagents.value.length),
 ))
@@ -24,16 +24,16 @@ function safeJson(value: unknown): string {
     <div v-if="run.interrupts.length" class="activity-block activity-hitl">
       <h4>等待人工处理</h4>
       <p v-for="interrupt in run.interrupts" :key="interrupt.id">
-        {{ interrupt.message || interrupt.reason }}
+        {{ interrupt.reason }}
       </p>
     </div>
     <div v-if="reasoning.length" class="activity-block">
       <h4>推理过程</h4>
-      <p v-for="item in reasoning" :key="item.id">{{ item.content || (item.streaming ? '正在推理…' : '已完成') }}</p>
+      <p v-for="(item, index) in reasoning" :key="index">{{ item }}</p>
     </div>
     <div v-if="subagents.length" class="activity-block">
       <h4>子 Agent</h4>
-      <p v-for="item in subagents" :key="item.id">{{ item.name }} · {{ item.value.status || item.value.taskId || item.id }}</p>
+      <p v-for="(item, index) in subagents" :key="index">{{ item }}</p>
     </div>
     <details v-if="run.state != null" class="activity-block">
       <summary>运行状态</summary>

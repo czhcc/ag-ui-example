@@ -1,96 +1,12 @@
-export type Role = 'user' | 'assistant' | 'system' | 'developer' | 'tool' | 'reasoning'
+import type {AGUIEvent, Interrupt, Message, ResumeEntry, RunAgentInput as OfficialRunAgentInput} from '@ag-ui/core'
 
-export interface AgUiMessage {
-    id: string
-    role: Role
-    content?: string | null
-    name?: string | null
-    toolCallId?: string | null
-    toolCalls?: Array<{
-        id: string
-        type: 'function'
-        function: {name: string; arguments: string}
-    }>
-}
-
-export interface AgUiTool {
-    name: string
-    description?: string
-    parameters: Record<string, unknown>
-}
-
-export interface AgUiContext {
-    description: string
-    value: string
-}
-
-export interface AgUiResume {
-    interruptId: string
-    status: 'resolved' | 'cancelled'
-    payload?: unknown
-}
-
-/** Official AG-UI RunAgentInput wire shape. */
-export interface RunAgentInput {
-    threadId: string
-    runId: string
-    parentRunId?: string | null
-    state?: unknown
-    messages: AgUiMessage[]
-    tools?: AgUiTool[]
-    context?: AgUiContext[]
-    forwardedProps?: Record<string, unknown>
-    resume?: AgUiResume[]
-}
-
-interface EventBase {
-    type: string
-    timestamp?: number
-    rawEvent?: unknown
-}
-
-export type AgUiEvent =
-    | (EventBase & {type: 'RUN_STARTED'; threadId: string; runId: string; parentRunId?: string; input?: RunAgentInput})
-    | (EventBase & {type: 'RUN_FINISHED'; threadId: string; runId: string; outcome?: RunOutcome; result?: unknown})
-    | (EventBase & {type: 'RUN_ERROR'; message: string; code?: string})
-    | (EventBase & {type: 'TEXT_MESSAGE_START'; messageId: string; role: Role})
-    | (EventBase & {type: 'TEXT_MESSAGE_CONTENT'; messageId: string; delta: string})
-    | (EventBase & {type: 'TEXT_MESSAGE_END'; messageId: string})
-    | (EventBase & {type: 'TOOL_CALL_START'; toolCallId: string; toolCallName: string; parentMessageId?: string})
-    | (EventBase & {type: 'TOOL_CALL_ARGS'; toolCallId: string; delta: string})
-    | (EventBase & {type: 'TOOL_CALL_END'; toolCallId: string})
-    | (EventBase & {type: 'TOOL_CALL_RESULT'; messageId: string; toolCallId: string; content?: string; role?: string})
-    | (EventBase & {type: 'STATE_SNAPSHOT'; snapshot: unknown})
-    | (EventBase & {type: 'STATE_DELTA'; delta: JsonPatchOperation[]})
-    | (EventBase & {type: 'CUSTOM'; name: string; value?: unknown})
-    | (EventBase & {type: 'REASONING_START'; messageId?: string})
-    | (EventBase & {type: 'REASONING_MESSAGE_CHUNK'; threadId?: string; runId?: string; messageId?: string; delta?: string})
-    | (EventBase & {type: 'REASONING_MESSAGE_START'; messageId: string; role?: string})
-    | (EventBase & {type: 'REASONING_MESSAGE_CONTENT'; messageId: string; delta: string})
-    | (EventBase & {type: 'REASONING_MESSAGE_END'; messageId: string})
-    | (EventBase & {type: 'REASONING_END'; messageId?: string})
-
-export interface RunOutcome {
-    type: 'success' | 'interrupt' | 'cancelled'
-    interrupts?: AgUiInterrupt[]
-}
-
-export interface AgUiInterrupt {
-    id: string
-    reason: string
-    message?: string
-    toolCallId?: string
-    responseSchema?: Record<string, unknown>
-    expiresAt?: string
-    metadata?: Record<string, unknown>
-}
-
-export interface JsonPatchOperation {
-    op: 'add' | 'replace' | 'remove' | 'copy' | 'move' | 'test'
-    path: string
-    value?: unknown
-    from?: string
-}
+export type {Message as AgUiMessage, Context as AgUiContext, Tool as AgUiTool} from '@ag-ui/core'
+export type Role = Message['role']
+export type AgUiEvent = AGUIEvent
+export type AgUiInterrupt = Interrupt
+export type AgUiResume = ResumeEntry
+export type RunAgentInput = Pick<OfficialRunAgentInput, 'threadId' | 'runId' | 'messages'>
+    & Partial<Omit<OfficialRunAgentInput, 'threadId' | 'runId' | 'messages'>>
 
 export interface SurfaceComponent {
     id: string
@@ -140,6 +56,8 @@ export interface DrillDownEvent {
     surfaceId: string
     dimension: string
     value: unknown
+    runId?: string
+    revision?: number
 }
 
 export type MessagePart =
@@ -151,7 +69,7 @@ export interface RichMessage {
     id: string
     runId: string
     role: Role
-    parts: MessagePart[]
+    parts: readonly MessagePart[]
     streaming?: boolean
     failed?: boolean
 }
@@ -162,55 +80,22 @@ export interface SafeToolResult {
     resultRef?: string
 }
 
-export interface ToolCallState {
-    id: string
-    runId: string
-    name: string
-    parentMessageId?: string
-    arguments: string
-    status: 'running' | 'finished' | 'failed'
-    result?: SafeToolResult
+export interface RunLogEntry {
+    id: number
+    time: string
+    kind: 'run_start' | 'llm_start' | 'tool_start' | 'tool_end' | 'ui' | 'llm_end' | 'run_end' | 'error'
+    title: string
+    detail?: string
 }
 
-export interface ReasoningState {
+export interface RunActivity {
     id: string
-    runId: string
-    content: string
-    streaming: boolean
-}
-
-export interface SubagentActivity {
-    id: string
-    runId: string
-    name: string
-    value: Record<string, unknown>
-    timestamp?: number
-}
-
-export interface AgentRunState {
-    id: string
-    threadId: string
-    status: 'idle' | 'running' | 'finished' | 'interrupted' | 'cancelled' | 'disconnected' | 'error'
-    parentRunId?: string
-    messageIds: string[]
-    toolCallIds: string[]
-    surfaceIds: string[]
-    reasoningIds: string[]
-    interrupts: AgUiInterrupt[]
-    state: unknown
-    error?: {code?: string; message: string}
-}
-
-export interface AgentUiState {
-    apps: Record<string, import('../mcp-apps/types').McpAppDescriptor>
-    runs: Record<string, AgentRunState>
-    runOrder: string[]
-    messages: Record<string, RichMessage>
-    toolCalls: Record<string, ToolCallState>
-    surfaces: Record<string, UiSurface>
-    reasoning: Record<string, ReasoningState>
-    subagents: Record<string, SubagentActivity>
-    warnings: string[]
+    status: 'running' | 'finished' | 'interrupted' | 'cancelled' | 'disconnected' | 'aborted' | 'error'
+    state?: unknown
+    interrupts: readonly Interrupt[]
+    reasoning: readonly string[]
+    logs: readonly RunLogEntry[]
+    subagents: readonly string[]
 }
 
 export interface ResultPayload {

@@ -1,3 +1,7 @@
+import {isRecognizedEvent, parseSSEStream, runHttpRequest} from '@ag-ui/client'
+import {filter, map, tap} from 'rxjs'
+import {protectAgentResponse} from './transport.ts'
+import type {ProtectedResponse} from './transport.ts'
 import type {AgUiEvent, ResultFetchContext, ResultPayload, ResultUnavailableReason, RunAgentInput} from './types'
 
 export interface AgentStreamOptions {
@@ -26,9 +30,7 @@ export class ResultUnavailableError extends Error {
     }
 }
 
-const DEFAULT_URL = '/api/agent'
-const MAX_SSE_FRAME_CHARS = 1_000_000
-const KNOWN_EVENTS = new Set([
+const legacyEvents = new Set<string>([
     'RUN_STARTED', 'RUN_FINISHED', 'RUN_ERROR',
     'TEXT_MESSAGE_START', 'TEXT_MESSAGE_CONTENT', 'TEXT_MESSAGE_END',
     'TOOL_CALL_START', 'TOOL_CALL_ARGS', 'TOOL_CALL_END', 'TOOL_CALL_RESULT',
@@ -37,77 +39,42 @@ const KNOWN_EVENTS = new Set([
     'REASONING_MESSAGE_END', 'REASONING_END',
 ])
 
-/** Incremental AG-UI SSE parser. One instance belongs to exactly one HTTP response. */
-export class AgUiSseParser {
-    private buffer = ''
-
-    constructor(
-        private readonly onEvent: (event: AgUiEvent) => void,
-        private readonly onEventId?: (eventId: string) => void,
-    ) {}
-
-    push(chunk: string): void {
-        this.buffer += chunk
-        this.consume(false)
-    }
-
-    finish(): void {
-        this.consume(true)
-    }
-
-    private consume(flush: boolean): void {
-        // Preserve a trailing CR until the next chunk determines whether it is CRLF.
-        const pendingCr = !flush && this.buffer.endsWith('\r')
-        const source = pendingCr ? this.buffer.slice(0, -1) : this.buffer
-        this.buffer = source.replace(/\r\n/g, '\n').replace(/\r/g, '\n')
-        const frames = this.buffer.split('\n\n')
-        this.buffer = flush ? '' : frames.pop() ?? ''
-        for (const frame of frames) consumeFrame(frame, this.onEvent, this.onEventId)
-        if (pendingCr) this.buffer += '\r'
-        if (!flush && this.buffer.length > MAX_SSE_FRAME_CHARS) {
-            throw new Error('AG-UI SSE frame exceeds the client limit')
-        }
-    }
-}
-
-/** POST one official RunAgentInput and consume the official AG-UI SSE event stream. */
+/** Stateless official decoding for the existing stream/replay API. */
 export async function streamAgent(
     request: RunAgentInput,
     onEvent: (event: AgUiEvent) => void,
     signal?: AbortSignal,
     options: AgentStreamOptions = {},
 ): Promise<void> {
-    assertRunInput(request)
-    const doFetch = options.fetchImpl ?? fetch
-    const headers = new Headers(await resolveHeaders(options.headers))
-    headers.set('Accept', 'text/event-stream')
-    headers.set('Content-Type', 'application/json')
-    if (options.lastEventId) headers.set('Last-Event-ID', options.lastEventId)
-    const response = await doFetch(options.url ?? DEFAULT_URL, {
-        method: 'POST',
-        headers,
-        credentials: options.credentials ?? 'same-origin',
-        body: JSON.stringify(request),
-        signal,
+    if (!request.threadId?.trim() || !request.runId?.trim()) throw new Error('AG-UI threadId and runId are required')
+    if (!Array.isArray(request.messages)) throw new Error('AG-UI messages must be an array')
+    let transport: ProtectedResponse | undefined
+    const decoded = parseSSEStream(runHttpRequest(async () => {
+        const headers = new Headers(await resolveHeaders(options.headers))
+        headers.set('Accept', 'text/event-stream')
+        headers.set('Content-Type', 'application/json')
+        if (options.lastEventId) headers.set('Last-Event-ID', options.lastEventId)
+        const response = await (options.fetchImpl ?? fetch)(options.url ?? '/api/agent', {
+            method: 'POST', headers, credentials: options.credentials ?? 'same-origin',
+            body: JSON.stringify(request), signal,
+        })
+        transport = await protectAgentResponse(response, signal, options)
+        return transport.response
+    }))
+    await new Promise<void>((resolve, reject) => {
+        decoded.pipe(map(value => {
+            if (value === null || typeof value !== 'object' || Array.isArray(value) || typeof value.type !== 'string') {
+                throw new Error('AG-UI event must be a JSON object with a type')
+            }
+            return value as AgUiEvent
+        }), filter(event => legacyEvents.has(event.type) && isRecognizedEvent(event)), tap(onEvent)).subscribe({
+            complete: resolve,
+            error(error: unknown) {
+                // The stateless decoder's internal subscription does not propagate teardown.
+                void Promise.resolve(transport?.stop(error)).then(() => reject(error), () => reject(error))
+            },
+        })
     })
-
-    if (!response.ok) {
-        const detail = await response.text()
-        throw new Error(detail || `Agent request failed (${response.status})`)
-    }
-    if (!response.body) throw new Error('AG-UI response did not include a streaming body')
-
-    const reader = response.body.getReader()
-    const decoder = new TextDecoder()
-    const parser = new AgUiSseParser(onEvent, options.onEventId)
-
-    while (true) {
-        const {done, value} = await reader.read()
-        if (done) break
-        parser.push(decoder.decode(value, {stream: true}))
-    }
-    parser.push(decoder.decode())
-    parser.finish()
 }
 
 /** Fetches a stored result with run ownership and browser credentials. */
@@ -141,43 +108,8 @@ export async function fetchResult(
     return (await response.json()) as ResultPayload
 }
 
-function consumeFrame(
-    frame: string,
-    onEvent: (event: AgUiEvent) => void,
-    onEventId?: (eventId: string) => void,
-) {
-    if (!frame.trim()) return
-    if (frame.length > MAX_SSE_FRAME_CHARS) throw new Error('AG-UI SSE frame exceeds the client limit')
-    const lines = frame.split('\n')
-    const id = lines.find((line) => line.startsWith('id:'))?.slice(3).trim()
-    if (id) onEventId?.(id)
-    const data = lines
-        .filter((line) => line.startsWith('data:'))
-        .map((line) => line.slice(5).trimStart())
-        .join('\n')
-    if (!data) return
-    const parsed: unknown = JSON.parse(data)
-    if (!isObject(parsed) || typeof parsed.type !== 'string') {
-        throw new Error('AG-UI event must be a JSON object with a type')
-    }
-    // Forward compatibility: unknown events are ignored instead of corrupting reducer state.
-    if (!KNOWN_EVENTS.has(parsed.type)) return
-    onEvent(parsed as unknown as AgUiEvent)
-}
-
 async function resolveHeaders(
     source?: HeadersInit | (() => HeadersInit | Promise<HeadersInit>),
 ): Promise<HeadersInit> {
     return typeof source === 'function' ? await source() : source ?? {}
-}
-
-function assertRunInput(input: RunAgentInput) {
-    if (!input.threadId?.trim() || !input.runId?.trim()) {
-        throw new Error('AG-UI threadId and runId are required')
-    }
-    if (!Array.isArray(input.messages)) throw new Error('AG-UI messages must be an array')
-}
-
-function isObject(value: unknown): value is Record<string, unknown> {
-    return value !== null && typeof value === 'object' && !Array.isArray(value)
 }

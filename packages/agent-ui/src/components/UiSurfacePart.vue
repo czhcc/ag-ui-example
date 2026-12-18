@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {computed, onBeforeUnmount, ref, watch} from 'vue'
-import {context} from '../core/registry'
+import {useResultContext} from '../core/registry'
 import {ResultUnavailableError} from '../core/stream'
 import type {DrillDownEvent, ResultPayload, UiSurface} from '../core/types'
 
@@ -8,6 +8,7 @@ const props = defineProps<{surface: UiSurface}>()
 const emit = defineEmits<{(e: 'drill-down', event: DrillDownEvent): void}>()
 
 type Status = 'loading' | 'ready' | 'invalid' | 'unsupported' | 'forbidden' | 'not-found' | 'expired' | 'error'
+const context = useResultContext()
 const status = ref<Status>('loading')
 const result = ref<ResultPayload | null>(null)
 const errorText = ref('')
@@ -18,8 +19,15 @@ const renderer = computed(() => primary.value ? context.resolveRenderer(primary.
 const typeLabel = computed(() => primary.value?.props.title || primary.value?.type || 'UI surface')
 
 watch(
-    () => [props.surface.dataRef, props.surface.profile, props.surface.profileVersion,
-        JSON.stringify(props.surface.components)],
+    [
+        () => props.surface.dataRef,
+        () => props.surface.threadId,
+        () => props.surface.runId,
+        () => props.surface.profile,
+        () => props.surface.profileVersion,
+        () => props.surface.validationIssue?.message,
+        () => JSON.stringify(props.surface.components),
+    ],
     () => void load(),
     {immediate: true},
 )

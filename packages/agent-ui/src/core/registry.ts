@@ -1,4 +1,5 @@
-import {fetchResult as requestResult} from './stream'
+import {inject, type InjectionKey} from 'vue'
+import {fetchResult as requestResult} from './stream.ts'
 import type {
     AgentUiOptions,
     RendererComponent,
@@ -14,11 +15,13 @@ export interface AgentUiContextValue {
 let resultUrl = '/api/results'
 let resultHeaders: AgentUiOptions['resultHeaders']
 let credentials: RequestCredentials = 'same-origin'
-let defaultFetch: AgentUiContextValue['fetchResult'] = (dataRef, context) => requestResult(
-    dataRef,
-    context,
-    {resultUrl, headers: resultHeaders, credentials},
-)
+let defaultFetch: AgentUiContextValue['fetchResult'] | undefined
+export const resultHostKey: InjectionKey<() => AgentUiContextValue['fetchResult']> = Symbol('agent-ui result host')
+
+function bindDefaultResult(): AgentUiContextValue['fetchResult'] {
+    const options = {resultUrl, headers: resultHeaders, credentials}
+    return defaultFetch ?? ((dataRef, context) => requestResult(dataRef, context, options))
+}
 
 const registry = new Map<string, RendererComponent>()
 
@@ -52,9 +55,13 @@ export function configure(options: AgentUiOptions): void {
 
 export const context: AgentUiContextValue = {
     get fetchResult() {
-        return defaultFetch
+        return bindDefaultResult()
     },
     resolveRenderer(type: string): RendererComponent | null {
         return registry.get(type) ?? null
     },
+}
+
+export function useResultContext(): AgentUiContextValue {
+    return {resolveRenderer: context.resolveRenderer, fetchResult: inject(resultHostKey, bindDefaultResult)()}
 }

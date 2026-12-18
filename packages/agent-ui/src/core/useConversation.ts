@@ -1,64 +1,49 @@
-import {computed, reactive, ref} from 'vue'
-import {createAgentUiState, reduceAgentUiEvent} from './reducer'
-import {streamAgent} from './stream'
-import type {AgentStreamOptions} from './stream'
-import type {AgentUiState, AgUiEvent, AgUiResume, RunAgentInput} from './types'
+import {useAgent} from './useAgent.ts'
+import type {AgUiEvent, AgUiResume, RunAgentInput} from './types.ts'
+import type {AgentStreamOptions} from './stream.ts'
 
 export interface UseConversationOptions {
     threadId?: string
-    stream?: (
-        request: RunAgentInput,
-        onEvent: (event: AgUiEvent) => void,
-        signal?: AbortSignal,
-    ) => Promise<void>
+    stream?: (input: RunAgentInput, onEvent: (event: AgUiEvent) => void, signal?: AbortSignal) => Promise<void>
     streamOptions?: AgentStreamOptions
     initialState?: unknown
     forwardedProps?: Record<string, unknown>
 }
 
-export interface SendOptions {
-    parentRunId?: string
-    resume?: AgUiResume[]
-    signal?: AbortSignal
-}
+interface LegacySendOptions {parentRunId?: string; resume?: AgUiResume[]; signal?: AbortSignal}
 
+/** Existing conversation entry point, backed by the same official host. */
 export function useConversation(options: UseConversationOptions = {}) {
-    const threadId = ref(options.threadId ?? `thread-${createId()}`)
-    const state = reactive(createAgentUiState()) as AgentUiState
-    const sending = ref(false)
-    const activeRunId = ref<string | null>(null)
-    const messages = computed(() => Object.values(state.messages))
-    const sendStream = options.stream ?? ((request, onEvent, signal) =>
-        streamAgent(request, onEvent, signal, options.streamOptions))
-
-    async function send(content: string, sendOptions: SendOptions = {}): Promise<string | null> {
-        if (sending.value || (!content.trim() && !sendOptions.resume?.length)) return null
-        const runId = `run-${createId()}`
-        const request: RunAgentInput = {
-            threadId: threadId.value,
-            runId,
-            parentRunId: sendOptions.parentRunId,
-            state: options.initialState,
-            messages: content.trim() ? [{id: `message-${createId()}`, role: 'user', content}] : [],
-            tools: [],
-            context: [],
-            forwardedProps: options.forwardedProps ?? {},
-            resume: sendOptions.resume ?? [],
+    const {threadId, stream, streamOptions, forwardedProps} = options
+    const metadata = Object.fromEntries(Object.entries(forwardedProps ?? {})
+        .filter(([key, value]) => ['locale', 'timeZone', 'clientName'].includes(key) && typeof value === 'string'))
+    const agent = useAgent({
+        threadId, metadata, url: streamOptions?.url, headers: streamOptions?.headers,
+        credentials: streamOptions?.credentials,
+        fetchImpl: stream ? async (url, init) => {
+            if (init?.method === 'DELETE') return (streamOptions?.fetchImpl ?? fetch)(url, init)
+            const encoder = new TextEncoder()
+            const signal = init?.signal ?? undefined
+            const input = JSON.parse(String(init?.body)) as RunAgentInput
+            return new Response(new ReadableStream({
+                start(controller) {
+                    void stream(input, event => {
+                        if (!signal?.aborted) controller.enqueue(encoder.encode('data: ' + JSON.stringify(event) + '\n\n'))
+                    }, signal).then(() => controller.close(), error => controller.error(error)).catch(() => {})
+                },
+            }), {headers: {'Content-Type': 'text/event-stream'}})
+        } : streamOptions?.fetchImpl,
+    })
+    function send(content: string, config: LegacySendOptions = {}) {
+        if (!config.resume?.length) return agent.send(content, config)
+        const ui = agent.interrupts.value
+        if (config.resume.some(entry => !ui.some(interrupt => interrupt.id === entry.interruptId)
+            || (entry.payload && typeof entry.payload === 'object' && 'editedArgs' in entry.payload))) {
+            return Promise.reject(new Error('INVALID_RESUME'))
         }
-        sending.value = true
-        activeRunId.value = runId
-        try {
-            await sendStream(request, (event) => reduceAgentUiEvent(state, event, runId), sendOptions.signal)
-            return runId
-        } finally {
-            sending.value = false
-            activeRunId.value = null
-        }
+        return agent.resume(Object.fromEntries(config.resume.map(entry =>
+            [entry.interruptId, entry.status === 'cancelled' ? 'cancel'
+                : (entry.payload as {approved?: unknown} | undefined)?.approved === true ? 'approve' : 'reject'])), config)
     }
-
-    return {threadId, state, messages, sending, activeRunId, send}
-}
-
-function createId(): string {
-    return globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(16).slice(2)}`
+    return {...agent, messages: agent.richMessages, sending: agent.running, send}
 }
