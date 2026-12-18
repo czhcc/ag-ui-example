@@ -1,0 +1,8 @@
+# Keep the review drafts and published digests byte-exact across checkouts.
+/preflight.md -text
+/implementation-plan.md -text
+/protocol-target.md -text
+/cumulative-regression.md -text
+/check-manifest-draft.json -text
+/SHA256SUMS -text
+/design-revision-01.md -text

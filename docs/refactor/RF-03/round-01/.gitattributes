@@ -1,0 +1,9 @@
+# Preserve the exact bytes referenced by the original local evidence indexes.
+/acceptance/gate-summary.json -text
+/development/implementation-final.md -text
+/development/candidate-handoff.json -text
+/development/first-session-supplement.md -text
+/development/self-test-matrix-final.json -text
+/development/self-test-matrix-recovery-01.json -text
+/development/self-test-matrix.json -text
+/development/preflight-blocker.md -text

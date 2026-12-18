@@ -1,0 +1,135 @@
+{
+  "stageId": "RF-03",
+  "reviewRound": 1,
+  "developmentBranch": "refactor/rf-03",
+  "status": "READY_FOR_REVIEW",
+  "previousGateSha": "b4bd2f57c01e049d8666e58c3fa24093caf631a8",
+  "baselineSha": "b4bd2f57c01e049d8666e58c3fa24093caf631a8",
+  "implementationStartSha": "d8365718a21ed3a3c5b2b2600f462006b2c0a889",
+  "previousCandidateSha": null,
+  "candidateSha": "2110290b2c153d174b04212a56c812df367da465",
+  "tree": "b27c6773f97480322808ac984af99374510f7a50",
+  "implementationReport": "docs/refactor/RF-03/round-01/development/implementation-final.md",
+  "selfTestMatrix": "docs/refactor/RF-03/round-01/development/self-test-matrix-final.json",
+  "evidenceIndex": "docs/refactor/RF-03/round-01/development/evidence-index-final.json",
+  "sha256": {
+    "docs/refactor/RF-03/round-01/development/implementation-final.md": "b40e1dadbc62aec3d1e6c3578e7b149148bbb4f9c4cd4f0f9d0a57594a054476",
+    "docs/refactor/RF-03/round-01/development/self-test-matrix-final.json": "a32811c1ada6d79be259ec7249f2a0efa08386587844f8965890f311c50a5e3e",
+    "docs/refactor/RF-03/round-01/development/evidence-index-final.json": "5ed0e53f0ead7dedfe23e1c36cf254085e8957c5752005b6658c3e29cd31257f",
+    "docs/refactor/RF-03/approval.md": "154d22a02fdc6917c3134a4af17bdfef87f40ee0d18d43aa0bce9d1962d4f761",
+    "docs/refactor/RF-03/check-manifest.json": "0df6e6cb668ff8bfb24ad449b51cbdad597b8f51ae4d3d69c5c5ecd75a77188b",
+    "docs/refactor/RF-03/specification-hashes.txt": "c5fc7afa4da0c95b0bf11b3c92de5d96ce08811fd626803cab039f15cd0e48e1"
+  },
+  "completedTaskIds": [
+    "RF-03-T01",
+    "RF-03-T02",
+    "RF-03-T03",
+    "RF-03-T04",
+    "RF-03-T05",
+    "RF-03-T06",
+    "RF-03-T07",
+    "RF-03-T08"
+  ],
+  "testSummary": {
+    "total": 128,
+    "mandatory": {
+      "PASS": 125
+    },
+    "totals": {
+      "PASS": 125,
+      "NOT_APPLICABLE": 1,
+      "NOT_RUN": 1,
+      "DEFERRED": 1
+    },
+    "recovery": {
+      "priorPass": 83,
+      "previousPartial": 42,
+      "concrete": 27,
+      "aggregate": 15
+    },
+    "nonMandatory": [
+      {
+        "checkId": "OPTIONAL-EDIT",
+        "status": "NOT_APPLICABLE"
+      },
+      {
+        "checkId": "OBS-SERVLET",
+        "status": "NOT_RUN"
+      },
+      {
+        "checkId": "DEFER-LATER",
+        "status": "DEFERRED"
+      }
+    ],
+    "originalLive": {
+      "sdk": 8,
+      "appSessions": 3,
+      "visibleAnswers": 9,
+      "additionalRecordingOnly": 1
+    },
+    "build": "local-evidence/recovery-02/build.txt"
+  },
+  "unverifiedMandatoryItems": [],
+  "knownIssues": [],
+  "limitations": [
+    "No parameter editing approval. Single-process recovery only.",
+    "Servlet observation not executed. No deployment or persistence certification.",
+    "Table used a contract fixture with an actual Vue renderer.",
+    "Vite large chunk warning."
+  ],
+  "git": {
+    "ancestorExit": 0,
+    "fullDiffCheck": 0,
+    "incrementalDiffCheck": 0,
+    "trackedChanges": 0,
+    "exceptionsApplied": [],
+    "paths": [
+      "agent-ui-core/src/main/java/com/ac/agui/web/stream/AgUiEventStream.java",
+      "agent-ui-core/src/test/resources/ag-ui/golden-trace.json",
+      "frontend/src/App.vue",
+      "frontend/src/chat/RunLogPanel.vue",
+      "frontend/src/chat/demoHistory.ts",
+      "packages/agent-ui/README.md",
+      "packages/agent-ui/package.json",
+      "packages/agent-ui/src/components/McpAppPart.vue",
+      "packages/agent-ui/src/components/RunActivityPanel.vue",
+      "packages/agent-ui/src/components/UiSurfacePart.vue",
+      "packages/agent-ui/src/core/presentation.ts",
+      "packages/agent-ui/src/core/reducer.ts",
+      "packages/agent-ui/src/core/registry.ts",
+      "packages/agent-ui/src/core/stream.ts",
+      "packages/agent-ui/src/core/transport.ts",
+      "packages/agent-ui/src/core/types.ts",
+      "packages/agent-ui/src/core/useAgent.ts",
+      "packages/agent-ui/src/core/useConversation.ts",
+      "packages/agent-ui/src/index.ts",
+      "packages/agent-ui/src/mcp-apps/client.ts",
+      "packages/agent-ui/src/mcp-apps/types.ts",
+      "packages/agent-ui/test/activity-clarification-live.test.ts",
+      "packages/agent-ui/test/mcp-apps.test.ts",
+      "packages/agent-ui/test/phase-two-live.test.ts",
+      "packages/agent-ui/test/phase-two.test.ts",
+      "packages/agent-ui/test/runtime-e2e.test.ts",
+      "packages/agent-ui/test/stream.test.ts",
+      "packages/agent-ui/test/support/agent-fixture.ts",
+      "packages/agent-ui/test/useAgent.test.ts",
+      "packages/agent-ui/tsconfig.json",
+      "pnpm-lock.yaml",
+      "tests/ag-ui-interop/smoke.mjs",
+      "tests/mcp-apps/live.spec.ts",
+      "tests/mcp-apps/sandbox.spec.ts",
+      "tests/mcp-apps/surface-order.spec.ts"
+    ]
+  },
+  "evidenceLocations": [
+    "docs/refactor/RF-03/round-01/development/local-evidence/",
+    "docs/refactor/RF-03/round-01/development/local-evidence/recovery-01/",
+    "docs/refactor/RF-03/round-01/development/local-evidence/recovery-02/"
+  ],
+  "history": [
+    "docs/refactor/RF-03/round-01/development/blocked-handoff.json",
+    "docs/refactor/RF-03/round-01/development/blocked-handoff-recovery-01.json"
+  ],
+  "independentAcceptanceRequired": true,
+  "independentCheckout": "Use a new clean detached checkout of candidateSha. Read shared documents and private evidence from original workspace."
+}

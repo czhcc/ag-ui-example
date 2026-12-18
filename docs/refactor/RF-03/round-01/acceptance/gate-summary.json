@@ -1,0 +1,882 @@
+{
+  "type": "PUBLIC_DERIVED_GATE_SUMMARY",
+  "stageId": "RF-03",
+  "reviewRound": 1,
+  "candidateSha": "2110290b2c153d174b04212a56c812df367da465",
+  "baselineSha": "b4bd2f57c01e049d8666e58c3fa24093caf631a8",
+  "previousGateSha": "b4bd2f57c01e049d8666e58c3fa24093caf631a8",
+  "implementationStartSha": "d8365718a21ed3a3c5b2b2600f462006b2c0a889",
+  "status": "PASS",
+  "gateExitCode": 0,
+  "nextStageAllowed": true,
+  "nextStageId": "RF-04",
+  "blockingIssues": [],
+  "notRunMandatoryChecks": [],
+  "closedIssues": [
+    "RF-01-001",
+    "RF-01-002",
+    "RF-01-003",
+    "RF-01-004",
+    "RF-01-005",
+    "RF-01-006",
+    "RF-01-007",
+    "RF-02-001",
+    "RF-02-002"
+  ],
+  "mandatoryChecks": [
+    {
+      "id": "RF-03-A01",
+      "status": "PASS"
+    },
+    {
+      "id": "RF-03-A02",
+      "status": "PASS"
+    },
+    {
+      "id": "RF-03-A03",
+      "status": "PASS"
+    },
+    {
+      "id": "RF-03-A04",
+      "status": "PASS"
+    },
+    {
+      "id": "RF-03-A05",
+      "status": "PASS"
+    },
+    {
+      "id": "RF-03-A06",
+      "status": "PASS"
+    },
+    {
+      "id": "RF-03-A07",
+      "status": "PASS"
+    },
+    {
+      "id": "RF-03-A08",
+      "status": "PASS"
+    }
+  ],
+  "rawGate": {
+    "repositoryPath": "docs/refactor/RF-03/round-01/acceptance/local-evidence/gate-result.json",
+    "sha256": "47a25ed1a69566a46f4877097d01eb50d71fbb3931a62dbf4527c28cb9ae013c"
+  },
+  "matrixSummary": {
+    "all": {
+      "PASS": 125,
+      "NOT_APPLICABLE": 1,
+      "NOT_EXECUTED_OBSERVATION": 1,
+      "DEFERRED": 1
+    },
+    "mandatory": {
+      "PASS": 125
+    }
+  },
+  "originalsRelativeToStage": [
+    {
+      "path": "round-01/acceptance/local-evidence/acceptance.md",
+      "sha256": "0e4b052363aca0a69eb0420a6857683d58150ea745d4a267c1c5cc29f682de46",
+      "bytes": 6859
+    },
+    {
+      "path": "round-01/acceptance/local-evidence/acceptance-matrix-results.json",
+      "sha256": "2781e9471fbd1501a5cdc243126579abc9abc772e53fc69e61967aba6528e865",
+      "bytes": 187159
+    },
+    {
+      "path": "round-01/acceptance/local-evidence/specialty-review.md",
+      "sha256": "f9268988e0119dd425748aaeaf142fb64e48bdf7aec0907dad265266c39f15ef",
+      "bytes": 6532
+    },
+    {
+      "path": "round-01/acceptance/local-evidence/git-final.log",
+      "sha256": "c170db10254acd4f4d68c0e9c460efd0dd11550cb3627b4ac4855a16333d9311",
+      "bytes": 445
+    },
+    {
+      "path": "round-01/acceptance/local-evidence/evidence-index.json",
+      "sha256": "a95878120ed8b0760b16001dc1c360ef9ac21afb0142375f4bcd95980d2b5e86",
+      "bytes": 96459
+    },
+    {
+      "path": "round-01/acceptance/local-evidence/evidence-sha256.txt",
+      "sha256": "f1f54474d4d507bc6f11c8780866ba4c1d78656857ae1e60391fcad88ee792e3",
+      "bytes": 58429
+    },
+    {
+      "path": "round-01/acceptance/local-evidence/archive-verification.json",
+      "sha256": "ef7561bdeeeafd51678a01c2a0df97eedf70f9051bf826bc9cef3f2d5a0a457b",
+      "bytes": 229
+    }
+  ],
+  "checks": [
+    {
+      "checkId": "ARCH-STARTER",
+      "mandatory": true,
+      "classification": "required",
+      "status": "PASS"
+    },
+    {
+      "checkId": "ARCH-NATIVE",
+      "mandatory": true,
+      "classification": "required",
+      "status": "PASS"
+    },
+    {
+      "checkId": "P01",
+      "mandatory": true,
+      "classification": "required",
+      "status": "PASS"
+    },
+    {
+      "checkId": "P02",
+      "mandatory": true,
+      "classification": "required",
+      "status": "PASS"
+    },
+    {
+      "checkId": "P03",
+      "mandatory": true,
+      "classification": "required",
+      "status": "PASS"
+    },
+    {
+      "checkId": "P04",
+      "mandatory": true,
+      "classification": "required",
+      "status": "PASS"
+    },
+    {
+      "checkId": "P05",
+      "mandatory": true,
+      "classification": "required",
+      "status": "PASS"
+    },
+    {
+      "checkId": "P06",
+      "mandatory": true,
+      "classification": "required",
+      "status": "PASS"
+    },
+    {
+      "checkId": "P07",
+      "mandatory": true,
+      "classification": "required",
+      "status": "PASS"
+    },
+    {
+      "checkId": "P08",
+      "mandatory": true,
+      "classification": "required",
+      "status": "PASS"
+    },
+    {
+      "checkId": "P09",
+      "mandatory": true,
+      "classification": "required",
+      "status": "PASS"
+    },
+    {
+      "checkId": "P10",
+      "mandatory": true,
+      "classification": "required",
+      "status": "PASS"
+    },
+    {
+      "checkId": "P11",
+      "mandatory": true,
+      "classification": "required",
+      "status": "PASS"
+    },
+    {
+      "checkId": "CLIENT-OFFICIAL",
+      "mandatory": true,
+      "classification": "required",
+      "status": "PASS"
+    },
+    {
+      "checkId": "REPLAY-BASELINE",
+      "mandatory": true,
+      "classification": "required",
+      "status": "PASS"
+    },
+    {
+      "checkId": "BUILD-REACTOR",
+      "mandatory": true,
+      "classification": "required",
+      "status": "PASS"
+    },
+    {
+      "checkId": "MODEL-SMOKE",
+      "mandatory": true,
+      "classification": "required",
+      "status": "PASS"
+    },
+    {
+      "checkId": "R01",
+      "mandatory": true,
+      "classification": "required",
+      "status": "PASS"
+    },
+    {
+      "checkId": "R02",
+      "mandatory": true,
+      "classification": "required",
+      "status": "PASS"
+    },
+    {
+      "checkId": "R03",
+      "mandatory": true,
+      "classification": "required",
+      "status": "PASS"
+    },
+    {
+      "checkId": "R04",
+      "mandatory": true,
+      "classification": "required",
+      "status": "PASS"
+    },
+    {
+      "checkId": "R05",
+      "mandatory": true,
+      "classification": "required",
+      "status": "PASS"
+    },
+    {
+      "checkId": "R06",
+      "mandatory": true,
+      "classification": "required",
+      "status": "PASS"
+    },
+    {
+      "checkId": "R07",
+      "mandatory": true,
+      "classification": "required",
+      "status": "PASS"
+    },
+    {
+      "checkId": "R08",
+      "mandatory": true,
+      "classification": "required",
+      "status": "PASS"
+    },
+    {
+      "checkId": "R09",
+      "mandatory": true,
+      "classification": "required",
+      "status": "PASS"
+    },
+    {
+      "checkId": "R10",
+      "mandatory": true,
+      "classification": "required",
+      "status": "PASS"
+    },
+    {
+      "checkId": "R11",
+      "mandatory": true,
+      "classification": "required",
+      "status": "PASS"
+    },
+    {
+      "checkId": "R12",
+      "mandatory": true,
+      "classification": "required",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF01-SDK-B",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF01-SDK-15.1",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF01-SDK-15.2",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF01-SDK-15.3",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF01-SDK-15.4",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF01-SDK-15.5",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF01-SDK-15.6",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF01-SDK-15.7",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF01-APP-Q01",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF01-APP-Q07",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF01-APP-Q08",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF01-APP-Q09",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF01-APP-Q10",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF01-APP-Q11",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF01-APP-Q12",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF01-ACT-A",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF01-ACT-B",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF01-ACT-C",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF01-ACT-D",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF01-ACT-H",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF01-ACT-S",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF01-ACT-M",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF01-ACT-DOWN",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF01-ACT-COMPAT",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF01-FI-01",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF01-FI-02",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF01-FI-03",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF01-FI-04",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF01-FI-05",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF01-FI-06",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF01-FI-07",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF01-FI-08",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF01-FI-09",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF01-FI-10",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF01-FI-11",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF01-FI-12",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF01-REF-007-ORIG",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF01-REF-007-LIMIT",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF01-REF-007-SEC",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF01-APP-SAMPLE-BOUND",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF01-APP-DEADLINE",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF01-FW-R01",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF01-FW-R02-R03",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF01-FW-R04",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF01-FW-R05-001",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF01-FW-R05-DRILL",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF01-FW-R06-R08",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF01-FW-R09-003",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF01-FW-R10",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF01-FW-004",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF01-FW-002",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF01-SUPP-A-B-A",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF01-SUPP-SELECTION-ASYNC",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF01-SUPP-VISIBLE-FACTS",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF01-SUPP-VIEW-DIRECT",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF01-SUPP-FIXED-REF",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "status": "PASS"
+    },
+    {
+      "checkId": "OPTIONAL-EDIT",
+      "mandatory": false,
+      "classification": "conditional",
+      "status": "NOT_APPLICABLE"
+    },
+    {
+      "checkId": "RF-02-A01",
+      "mandatory": true,
+      "classification": "required",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF-02-A02",
+      "mandatory": true,
+      "classification": "required",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF-02-A03",
+      "mandatory": true,
+      "classification": "required",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF-02-A04",
+      "mandatory": true,
+      "classification": "required",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF-02-A05",
+      "mandatory": true,
+      "classification": "required",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF-02-A06",
+      "mandatory": true,
+      "classification": "required",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF-02-A07",
+      "mandatory": true,
+      "classification": "required",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF-02-A08",
+      "mandatory": true,
+      "classification": "required",
+      "status": "PASS"
+    },
+    {
+      "checkId": "COMMON-SCOPE",
+      "mandatory": true,
+      "classification": "required",
+      "status": "PASS"
+    },
+    {
+      "checkId": "SCHEMA-OFFICIAL",
+      "mandatory": true,
+      "classification": "required",
+      "status": "PASS"
+    },
+    {
+      "checkId": "PATH-NATIVE-AGENT",
+      "mandatory": true,
+      "classification": "required",
+      "status": "PASS"
+    },
+    {
+      "checkId": "PATH-CLARIFICATION",
+      "mandatory": true,
+      "classification": "required",
+      "status": "PASS"
+    },
+    {
+      "checkId": "PATH-CONTROLLED-FOLLOWUP",
+      "mandatory": true,
+      "classification": "required",
+      "status": "PASS"
+    },
+    {
+      "checkId": "OBS-SERVLET",
+      "mandatory": false,
+      "classification": "observation",
+      "status": "NOT_EXECUTED_OBSERVATION"
+    },
+    {
+      "checkId": "DEFER-LATER",
+      "mandatory": false,
+      "classification": "deferred",
+      "status": "DEFERRED"
+    },
+    {
+      "checkId": "RF03-DEPS",
+      "mandatory": true,
+      "classification": "required-rf03",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF03-AUTHORITY",
+      "mandatory": true,
+      "classification": "required-rf03",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF03-HISTORY",
+      "mandatory": true,
+      "classification": "required-rf03",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF03-TRANSPORT",
+      "mandatory": true,
+      "classification": "required-rf03",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF03-RUN-UI",
+      "mandatory": true,
+      "classification": "required-rf03",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF03-HITL-UI",
+      "mandatory": true,
+      "classification": "required-rf03",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF03-LIFECYCLE",
+      "mandatory": true,
+      "classification": "required-rf03",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF03-RICH-ORDER",
+      "mandatory": true,
+      "classification": "required-rf03",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF03-CUSTOM",
+      "mandatory": true,
+      "classification": "required-rf03",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF03-RESULT",
+      "mandatory": true,
+      "classification": "required-rf03",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF03-RENDERERS",
+      "mandatory": true,
+      "classification": "required-rf03",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF03-DRILL",
+      "mandatory": true,
+      "classification": "required-rf03",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF03-APP-SANDBOX",
+      "mandatory": true,
+      "classification": "required-rf03",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF03-APP-SELECTION",
+      "mandatory": true,
+      "classification": "required-rf03",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF03-STORAGE",
+      "mandatory": true,
+      "classification": "required-rf03",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF03-PUBLIC-API",
+      "mandatory": true,
+      "classification": "required-rf03",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF03-BUILD",
+      "mandatory": true,
+      "classification": "required-rf03",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF03-GOVERN",
+      "mandatory": true,
+      "classification": "required-rf03",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF03-STATE-MEDIA",
+      "mandatory": true,
+      "classification": "required-rf03",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF-03-A01",
+      "mandatory": true,
+      "classification": "required-rf03-aggregate",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF-03-A02",
+      "mandatory": true,
+      "classification": "required-rf03-aggregate",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF-03-A03",
+      "mandatory": true,
+      "classification": "required-rf03-aggregate",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF-03-A04",
+      "mandatory": true,
+      "classification": "required-rf03-aggregate",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF-03-A05",
+      "mandatory": true,
+      "classification": "required-rf03-aggregate",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF-03-A06",
+      "mandatory": true,
+      "classification": "required-rf03-aggregate",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF-03-A07",
+      "mandatory": true,
+      "classification": "required-rf03-aggregate",
+      "status": "PASS"
+    },
+    {
+      "checkId": "RF-03-A08",
+      "mandatory": true,
+      "classification": "required-rf03-aggregate",
+      "status": "PASS"
+    }
+  ]
+}

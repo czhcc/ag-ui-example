@@ -12,6 +12,8 @@
 | [第七轮验收索引](RF-01/round-07/acceptance/README.md) · [门禁摘要](RF-01/round-07/acceptance/gate-summary.json) | A01～A06、A05 原 51 条具名检查及 5 组补充断言全部通过 |
 | [RF-02 结项报告](RF-02/stage-completion.md) · [阶段索引](RF-02/stage-summary.md) · [缺陷台账](RF-02/defect-register.md) | 第二次正式独立验收 **PASS**，A01～A08 和 98 条强制检查全部通过 |
 | [RF-02 历史门禁](RF-02/round-01/acceptance/gate-summary.json) · [第一次补充 01](RF-02/round-01/supplement-01/gate-summary.json) · [第二轮门禁](RF-02/round-02/acceptance/gate-summary.json) | `BLOCKED`、`FAIL`、`PASS` 依原轮次保存，公开摘要可追溯到原件和哈希 |
+| [RF-03 结项报告及架构图](RF-03/stage-completion.md) · [阶段索引](RF-03/stage-summary.md) · [问题台账](RF-03/defect-register.md) | 第一次正式独立验收 **PASS**，A01～A08 及 125 条必需检查全部通过 |
+| [RF-03 公开门禁摘要](RF-03/round-01/acceptance/gate-summary.json) · [归档索引](RF-03/archive-index.json) · [四版本统计](RF-03/source-metrics.mjs) | 128 项逐项状态，开发补录与正式首场分别归档。含本地路径和原始格式的历史记录按索引定位 |
 
 ```text
 AGENTS.md
@@ -72,4 +74,4 @@ docs/refactor/
 
 开发 Session 在候选封存后将交接件归档至 `development/`。验收 Session 在独立、干净的候选工作树执行，将正式报告、门禁及证据归档至 `acceptance/`。同轮补充验证单列 `supplement-NN/`。结束前核对证据位置、大小、SHA-256 和候选 SHA。
 
-RF-02 已结项。RF-03 已取得阶段准入并等待用户开工授权，代码基线和 `previousGateSha` 均为第二轮实际受验代码 `b4bd2f57c01e049d8666e58c3fa24093caf631a8`。拟用 `refactor/rf-03` 和 AGENTS.md v1.2。[RF-03 准入登记](RF-02/stage-completion.md#5-已知限制归档与-rf-03-准入)
+RF-03 已结项。RF-04 仅登记准入，尚未启动。previousGateSha 与 baselineSha 均为 RF-03 受验代码 2110290b2c153d174b04212a56c812df367da465，拟用 refactor/rf-04 和 AGENTS.md v1.2。[准入及限制](RF-03/stage-completion.md#6-限制与-rf-04-准入)

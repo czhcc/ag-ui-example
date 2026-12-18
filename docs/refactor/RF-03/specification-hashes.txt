@@ -1,0 +1,35 @@
+# RF-03 轮次 1 冻结输入 SHA-256
+# AG-UI 1.0，协议固定提交 96caee88f5e441d4901d626b5d199a3e9de7c667
+# @ag-ui/client 1.0.5、@ag-ui/core 1.0.5、Zod 3.25.76、Ajv 8.17.1
+3da7d6dfb92cc19c5423285e85341dec1bff192d04e942c7c639224e5488994e  AGENTS.md
+9257868dc1c722b6eed7b8b1213a179430b09afe504f468c8945fb29dcd01cec  docs/refactor/ag-ui-refactor-implementation.md
+905e98542630e376c01a354b59b1833b637135fc5eeafad7d77751d3ed6b278d  docs/refactor/ag-ui-refactor-acceptance.md
+2ad6e4258c88c07ba4f93cfd92719a785e593bd5c121ef2bb52c5f7087b65866  docs/refactor/RF-01/stage-completion.md
+ab872e28ce4fe12b3b748547d5e8729c917c06cf23e1fcab1a237e63200a34ee  docs/refactor/RF-01/round-07/development/frozen-acceptance-matrix.md
+23c01361319c8333c077d0857b5d309ffb795d155875bff6c208e6e8fcd56cbb  docs/refactor/RF-01/round-07/acceptance/local-evidence/gate-result.json
+94a9b6d4f2fbd186e4c4c8a40b90dbca0b263db4d831986b54870999ff91bdbd  docs/refactor/RF-02/stage-completion.md
+82441fa98b4b8db89f86ee229a8c9e199e5dab4a8ecfba12c35e0f142bdff897  docs/refactor/RF-02/check-manifest.json
+95362585d6cff19b96c50c65d21dc178d233e7ac817905fb05048044c3ace944  docs/refactor/RF-02/round-02/acceptance/local-evidence/gate-result.json
+cfcb2af9b67c00e8e9bffa4e3fac3fafc166532b818bcf66f083159b2d429198  docs/refactor/RF-02/round-02/development/hitl-remediation-approval.md
+e125764202862b55ac0c9163e84f2e0cc954b96f525b5f64299d19302c9f5f81  docs/refactor/RF-03/preflight.md
+2537eb6952c3872e3dc0e4da0a3cb82f8ae6bdcfc093bcf1c328faedac6e6096  docs/refactor/RF-03/implementation-plan.md
+ef3bcd97d4dd60ccd6357115726521a81b8869b51af91fc55656e32d1468f22a  docs/refactor/RF-03/protocol-target.md
+2aad79bcfa265dd4f16ba764b01367da0a7ffc5b838650a342faf7af705afeba  docs/refactor/RF-03/cumulative-regression.md
+2be6adf27051ea162485cf0f16dfcc902728ec6273b7b6dc26dfa02e56641aaf  docs/refactor/RF-03/check-manifest-draft.json
+14296e21cbd9364c4aba97470c25a39811f0755cd34f537ed9d5b3df4111c1b8  docs/refactor/RF-03/design-review.md
+57df17cd8ff4a82b17786fa0e30fc4e411d44e120046ba4ed0f64766eb6e6897  docs/refactor/RF-03/design-revision-01.md
+1df0a1be01b00ebd20483501cd80801486ee8c5b63408e2dcac8e4371eae6a89  docs/refactor/RF-03/design-review-02.md
+a59feaf655323f061e5f65a855aefca0ef156ae610d6fd274dd3a6f60be1cfcb  docs/refactor/RF-03/design-revision-02.md
+c3d928b5a32a14e3e81082249cc5cfccafb1af54a92c22a004f3ad42238aa721  docs/refactor/RF-03/design-review-03.md
+2ef67c20cf72b605e79bb5aedf78f5b0667acbf1af2e43792b77ce2b2c754389  docs/refactor/RF-03/SHA256SUMS
+548eb30b1e168a4263e7738d1c730446ada25c2075c083a115a35e702f57eb58  docs/refactor/governance/v1.2/changes.md
+1d79489c0039ceb795580313cf1fd05cec4905d1a81cc23c8bb37d98a75c288a  tests/ag-ui-interop/package-lock.json
+4b5c93226838a0e72d88e6c5df20633c686c49fcb75d9be2815c6cbf9e48e71a  docs/refactor/RF-02/local-evidence/design-revision-01/schema.json
+2aa3907e0ff8219812f8f9d07a43809e5eaac63fcdb0fd984332f03cae133d7a  docs/refactor/RF-02/local-evidence/design-revision-01/official-run-input.mdx
+8bcd47418816cdf77d1e5d2acfaef320ed769e67b95c545653aae09febef84f0  docs/refactor/RF-02/local-evidence/design-revision-01/official-streaming.mdx
+53b371d71ab46fb901d9aceccaaa527746edb02d48b4ee189c997a6e4ac05bc5  docs/refactor/RF-02/local-evidence/design-revision-01/official-lifecycle.mdx
+197c949113811dd690cc059f5fd9887ff97f3d375c8e7f4c70ac4dc510d30681  docs/refactor/RF-02/local-evidence/design-revision-01/official-tool-calls.mdx
+665d90308e0fec22ababc37e19014669d74202bb9ddb1e5a5af73d9ecef72742  docs/refactor/RF-02/local-evidence/design-revision-01/official-interrupt-resume.mdx
+e7b3bade563e5ce6de174d1be4e97175c29712675db73c7b57bae2de85d91e74  docs/refactor/RF-02/local-evidence/design-revision-01/official-git-blobs.txt
+154d22a02fdc6917c3134a4af17bdfef87f40ee0d18d43aa0bce9d1962d4f761  docs/refactor/RF-03/approval.md
+0df6e6cb668ff8bfb24ad449b51cbdad597b8f51ae4d3d69c5c5ecd75a77188b  docs/refactor/RF-03/check-manifest.json

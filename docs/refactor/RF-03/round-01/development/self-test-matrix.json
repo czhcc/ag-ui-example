@@ -1,0 +1,1557 @@
+{
+  "stageId": "RF-03",
+  "reviewRound": 1,
+  "status": "BLOCKED",
+  "implementationStartSha": "d8365718a21ed3a3c5b2b2600f462006b2c0a889",
+  "candidateSha": null,
+  "sourceManifest": "../../check-manifest.json",
+  "sourceManifestSha256": "0df6e6cb668ff8bfb24ad449b51cbdad597b8f51ae4d3d69c5c5ecd75a77188b",
+  "resultCriteria": "PASS 仅指当期完成该具名开发检查。PARTIAL 有当期局部证据，不能计入强制通过。NOT_RUN 未执行原要求；NOT_APPLICABLE 为开发适用性记录；DEFERRED 沿用冻结分类。",
+  "total": 128,
+  "mandatory": 125,
+  "resultCounts": {
+    "NOT_RUN": 36,
+    "PARTIAL": 77,
+    "PASS": 13,
+    "NOT_APPLICABLE": 1,
+    "DEFERRED": 1
+  },
+  "requiredCounts": {
+    "NOT_RUN": 35,
+    "PARTIAL": 77,
+    "PASS": 13
+  },
+  "checks": [
+    {
+      "checkId": "ARCH-STARTER",
+      "mandatory": true,
+      "classification": "required",
+      "frozenExecutionCount": "A、B 各 1 套，候选 1 次。",
+      "status": "NOT_RUN",
+      "note": "本轮尚未执行或尚未采集该检查原始专项夹具证据。",
+      "evidence": []
+    },
+    {
+      "checkId": "ARCH-NATIVE",
+      "mandatory": true,
+      "classification": "required",
+      "frozenExecutionCount": "每路径 1 次。",
+      "status": "PARTIAL",
+      "note": "独立官方 Client 验证进程已通过。保留实际 HTTP/SSE 证明，尚未按本行全部样本、涉及分支及前端/候选证据逐项对齐。",
+      "evidence": [
+        "local-evidence/official-protocol/official-http-interop.json",
+        "local-evidence/official-protocol.log",
+        "local-evidence/actual-vue-deterministic.json"
+      ]
+    },
+    {
+      "checkId": "P01",
+      "mandatory": true,
+      "classification": "required",
+      "frozenExecutionCount": "官方与旧端各 1 次。",
+      "status": "PARTIAL",
+      "note": "独立官方 Client 验证进程已通过。保留实际 HTTP/SSE 证明，尚未按本行全部样本、涉及分支及前端/候选证据逐项对齐。",
+      "evidence": [
+        "local-evidence/official-protocol/official-http-interop.json",
+        "local-evidence/official-protocol.log",
+        "local-evidence/actual-vue-deterministic.json"
+      ]
+    },
+    {
+      "checkId": "P02",
+      "mandatory": true,
+      "classification": "required",
+      "frozenExecutionCount": "每类 1 次，带合法同主体对照 1 次。",
+      "status": "PARTIAL",
+      "note": "独立官方 Client 验证进程已通过。保留实际 HTTP/SSE 证明，尚未按本行全部样本、涉及分支及前端/候选证据逐项对齐。",
+      "evidence": [
+        "local-evidence/official-protocol/official-http-interop.json",
+        "local-evidence/official-protocol.log",
+        "local-evidence/actual-vue-deterministic.json"
+      ]
+    },
+    {
+      "checkId": "P03",
+      "mandatory": true,
+      "classification": "required",
+      "frozenExecutionCount": "每输入类别 1 次。",
+      "status": "PARTIAL",
+      "note": "独立官方 Client 验证进程已通过。保留实际 HTTP/SSE 证明，尚未按本行全部样本、涉及分支及前端/候选证据逐项对齐。",
+      "evidence": [
+        "local-evidence/official-protocol/official-http-interop.json",
+        "local-evidence/official-protocol.log",
+        "local-evidence/actual-vue-deterministic.json"
+      ]
+    },
+    {
+      "checkId": "P04",
+      "mandatory": true,
+      "classification": "required",
+      "frozenExecutionCount": "每场 1 次。",
+      "status": "PARTIAL",
+      "note": "独立官方 Client 验证进程已通过。保留实际 HTTP/SSE 证明，尚未按本行全部样本、涉及分支及前端/候选证据逐项对齐。",
+      "evidence": [
+        "local-evidence/official-protocol/official-http-interop.json",
+        "local-evidence/official-protocol.log",
+        "local-evidence/actual-vue-deterministic.json"
+      ]
+    },
+    {
+      "checkId": "P05",
+      "mandatory": true,
+      "classification": "required",
+      "frozenExecutionCount": "正常交错与含失败各 1 次。",
+      "status": "PARTIAL",
+      "note": "独立官方 Client 验证进程已通过。保留实际 HTTP/SSE 证明，尚未按本行全部样本、涉及分支及前端/候选证据逐项对齐。",
+      "evidence": [
+        "local-evidence/official-protocol/official-http-interop.json",
+        "local-evidence/official-protocol.log",
+        "local-evidence/actual-vue-deterministic.json"
+      ]
+    },
+    {
+      "checkId": "P06",
+      "mandatory": true,
+      "classification": "required",
+      "frozenExecutionCount": "每条件 1 次；增加完成/取消竞争 1 次。",
+      "status": "PARTIAL",
+      "note": "独立官方 Client 验证进程已通过。保留实际 HTTP/SSE 证明，尚未按本行全部样本、涉及分支及前端/候选证据逐项对齐。",
+      "evidence": [
+        "local-evidence/official-protocol/official-http-interop.json",
+        "local-evidence/official-protocol.log",
+        "local-evidence/actual-vue-deterministic.json"
+      ]
+    },
+    {
+      "checkId": "P07",
+      "mandatory": true,
+      "classification": "required",
+      "frozenExecutionCount": "每分支 1 次，双请求竞争 1 组；编辑仅声明时额外 1 次。",
+      "status": "PASS",
+      "note": "实际 WebFlux/Adapter 的中断与官方 Client 恢复。验证公开 Schema、完整中断集、错主体/父 Run/中断项、时限、原参数的批准/拒绝/放弃、并发一次及重放零副作用。编辑为条件未适用，未声明编辑的安全拒绝另实测。",
+      "evidence": [
+        "local-evidence/official-protocol/official-http-interop.json",
+        "local-evidence/official-protocol/official-http-interop-server.log"
+      ]
+    },
+    {
+      "checkId": "P08",
+      "mandatory": true,
+      "classification": "required",
+      "frozenExecutionCount": "每项 1 个实触发或 1 个声明/降级记录。",
+      "status": "PARTIAL",
+      "note": "独立官方 Client 验证进程已通过。保留实际 HTTP/SSE 证明，尚未按本行全部样本、涉及分支及前端/候选证据逐项对齐。",
+      "evidence": [
+        "local-evidence/official-protocol/official-http-interop.json",
+        "local-evidence/official-protocol.log",
+        "local-evidence/actual-vue-deterministic.json"
+      ]
+    },
+    {
+      "checkId": "P09",
+      "mandatory": true,
+      "classification": "required",
+      "frozenExecutionCount": "每类 1 次，Surface 三种混排序列各 1 次。",
+      "status": "PARTIAL",
+      "note": "独立官方 Client 验证进程已通过。保留实际 HTTP/SSE 证明，尚未按本行全部样本、涉及分支及前端/候选证据逐项对齐。",
+      "evidence": [
+        "local-evidence/official-protocol/official-http-interop.json",
+        "local-evidence/official-protocol.log",
+        "local-evidence/actual-vue-deterministic.json"
+      ]
+    },
+    {
+      "checkId": "P10",
+      "mandatory": true,
+      "classification": "required",
+      "frozenExecutionCount": "每交叉主体和输入类别 1 次，加并发 1 组。",
+      "status": "PARTIAL",
+      "note": "独立官方 Client 验证进程已通过。保留实际 HTTP/SSE 证明，尚未按本行全部样本、涉及分支及前端/候选证据逐项对齐。",
+      "evidence": [
+        "local-evidence/official-protocol/official-http-interop.json",
+        "local-evidence/official-protocol.log",
+        "local-evidence/actual-vue-deterministic.json"
+      ]
+    },
+    {
+      "checkId": "P11",
+      "mandatory": true,
+      "classification": "required",
+      "frozenExecutionCount": "每输入渠道 1 组正反对照。",
+      "status": "PARTIAL",
+      "note": "独立官方 Client 验证进程已通过。保留实际 HTTP/SSE 证明，尚未按本行全部样本、涉及分支及前端/候选证据逐项对齐。",
+      "evidence": [
+        "local-evidence/official-protocol/official-http-interop.json",
+        "local-evidence/official-protocol.log",
+        "local-evidence/actual-vue-deterministic.json"
+      ]
+    },
+    {
+      "checkId": "CLIENT-OFFICIAL",
+      "mandatory": true,
+      "classification": "required",
+      "frozenExecutionCount": "基础、工具+CUSTOM、状态、恢复各 1 场。",
+      "status": "PARTIAL",
+      "note": "独立官方 Client 验证进程已通过。保留实际 HTTP/SSE 证明，尚未按本行全部样本、涉及分支及前端/候选证据逐项对齐。",
+      "evidence": [
+        "local-evidence/official-protocol/official-http-interop.json",
+        "local-evidence/official-protocol.log",
+        "local-evidence/actual-vue-deterministic.json"
+      ]
+    },
+    {
+      "checkId": "REPLAY-BASELINE",
+      "mandatory": true,
+      "classification": "required",
+      "frozenExecutionCount": "每类别 1 次，含两个消费者并发 1 组。",
+      "status": "PARTIAL",
+      "note": "独立官方 Client 验证进程已通过。保留实际 HTTP/SSE 证明，尚未按本行全部样本、涉及分支及前端/候选证据逐项对齐。",
+      "evidence": [
+        "local-evidence/official-protocol/official-http-interop.json",
+        "local-evidence/official-protocol.log",
+        "local-evidence/actual-vue-deterministic.json"
+      ]
+    },
+    {
+      "checkId": "BUILD-REACTOR",
+      "mandatory": true,
+      "classification": "required",
+      "frozenExecutionCount": "独立构建 1 套。",
+      "status": "PARTIAL",
+      "note": "本轮要求的构建顺序、四模块、App JAR 条目、类型检查、生产构建与默认套件执行成功。精确候选终检和要求关联的完整回归未取得。",
+      "evidence": [
+        "local-evidence/pnpm-frozen-install.log",
+        "local-evidence/mvn-clean.log",
+        "local-evidence/pnpm-build-apps.log",
+        "local-evidence/mvn-test-final.log",
+        "local-evidence/mvn-package.log",
+        "local-evidence/app-jar-entries.log",
+        "local-evidence/sdk-typecheck-final.log",
+        "local-evidence/frontend-typecheck-final.log",
+        "local-evidence/frontend-build.log",
+        "local-evidence/sdk-unit-full.log",
+        "local-evidence/browser-default.log"
+      ]
+    },
+    {
+      "checkId": "MODEL-SMOKE",
+      "mandatory": true,
+      "classification": "required",
+      "frozenExecutionCount": "至少 1 个官方 Client 案例，原 RF-01 模型次数另按原矩阵。",
+      "status": "NOT_RUN",
+      "note": "未取得适用于本轮的可用授权真实模型启动配置，原定模型场次未执行。",
+      "evidence": []
+    },
+    {
+      "checkId": "R01",
+      "mandatory": true,
+      "classification": "required",
+      "frozenExecutionCount": "1 场 2 Run。",
+      "status": "NOT_RUN",
+      "note": "本轮尚未执行或尚未采集该检查原始专项夹具证据。",
+      "evidence": []
+    },
+    {
+      "checkId": "R02",
+      "mandatory": true,
+      "classification": "required",
+      "frozenExecutionCount": "每原入口 1 次。",
+      "status": "PARTIAL",
+      "note": "实际后端与真实浏览器确有工具和 App 链路，缺原样本的全量错误及授权结果对账。",
+      "evidence": [
+        "local-evidence/actual-vue-deterministic.json",
+        "local-evidence/official-protocol/official-http-interop.json",
+        "local-evidence/browser-default.log"
+      ]
+    },
+    {
+      "checkId": "R03",
+      "mandatory": true,
+      "classification": "required",
+      "frozenExecutionCount": "每原入口 1 次。",
+      "status": "PARTIAL",
+      "note": "实际后端与真实浏览器确有工具和 App 链路，缺原样本的全量错误及授权结果对账。",
+      "evidence": [
+        "local-evidence/actual-vue-deterministic.json",
+        "local-evidence/official-protocol/official-http-interop.json",
+        "local-evidence/browser-default.log"
+      ]
+    },
+    {
+      "checkId": "R04",
+      "mandatory": true,
+      "classification": "required",
+      "frozenExecutionCount": "每 Renderer 1 次。",
+      "status": "NOT_RUN",
+      "note": "本轮尚未执行或尚未采集该检查原始专项夹具证据。",
+      "evidence": []
+    },
+    {
+      "checkId": "R05",
+      "mandatory": true,
+      "classification": "required",
+      "frozenExecutionCount": "每原入口 1 次，复用原场。",
+      "status": "PARTIAL",
+      "note": "实际 Vue 确定性浏览器记录新线名，同轮 Tree create/update 使用相同 Surface ID、不同引用及 revision 2，并仅显示一个 Surface。SDK 回归含 Surface/text 顺序及别名。仍未完全对齐原场次、下钻、可见顺序、Profile 或所有适用负例。",
+      "evidence": [
+        "local-evidence/actual-vue-deterministic.json",
+        "local-evidence/sdk-unit-full.log",
+        "local-evidence/browser-default.log"
+      ]
+    },
+    {
+      "checkId": "R06",
+      "mandatory": true,
+      "classification": "required",
+      "frozenExecutionCount": "原三场各 1 次，Host 套件 1 次。",
+      "status": "PARTIAL",
+      "note": "实际后端与真实浏览器确有工具和 App 链路，缺原样本的全量错误及授权结果对账。",
+      "evidence": [
+        "local-evidence/actual-vue-deterministic.json",
+        "local-evidence/official-protocol/official-http-interop.json",
+        "local-evidence/browser-default.log"
+      ]
+    },
+    {
+      "checkId": "R07",
+      "mandatory": true,
+      "classification": "required",
+      "frozenExecutionCount": "原三场每问各 1 次。",
+      "status": "PARTIAL",
+      "note": "实际后端与真实浏览器确有工具和 App 链路，缺原样本的全量错误及授权结果对账。",
+      "evidence": [
+        "local-evidence/actual-vue-deterministic.json",
+        "local-evidence/official-protocol/official-http-interop.json",
+        "local-evidence/browser-default.log"
+      ]
+    },
+    {
+      "checkId": "R08",
+      "mandatory": true,
+      "classification": "required",
+      "frozenExecutionCount": "原三场每问各 1 次，回归每原输入 1 次。",
+      "status": "PARTIAL",
+      "note": "实际 Vue 与实际 App 后端 Q10 确定性正例带当前父 Run、一次性授权和选中账户回执。未执行原定三场真实模型与九条独立对账，也未覆盖此项全部故障和授权变更场景。",
+      "evidence": [
+        "local-evidence/actual-vue-deterministic.json",
+        "local-evidence/browser-default.log"
+      ]
+    },
+    {
+      "checkId": "R09",
+      "mandatory": true,
+      "classification": "required",
+      "frozenExecutionCount": "每原场景 1 次。",
+      "status": "PARTIAL",
+      "note": "实际 MCP 原空窗为零，闭区间/同端点按原业务口径通过。完整 HTTP 与下次对话矩阵仍需汇总。",
+      "evidence": [
+        "local-evidence/activity-deterministic/new-proof-activity-results.json",
+        "local-evidence/official-protocol/official-http-interop.json"
+      ]
+    },
+    {
+      "checkId": "R10",
+      "mandatory": true,
+      "classification": "required",
+      "frozenExecutionCount": "每原用例 1 次。",
+      "status": "PARTIAL",
+      "note": "当期 Maven 默认组合和涉及的授权/脱敏或回放测试已执行，尚待本条原专项夹具、实际浏览器或全链路证据。",
+      "evidence": [
+        "local-evidence/mvn-test-final.log",
+        "local-evidence/sdk-unit-full.log",
+        "local-evidence/actual-vue-deterministic.json"
+      ]
+    },
+    {
+      "checkId": "R11",
+      "mandatory": true,
+      "classification": "required",
+      "frozenExecutionCount": "每分支 1 次，复用 P07。",
+      "status": "PASS",
+      "note": "实际 WebFlux/Adapter 的中断与官方 Client 恢复。验证公开 Schema、完整中断集、错主体/父 Run/中断项、时限、原参数的批准/拒绝/放弃、并发一次及重放零副作用。编辑为条件未适用，未声明编辑的安全拒绝另实测。",
+      "evidence": [
+        "local-evidence/official-protocol/official-http-interop.json",
+        "local-evidence/official-protocol/official-http-interop-server.log"
+      ]
+    },
+    {
+      "checkId": "R12",
+      "mandatory": true,
+      "classification": "required",
+      "frozenExecutionCount": "每场景 1 次，复用所列用例。",
+      "status": "PARTIAL",
+      "note": "独立官方 Client 验证进程已通过。保留实际 HTTP/SSE 证明，尚未按本行全部样本、涉及分支及前端/候选证据逐项对齐。",
+      "evidence": [
+        "local-evidence/official-protocol/official-http-interop.json",
+        "local-evidence/official-protocol.log",
+        "local-evidence/actual-vue-deterministic.json"
+      ]
+    },
+    {
+      "checkId": "RF01-SDK-B",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "frozenExecutionCount": "1",
+      "status": "NOT_RUN",
+      "note": "未取得适用于本轮的可用授权真实模型启动配置，原定模型场次未执行。",
+      "evidence": []
+    },
+    {
+      "checkId": "RF01-SDK-15.1",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "frozenExecutionCount": "1",
+      "status": "NOT_RUN",
+      "note": "未取得适用于本轮的可用授权真实模型启动配置，原定模型场次未执行。",
+      "evidence": []
+    },
+    {
+      "checkId": "RF01-SDK-15.2",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "frozenExecutionCount": "1",
+      "status": "NOT_RUN",
+      "note": "未取得适用于本轮的可用授权真实模型启动配置，原定模型场次未执行。",
+      "evidence": []
+    },
+    {
+      "checkId": "RF01-SDK-15.3",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "frozenExecutionCount": "1",
+      "status": "NOT_RUN",
+      "note": "未取得适用于本轮的可用授权真实模型启动配置，原定模型场次未执行。",
+      "evidence": []
+    },
+    {
+      "checkId": "RF01-SDK-15.4",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "frozenExecutionCount": "1",
+      "status": "NOT_RUN",
+      "note": "未取得适用于本轮的可用授权真实模型启动配置，原定模型场次未执行。",
+      "evidence": []
+    },
+    {
+      "checkId": "RF01-SDK-15.5",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "frozenExecutionCount": "1",
+      "status": "NOT_RUN",
+      "note": "未取得适用于本轮的可用授权真实模型启动配置，原定模型场次未执行。",
+      "evidence": []
+    },
+    {
+      "checkId": "RF01-SDK-15.6",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "frozenExecutionCount": "1",
+      "status": "NOT_RUN",
+      "note": "未取得适用于本轮的可用授权真实模型启动配置，原定模型场次未执行。",
+      "evidence": []
+    },
+    {
+      "checkId": "RF01-SDK-15.7",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "frozenExecutionCount": "1",
+      "status": "NOT_RUN",
+      "note": "未取得适用于本轮的可用授权真实模型启动配置，原定模型场次未执行。",
+      "evidence": []
+    },
+    {
+      "checkId": "RF01-APP-Q01",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "frozenExecutionCount": "每场 1，共 3",
+      "status": "NOT_RUN",
+      "note": "未取得适用于本轮的可用授权真实模型启动配置，原定模型场次未执行。",
+      "evidence": []
+    },
+    {
+      "checkId": "RF01-APP-Q07",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "frozenExecutionCount": "每场 1，共 3",
+      "status": "NOT_RUN",
+      "note": "未取得适用于本轮的可用授权真实模型启动配置，原定模型场次未执行。",
+      "evidence": []
+    },
+    {
+      "checkId": "RF01-APP-Q08",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "frozenExecutionCount": "每场 1，共 3",
+      "status": "NOT_RUN",
+      "note": "未取得适用于本轮的可用授权真实模型启动配置，原定模型场次未执行。",
+      "evidence": []
+    },
+    {
+      "checkId": "RF01-APP-Q09",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "frozenExecutionCount": "每场 1，共 3",
+      "status": "NOT_RUN",
+      "note": "未取得适用于本轮的可用授权真实模型启动配置，原定模型场次未执行。",
+      "evidence": []
+    },
+    {
+      "checkId": "RF01-APP-Q10",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "frozenExecutionCount": "每场 1，共 3",
+      "status": "NOT_RUN",
+      "note": "未取得适用于本轮的可用授权真实模型启动配置，原定模型场次未执行。",
+      "evidence": []
+    },
+    {
+      "checkId": "RF01-APP-Q11",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "frozenExecutionCount": "每场 1，共 3",
+      "status": "NOT_RUN",
+      "note": "未取得适用于本轮的可用授权真实模型启动配置，原定模型场次未执行。",
+      "evidence": []
+    },
+    {
+      "checkId": "RF01-APP-Q12",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "frozenExecutionCount": "每场 1，共 3",
+      "status": "NOT_RUN",
+      "note": "未取得适用于本轮的可用授权真实模型启动配置，原定模型场次未执行。",
+      "evidence": []
+    },
+    {
+      "checkId": "RF01-ACT-A",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "frozenExecutionCount": "3",
+      "status": "NOT_RUN",
+      "note": "未取得适用于本轮的可用授权真实模型启动配置，原定模型场次未执行。",
+      "evidence": []
+    },
+    {
+      "checkId": "RF01-ACT-B",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "frozenExecutionCount": "1 Edge；SDK-B 另 1",
+      "status": "NOT_RUN",
+      "note": "未取得适用于本轮的可用授权真实模型启动配置，原定模型场次未执行。",
+      "evidence": []
+    },
+    {
+      "checkId": "RF01-ACT-C",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "frozenExecutionCount": "1",
+      "status": "NOT_RUN",
+      "note": "未取得适用于本轮的可用授权真实模型启动配置，原定模型场次未执行。",
+      "evidence": []
+    },
+    {
+      "checkId": "RF01-ACT-D",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "frozenExecutionCount": "3",
+      "status": "NOT_RUN",
+      "note": "未取得适用于本轮的可用授权真实模型启动配置，原定模型场次未执行。",
+      "evidence": []
+    },
+    {
+      "checkId": "RF01-ACT-H",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "frozenExecutionCount": "1",
+      "status": "NOT_RUN",
+      "note": "未取得适用于本轮的可用授权真实模型启动配置，原定模型场次未执行。",
+      "evidence": []
+    },
+    {
+      "checkId": "RF01-ACT-S",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "frozenExecutionCount": "1",
+      "status": "NOT_RUN",
+      "note": "未取得适用于本轮的可用授权真实模型启动配置，原定模型场次未执行。",
+      "evidence": []
+    },
+    {
+      "checkId": "RF01-ACT-M",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "frozenExecutionCount": "1 场 2 Run",
+      "status": "NOT_RUN",
+      "note": "未取得适用于本轮的可用授权真实模型启动配置，原定模型场次未执行。",
+      "evidence": []
+    },
+    {
+      "checkId": "RF01-ACT-DOWN",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "frozenExecutionCount": "1（与原常规下钻可共用）",
+      "status": "NOT_RUN",
+      "note": "本轮尚未执行或尚未采集该检查原始专项夹具证据。",
+      "evidence": []
+    },
+    {
+      "checkId": "RF01-ACT-COMPAT",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "frozenExecutionCount": "每输入或成对链路 1",
+      "status": "NOT_RUN",
+      "note": "本轮尚未执行或尚未采集该检查原始专项夹具证据。",
+      "evidence": []
+    },
+    {
+      "checkId": "RF01-FI-01",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "frozenExecutionCount": "1",
+      "status": "PASS",
+      "note": "原确定性故障注入输入在当前工作区实际 Agent/MCP 上执行一次。FI-02～04 共用一个 Run。违规轮的实际 MCP 转发及两套线名的 Surface 创建均为零。",
+      "evidence": [
+        "local-evidence/activity-deterministic/fault-injection-results.json",
+        "local-evidence/activity-deterministic/actual-mcp-calls.jsonl"
+      ]
+    },
+    {
+      "checkId": "RF01-FI-02",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "frozenExecutionCount": "FI-02/03/04 共用 1",
+      "status": "PASS",
+      "note": "原确定性故障注入输入在当前工作区实际 Agent/MCP 上执行一次。FI-02～04 共用一个 Run。违规轮的实际 MCP 转发及两套线名的 Surface 创建均为零。",
+      "evidence": [
+        "local-evidence/activity-deterministic/fault-injection-results.json",
+        "local-evidence/activity-deterministic/actual-mcp-calls.jsonl"
+      ]
+    },
+    {
+      "checkId": "RF01-FI-03",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "frozenExecutionCount": "与 FI-02 共用",
+      "status": "PASS",
+      "note": "原确定性故障注入输入在当前工作区实际 Agent/MCP 上执行一次。FI-02～04 共用一个 Run。违规轮的实际 MCP 转发及两套线名的 Surface 创建均为零。",
+      "evidence": [
+        "local-evidence/activity-deterministic/fault-injection-results.json",
+        "local-evidence/activity-deterministic/actual-mcp-calls.jsonl"
+      ]
+    },
+    {
+      "checkId": "RF01-FI-04",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "frozenExecutionCount": "与 FI-02 共用",
+      "status": "PASS",
+      "note": "原确定性故障注入输入在当前工作区实际 Agent/MCP 上执行一次。FI-02～04 共用一个 Run。违规轮的实际 MCP 转发及两套线名的 Surface 创建均为零。",
+      "evidence": [
+        "local-evidence/activity-deterministic/fault-injection-results.json",
+        "local-evidence/activity-deterministic/actual-mcp-calls.jsonl"
+      ]
+    },
+    {
+      "checkId": "RF01-FI-05",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "frozenExecutionCount": "1",
+      "status": "PASS",
+      "note": "原确定性故障注入输入在当前工作区实际 Agent/MCP 上执行一次。FI-02～04 共用一个 Run。违规轮的实际 MCP 转发及两套线名的 Surface 创建均为零。",
+      "evidence": [
+        "local-evidence/activity-deterministic/fault-injection-results.json",
+        "local-evidence/activity-deterministic/actual-mcp-calls.jsonl"
+      ]
+    },
+    {
+      "checkId": "RF01-FI-06",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "frozenExecutionCount": "1",
+      "status": "PASS",
+      "note": "原确定性故障注入输入在当前工作区实际 Agent/MCP 上执行一次。FI-02～04 共用一个 Run。违规轮的实际 MCP 转发及两套线名的 Surface 创建均为零。",
+      "evidence": [
+        "local-evidence/activity-deterministic/fault-injection-results.json",
+        "local-evidence/activity-deterministic/actual-mcp-calls.jsonl"
+      ]
+    },
+    {
+      "checkId": "RF01-FI-07",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "frozenExecutionCount": "1 场 2 Run",
+      "status": "PASS",
+      "note": "原确定性故障注入输入在当前工作区实际 Agent/MCP 上执行一次。FI-02～04 共用一个 Run。违规轮的实际 MCP 转发及两套线名的 Surface 创建均为零。",
+      "evidence": [
+        "local-evidence/activity-deterministic/fault-injection-results.json",
+        "local-evidence/activity-deterministic/actual-mcp-calls.jsonl"
+      ]
+    },
+    {
+      "checkId": "RF01-FI-08",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "frozenExecutionCount": "1 场 2 Run",
+      "status": "PASS",
+      "note": "原确定性故障注入输入在当前工作区实际 Agent/MCP 上执行一次。FI-02～04 共用一个 Run。违规轮的实际 MCP 转发及两套线名的 Surface 创建均为零。",
+      "evidence": [
+        "local-evidence/activity-deterministic/fault-injection-results.json",
+        "local-evidence/activity-deterministic/actual-mcp-calls.jsonl"
+      ]
+    },
+    {
+      "checkId": "RF01-FI-09",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "frozenExecutionCount": "1 场 2 Run",
+      "status": "PASS",
+      "note": "原确定性故障注入输入在当前工作区实际 Agent/MCP 上执行一次。FI-02～04 共用一个 Run。违规轮的实际 MCP 转发及两套线名的 Surface 创建均为零。",
+      "evidence": [
+        "local-evidence/activity-deterministic/fault-injection-results.json",
+        "local-evidence/activity-deterministic/actual-mcp-calls.jsonl"
+      ]
+    },
+    {
+      "checkId": "RF01-FI-10",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "frozenExecutionCount": "旧/新各 1 场 3 Run",
+      "status": "PARTIAL",
+      "note": "现工作区原夹具通过。FI-10 实际转发计数 1、0、0；FI-11 为 0。冻结要求的旧版本实时对照本轮未执行。",
+      "evidence": [
+        "local-evidence/activity-deterministic/fault-injection-results.json",
+        "local-evidence/activity-deterministic/actual-mcp-calls.jsonl"
+      ]
+    },
+    {
+      "checkId": "RF01-FI-11",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "frozenExecutionCount": "旧/新各 1",
+      "status": "PARTIAL",
+      "note": "现工作区原夹具通过。FI-10 实际转发计数 1、0、0；FI-11 为 0。冻结要求的旧版本实时对照本轮未执行。",
+      "evidence": [
+        "local-evidence/activity-deterministic/fault-injection-results.json",
+        "local-evidence/activity-deterministic/actual-mcp-calls.jsonl"
+      ]
+    },
+    {
+      "checkId": "RF01-FI-12",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "frozenExecutionCount": "1 场 2 Run",
+      "status": "PASS",
+      "note": "原确定性故障注入输入在当前工作区实际 Agent/MCP 上执行一次。FI-02～04 共用一个 Run。违规轮的实际 MCP 转发及两套线名的 Surface 创建均为零。",
+      "evidence": [
+        "local-evidence/activity-deterministic/fault-injection-results.json",
+        "local-evidence/activity-deterministic/actual-mcp-calls.jsonl"
+      ]
+    },
+    {
+      "checkId": "RF01-REF-007-ORIG",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "frozenExecutionCount": "旧/新各 1 场",
+      "status": "NOT_RUN",
+      "note": "本轮尚未执行或尚未采集该检查原始专项夹具证据。",
+      "evidence": []
+    },
+    {
+      "checkId": "RF01-REF-007-LIMIT",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "frozenExecutionCount": "每类输入 1",
+      "status": "PARTIAL",
+      "note": "当期 Maven 默认组合和涉及的授权/脱敏或回放测试已执行，尚待本条原专项夹具、实际浏览器或全链路证据。",
+      "evidence": [
+        "local-evidence/mvn-test-final.log",
+        "local-evidence/sdk-unit-full.log",
+        "local-evidence/actual-vue-deterministic.json"
+      ]
+    },
+    {
+      "checkId": "RF01-REF-007-SEC",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "frozenExecutionCount": "每类输入 1",
+      "status": "PARTIAL",
+      "note": "当期 Maven 默认组合和涉及的授权/脱敏或回放测试已执行，尚待本条原专项夹具、实际浏览器或全链路证据。",
+      "evidence": [
+        "local-evidence/mvn-test-final.log",
+        "local-evidence/sdk-unit-full.log",
+        "local-evidence/actual-vue-deterministic.json"
+      ]
+    },
+    {
+      "checkId": "RF01-APP-SAMPLE-BOUND",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "frozenExecutionCount": "每类数据或对照 1",
+      "status": "PARTIAL",
+      "note": "当期 Maven 默认组合和涉及的授权/脱敏或回放测试已执行，尚待本条原专项夹具、实际浏览器或全链路证据。",
+      "evidence": [
+        "local-evidence/mvn-test-final.log",
+        "local-evidence/sdk-unit-full.log",
+        "local-evidence/actual-vue-deterministic.json"
+      ]
+    },
+    {
+      "checkId": "RF01-APP-DEADLINE",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "frozenExecutionCount": "每个受控输入 1",
+      "status": "PARTIAL",
+      "note": "当期 Maven 默认组合和涉及的授权/脱敏或回放测试已执行，尚待本条原专项夹具、实际浏览器或全链路证据。",
+      "evidence": [
+        "local-evidence/mvn-test-final.log",
+        "local-evidence/sdk-unit-full.log",
+        "local-evidence/actual-vue-deterministic.json"
+      ]
+    },
+    {
+      "checkId": "RF01-FW-R01",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "frozenExecutionCount": "1 场 2 Run",
+      "status": "NOT_RUN",
+      "note": "本轮尚未执行或尚未采集该检查原始专项夹具证据。",
+      "evidence": []
+    },
+    {
+      "checkId": "RF01-FW-R02-R03",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "frozenExecutionCount": "每原入口 1，SDK-B 不重计",
+      "status": "PARTIAL",
+      "note": "实际后端与真实浏览器确有工具和 App 链路，缺原样本的全量错误及授权结果对账。",
+      "evidence": [
+        "local-evidence/actual-vue-deterministic.json",
+        "local-evidence/official-protocol/official-http-interop.json",
+        "local-evidence/browser-default.log"
+      ]
+    },
+    {
+      "checkId": "RF01-FW-R04",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "frozenExecutionCount": "各 1，原十类",
+      "status": "NOT_RUN",
+      "note": "本轮尚未执行或尚未采集该检查原始专项夹具证据。",
+      "evidence": []
+    },
+    {
+      "checkId": "RF01-FW-R05-001",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "frozenExecutionCount": "原 Edge 入口 1",
+      "status": "PARTIAL",
+      "note": "实际 Vue 确定性浏览器记录新线名，同轮 Tree create/update 使用相同 Surface ID、不同引用及 revision 2，并仅显示一个 Surface。SDK 回归含 Surface/text 顺序及别名。仍未完全对齐原场次、下钻、可见顺序、Profile 或所有适用负例。",
+      "evidence": [
+        "local-evidence/actual-vue-deterministic.json",
+        "local-evidence/sdk-unit-full.log",
+        "local-evidence/browser-default.log"
+      ]
+    },
+    {
+      "checkId": "RF01-FW-R05-DRILL",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "frozenExecutionCount": "不另重复",
+      "status": "NOT_RUN",
+      "note": "本轮尚未执行或尚未采集该检查原始专项夹具证据。",
+      "evidence": []
+    },
+    {
+      "checkId": "RF01-FW-R06-R08",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "frozenExecutionCount": "原三场 + 原 Host 套件 1 次，不重复计场",
+      "status": "PARTIAL",
+      "note": "实际 Vue 与实际 App 后端 Q10 确定性正例带当前父 Run、一次性授权和选中账户回执。未执行原定三场真实模型与九条独立对账，也未覆盖此项全部故障和授权变更场景。",
+      "evidence": [
+        "local-evidence/actual-vue-deterministic.json",
+        "local-evidence/browser-default.log"
+      ]
+    },
+    {
+      "checkId": "RF01-FW-R09-003",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "frozenExecutionCount": "每个原场景 1",
+      "status": "PARTIAL",
+      "note": "实际 MCP 原空窗为零，闭区间/同端点按原业务口径通过。完整 HTTP 与下次对话矩阵仍需汇总。",
+      "evidence": [
+        "local-evidence/activity-deterministic/new-proof-activity-results.json",
+        "local-evidence/official-protocol/official-http-interop.json"
+      ]
+    },
+    {
+      "checkId": "RF01-FW-R10",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "frozenExecutionCount": "每原用例 1",
+      "status": "PARTIAL",
+      "note": "当期 Maven 默认组合和涉及的授权/脱敏或回放测试已执行，尚待本条原专项夹具、实际浏览器或全链路证据。",
+      "evidence": [
+        "local-evidence/mvn-test-final.log",
+        "local-evidence/sdk-unit-full.log",
+        "local-evidence/actual-vue-deterministic.json"
+      ]
+    },
+    {
+      "checkId": "RF01-FW-004",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "frozenExecutionCount": "各原用例 1",
+      "status": "PARTIAL",
+      "note": "实际 Vue 确定性浏览器记录新线名，同轮 Tree create/update 使用相同 Surface ID、不同引用及 revision 2，并仅显示一个 Surface。SDK 回归含 Surface/text 顺序及别名。仍未完全对齐原场次、下钻、可见顺序、Profile 或所有适用负例。",
+      "evidence": [
+        "local-evidence/actual-vue-deterministic.json",
+        "local-evidence/sdk-unit-full.log",
+        "local-evidence/browser-default.log"
+      ]
+    },
+    {
+      "checkId": "RF01-FW-002",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "frozenExecutionCount": "1 套",
+      "status": "PARTIAL",
+      "note": "当期单测、默认浏览器或实际 Vue 确定性链路提供局部证据。缺本条冻结要求中的全部正负对照、实际输入、边界及证据对齐。",
+      "evidence": [
+        "local-evidence/sdk-unit-full.log",
+        "local-evidence/sdk-typecheck-final.log",
+        "local-evidence/browser-default.log",
+        "local-evidence/actual-vue-deterministic.json",
+        "local-evidence/official-protocol/official-http-interop.json"
+      ]
+    },
+    {
+      "checkId": "RF01-SUPP-A-B-A",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "frozenExecutionCount": "每独立子输入一次对照；与表内原场共享证据，维持冻结次数。",
+      "status": "PARTIAL",
+      "note": "当期 Maven 默认组合和涉及的授权/脱敏或回放测试已执行，尚待本条原专项夹具、实际浏览器或全链路证据。",
+      "evidence": [
+        "local-evidence/mvn-test-final.log",
+        "local-evidence/sdk-unit-full.log",
+        "local-evidence/actual-vue-deterministic.json"
+      ]
+    },
+    {
+      "checkId": "RF01-SUPP-SELECTION-ASYNC",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "frozenExecutionCount": "每独立子输入一次对照；与表内原场共享证据，维持冻结次数。",
+      "status": "PARTIAL",
+      "note": "当期 Maven 默认组合和涉及的授权/脱敏或回放测试已执行，尚待本条原专项夹具、实际浏览器或全链路证据。",
+      "evidence": [
+        "local-evidence/mvn-test-final.log",
+        "local-evidence/sdk-unit-full.log",
+        "local-evidence/actual-vue-deterministic.json"
+      ]
+    },
+    {
+      "checkId": "RF01-SUPP-VISIBLE-FACTS",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "frozenExecutionCount": "每独立子输入一次对照；与表内原场共享证据，维持冻结次数。",
+      "status": "PARTIAL",
+      "note": "实际 Vue 与实际 App 后端 Q10 确定性正例带当前父 Run、一次性授权和选中账户回执。未执行原定三场真实模型与九条独立对账，也未覆盖此项全部故障和授权变更场景。",
+      "evidence": [
+        "local-evidence/actual-vue-deterministic.json",
+        "local-evidence/browser-default.log"
+      ]
+    },
+    {
+      "checkId": "RF01-SUPP-VIEW-DIRECT",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "frozenExecutionCount": "每独立子输入一次对照；与表内原场共享证据，维持冻结次数。",
+      "status": "PARTIAL",
+      "note": "当期 Maven 默认组合和涉及的授权/脱敏或回放测试已执行，尚待本条原专项夹具、实际浏览器或全链路证据。",
+      "evidence": [
+        "local-evidence/mvn-test-final.log",
+        "local-evidence/sdk-unit-full.log",
+        "local-evidence/actual-vue-deterministic.json"
+      ]
+    },
+    {
+      "checkId": "RF01-SUPP-FIXED-REF",
+      "mandatory": true,
+      "classification": "required-cumulative",
+      "frozenExecutionCount": "每独立子输入一次对照；与表内原场共享证据，维持冻结次数。",
+      "status": "NOT_RUN",
+      "note": "本轮尚未执行或尚未采集该检查原始专项夹具证据。",
+      "evidence": []
+    },
+    {
+      "checkId": "OPTIONAL-EDIT",
+      "mandatory": false,
+      "classification": "conditional",
+      "frozenExecutionCount": "声明支持时 1 场。",
+      "status": "NOT_APPLICABLE",
+      "note": "开发分类。实际中断 Schema 与 capabilities 均不声明编辑，直接 HTTP 编辑要求被拒绝且相关副作用计数为 0。独立验收仍按原条件判定。",
+      "evidence": [
+        "local-evidence/official-protocol/official-http-interop.json"
+      ]
+    },
+    {
+      "checkId": "RF-02-A01",
+      "mandatory": true,
+      "classification": "required",
+      "frozenExecutionCount": "按每个具名明细的冻结次数；同次执行只计一次。",
+      "status": "PARTIAL",
+      "note": "聚合结论待所有子检查与精确候选证据齐备。参见本表关联项。",
+      "evidence": [
+        "local-evidence/sdk-unit-full.log",
+        "local-evidence/actual-vue-deterministic.json",
+        "local-evidence/official-protocol/official-http-interop.json"
+      ]
+    },
+    {
+      "checkId": "RF-02-A02",
+      "mandatory": true,
+      "classification": "required",
+      "frozenExecutionCount": "按每个具名明细的冻结次数；同次执行只计一次。",
+      "status": "PARTIAL",
+      "note": "聚合结论待所有子检查与精确候选证据齐备。参见本表关联项。",
+      "evidence": [
+        "local-evidence/sdk-unit-full.log",
+        "local-evidence/actual-vue-deterministic.json",
+        "local-evidence/official-protocol/official-http-interop.json"
+      ]
+    },
+    {
+      "checkId": "RF-02-A03",
+      "mandatory": true,
+      "classification": "required",
+      "frozenExecutionCount": "按每个具名明细的冻结次数；同次执行只计一次。",
+      "status": "PARTIAL",
+      "note": "聚合结论待所有子检查与精确候选证据齐备。参见本表关联项。",
+      "evidence": [
+        "local-evidence/sdk-unit-full.log",
+        "local-evidence/actual-vue-deterministic.json",
+        "local-evidence/official-protocol/official-http-interop.json"
+      ]
+    },
+    {
+      "checkId": "RF-02-A04",
+      "mandatory": true,
+      "classification": "required",
+      "frozenExecutionCount": "按每个具名明细的冻结次数；同次执行只计一次。",
+      "status": "PARTIAL",
+      "note": "聚合结论待所有子检查与精确候选证据齐备。参见本表关联项。",
+      "evidence": [
+        "local-evidence/sdk-unit-full.log",
+        "local-evidence/actual-vue-deterministic.json",
+        "local-evidence/official-protocol/official-http-interop.json"
+      ]
+    },
+    {
+      "checkId": "RF-02-A05",
+      "mandatory": true,
+      "classification": "required",
+      "frozenExecutionCount": "按每个具名明细的冻结次数；同次执行只计一次。",
+      "status": "PARTIAL",
+      "note": "聚合结论待所有子检查与精确候选证据齐备。参见本表关联项。",
+      "evidence": [
+        "local-evidence/sdk-unit-full.log",
+        "local-evidence/actual-vue-deterministic.json",
+        "local-evidence/official-protocol/official-http-interop.json"
+      ]
+    },
+    {
+      "checkId": "RF-02-A06",
+      "mandatory": true,
+      "classification": "required",
+      "frozenExecutionCount": "按每个具名明细的冻结次数；同次执行只计一次。",
+      "status": "PARTIAL",
+      "note": "聚合结论待所有子检查与精确候选证据齐备。参见本表关联项。",
+      "evidence": [
+        "local-evidence/sdk-unit-full.log",
+        "local-evidence/actual-vue-deterministic.json",
+        "local-evidence/official-protocol/official-http-interop.json"
+      ]
+    },
+    {
+      "checkId": "RF-02-A07",
+      "mandatory": true,
+      "classification": "required",
+      "frozenExecutionCount": "按每个具名明细的冻结次数；同次执行只计一次。",
+      "status": "PARTIAL",
+      "note": "聚合结论待所有子检查与精确候选证据齐备。参见本表关联项。",
+      "evidence": [
+        "local-evidence/sdk-unit-full.log",
+        "local-evidence/actual-vue-deterministic.json",
+        "local-evidence/official-protocol/official-http-interop.json"
+      ]
+    },
+    {
+      "checkId": "RF-02-A08",
+      "mandatory": true,
+      "classification": "required",
+      "frozenExecutionCount": "按每个具名明细的冻结次数；同次执行只计一次。",
+      "status": "PARTIAL",
+      "note": "聚合结论待所有子检查与精确候选证据齐备。参见本表关联项。",
+      "evidence": [
+        "local-evidence/sdk-unit-full.log",
+        "local-evidence/actual-vue-deterministic.json",
+        "local-evidence/official-protocol/official-http-interop.json"
+      ]
+    },
+    {
+      "checkId": "COMMON-SCOPE",
+      "mandatory": true,
+      "classification": "required",
+      "frozenExecutionCount": "每个指定输入/分支 1 次",
+      "status": "PARTIAL",
+      "note": "基线祖先、工作区补充批准、三个冻结文件、待提交范围及原始差异检查已记录。候选尚未封存。",
+      "evidence": [
+        "local-evidence/git-final-blocked.json",
+        "local-evidence/freeze-verification.json"
+      ]
+    },
+    {
+      "checkId": "SCHEMA-OFFICIAL",
+      "mandatory": true,
+      "classification": "required",
+      "frozenExecutionCount": "每个指定输入/分支 1 次",
+      "status": "PARTIAL",
+      "note": "独立官方 Client 验证进程已通过。保留实际 HTTP/SSE 证明，尚未按本行全部样本、涉及分支及前端/候选证据逐项对齐。",
+      "evidence": [
+        "local-evidence/official-protocol/official-http-interop.json",
+        "local-evidence/official-protocol.log",
+        "local-evidence/actual-vue-deterministic.json"
+      ]
+    },
+    {
+      "checkId": "PATH-NATIVE-AGENT",
+      "mandatory": true,
+      "classification": "required",
+      "frozenExecutionCount": "每个指定输入/分支 1 次",
+      "status": "PARTIAL",
+      "note": "独立官方 Client 验证进程已通过。保留实际 HTTP/SSE 证明，尚未按本行全部样本、涉及分支及前端/候选证据逐项对齐。",
+      "evidence": [
+        "local-evidence/official-protocol/official-http-interop.json",
+        "local-evidence/official-protocol.log",
+        "local-evidence/actual-vue-deterministic.json"
+      ]
+    },
+    {
+      "checkId": "PATH-CLARIFICATION",
+      "mandatory": true,
+      "classification": "required",
+      "frozenExecutionCount": "按 RF-01 原次数执行；在同次捕获检查协议，无新增真实会话。",
+      "status": "PARTIAL",
+      "note": "当前工作区原故障注入通过。活动 A、D 冻结真实模型及旧版对照未全部执行。",
+      "evidence": [
+        "local-evidence/activity-deterministic/fault-injection-results.json",
+        "local-evidence/activity-deterministic/actual-mcp-calls.jsonl"
+      ]
+    },
+    {
+      "checkId": "PATH-CONTROLLED-FOLLOWUP",
+      "mandatory": true,
+      "classification": "required",
+      "frozenExecutionCount": "原 3 场及每个原确定性子场景 1 次，无新增模型会话。",
+      "status": "PARTIAL",
+      "note": "实际 Vue 与实际 App 后端 Q10 确定性正例带当前父 Run、一次性授权和选中账户回执。未执行原定三场真实模型与九条独立对账，也未覆盖此项全部故障和授权变更场景。",
+      "evidence": [
+        "local-evidence/actual-vue-deterministic.json",
+        "local-evidence/browser-default.log"
+      ]
+    },
+    {
+      "checkId": "OBS-SERVLET",
+      "mandatory": false,
+      "classification": "observation",
+      "frozenExecutionCount": "可选 1 次",
+      "status": "NOT_RUN",
+      "note": "冻结条件为非阻塞观察，本轮未执行 Servlet 比较。",
+      "evidence": []
+    },
+    {
+      "checkId": "DEFER-LATER",
+      "mandatory": false,
+      "classification": "deferred",
+      "frozenExecutionCount": "未来阶段另定",
+      "status": "DEFERRED",
+      "note": "保持冻结清单后续阶段分类。",
+      "evidence": []
+    },
+    {
+      "checkId": "RF03-DEPS",
+      "mandatory": true,
+      "classification": "required-rf03",
+      "frozenExecutionCount": "每环境及产物 1 次",
+      "status": "PASS",
+      "note": "官方 Client/Core 1.0.5 实际安装。frozen install、生产包、应用主链及四模块构建均有当期输出。",
+      "evidence": [
+        "local-evidence/sdk-deps.log",
+        "local-evidence/sdk-why.log",
+        "local-evidence/pnpm-frozen-install.log",
+        "local-evidence/frontend-build.log",
+        "local-evidence/mvn-test-final.log",
+        "local-evidence/actual-vue-deterministic.json",
+        "local-evidence/architecture-source-metrics.json"
+      ]
+    },
+    {
+      "checkId": "RF03-AUTHORITY",
+      "mandatory": true,
+      "classification": "required-rf03",
+      "frozenExecutionCount": "多消息/工具运行 1 次，标准源检查 1 次",
+      "status": "PARTIAL",
+      "note": "当期单测、默认浏览器或实际 Vue 确定性链路提供局部证据。缺本条冻结要求中的全部正负对照、实际输入、边界及证据对齐。",
+      "evidence": [
+        "local-evidence/sdk-unit-full.log",
+        "local-evidence/sdk-typecheck-final.log",
+        "local-evidence/browser-default.log",
+        "local-evidence/actual-vue-deterministic.json",
+        "local-evidence/official-protocol/official-http-interop.json"
+      ]
+    },
+    {
+      "checkId": "RF03-HISTORY",
+      "mandatory": true,
+      "classification": "required-rf03",
+      "frozenExecutionCount": "两轮正常连续会话 1 组，跨主体对照各 1 次；原模型与 App 次数按原冻结",
+      "status": "PARTIAL",
+      "note": "当期单测、默认浏览器或实际 Vue 确定性链路提供局部证据。缺本条冻结要求中的全部正负对照、实际输入、边界及证据对齐。",
+      "evidence": [
+        "local-evidence/sdk-unit-full.log",
+        "local-evidence/sdk-typecheck-final.log",
+        "local-evidence/browser-default.log",
+        "local-evidence/actual-vue-deterministic.json",
+        "local-evidence/official-protocol/official-http-interop.json"
+      ]
+    },
+    {
+      "checkId": "RF03-TRANSPORT",
+      "mandatory": true,
+      "classification": "required-rf03",
+      "frozenExecutionCount": "每参数化输入 1 次；原重放次数保持",
+      "status": "PARTIAL",
+      "note": "SDK 边界用例通过。旧入口三种换行、1083 个字节分割位置、UTF-16 限额、畸形 JSON 原始异常、取消次数与 reader 释放均有证据。正式候选上的全部实际后端游标覆盖未完成。",
+      "evidence": [
+        "local-evidence/sdk-unit-full.log",
+        "local-evidence/official-protocol/official-http-interop.json"
+      ]
+    },
+    {
+      "checkId": "RF03-RUN-UI",
+      "mandatory": true,
+      "classification": "required-rf03",
+      "frozenExecutionCount": "每分支 1 次，原 P06/R12 并发及截断次数保持",
+      "status": "PARTIAL",
+      "note": "当期单测、默认浏览器或实际 Vue 确定性链路提供局部证据。缺本条冻结要求中的全部正负对照、实际输入、边界及证据对齐。",
+      "evidence": [
+        "local-evidence/sdk-unit-full.log",
+        "local-evidence/sdk-typecheck-final.log",
+        "local-evidence/browser-default.log",
+        "local-evidence/actual-vue-deterministic.json",
+        "local-evidence/official-protocol/official-http-interop.json"
+      ]
+    },
+    {
+      "checkId": "RF03-HITL-UI",
+      "mandatory": true,
+      "classification": "required-rf03",
+      "frozenExecutionCount": "各合法/负例 1 次，双请求竞赛 1 组；原 RF-02 次数不减",
+      "status": "PARTIAL",
+      "note": "当期单测、默认浏览器或实际 Vue 确定性链路提供局部证据。缺本条冻结要求中的全部正负对照、实际输入、边界及证据对齐。",
+      "evidence": [
+        "local-evidence/sdk-unit-full.log",
+        "local-evidence/sdk-typecheck-final.log",
+        "local-evidence/browser-default.log",
+        "local-evidence/actual-vue-deterministic.json",
+        "local-evidence/official-protocol/official-http-interop.json"
+      ]
+    },
+    {
+      "checkId": "RF03-LIFECYCLE",
+      "mandatory": true,
+      "classification": "required-rf03",
+      "frozenExecutionCount": "每入口与晚到分支 1 次，资源压力循环 1 组",
+      "status": "PARTIAL",
+      "note": "当期单测、默认浏览器或实际 Vue 确定性链路提供局部证据。缺本条冻结要求中的全部正负对照、实际输入、边界及证据对齐。",
+      "evidence": [
+        "local-evidence/sdk-unit-full.log",
+        "local-evidence/sdk-typecheck-final.log",
+        "local-evidence/browser-default.log",
+        "local-evidence/actual-vue-deterministic.json",
+        "local-evidence/official-protocol/official-http-interop.json"
+      ]
+    },
+    {
+      "checkId": "RF03-RICH-ORDER",
+      "mandatory": true,
+      "classification": "required-rf03",
+      "frozenExecutionCount": "每布置序列 1 次、真实流至少 1 条，原 Surface 回归次数保持",
+      "status": "PARTIAL",
+      "note": "实际 Vue 确定性浏览器记录新线名，同轮 Tree create/update 使用相同 Surface ID、不同引用及 revision 2，并仅显示一个 Surface。SDK 回归含 Surface/text 顺序及别名。仍未完全对齐原场次、下钻、可见顺序、Profile 或所有适用负例。",
+      "evidence": [
+        "local-evidence/actual-vue-deterministic.json",
+        "local-evidence/sdk-unit-full.log",
+        "local-evidence/browser-default.log"
+      ]
+    },
+    {
+      "checkId": "RF03-CUSTOM",
+      "mandatory": true,
+      "classification": "required-rf03",
+      "frozenExecutionCount": "每别名/事件分支 1 次，真实 create/update/App 至少各 1 次",
+      "status": "PARTIAL",
+      "note": "实际 Vue 确定性浏览器记录新线名，同轮 Tree create/update 使用相同 Surface ID、不同引用及 revision 2，并仅显示一个 Surface。SDK 回归含 Surface/text 顺序及别名。仍未完全对齐原场次、下钻、可见顺序、Profile 或所有适用负例。",
+      "evidence": [
+        "local-evidence/actual-vue-deterministic.json",
+        "local-evidence/sdk-unit-full.log",
+        "local-evidence/browser-default.log"
+      ]
+    },
+    {
+      "checkId": "RF03-RESULT",
+      "mandatory": true,
+      "classification": "required-rf03",
+      "frozenExecutionCount": "每 HTTP 端口状态及乱序分支 1 次，历史 RF01 安全原样",
+      "status": "PARTIAL",
+      "note": "当期单测、默认浏览器或实际 Vue 确定性链路提供局部证据。缺本条冻结要求中的全部正负对照、实际输入、边界及证据对齐。",
+      "evidence": [
+        "local-evidence/sdk-unit-full.log",
+        "local-evidence/sdk-typecheck-final.log",
+        "local-evidence/browser-default.log",
+        "local-evidence/actual-vue-deterministic.json",
+        "local-evidence/official-protocol/official-http-interop.json"
+      ]
+    },
+    {
+      "checkId": "RF03-RENDERERS",
+      "mandatory": true,
+      "classification": "required-rf03",
+      "frozenExecutionCount": "十类各 1 次，允许同一有效 R04 运行覆盖",
+      "status": "NOT_RUN",
+      "note": "本轮尚未执行或尚未采集该检查原始专项夹具证据。",
+      "evidence": []
+    },
+    {
+      "checkId": "RF03-DRILL",
+      "mandatory": true,
+      "classification": "required-rf03",
+      "frozenExecutionCount": "每原入口 1 次或原指定次数",
+      "status": "NOT_RUN",
+      "note": "本轮尚未执行或尚未采集该检查原始专项夹具证据。",
+      "evidence": []
+    },
+    {
+      "checkId": "RF03-APP-SANDBOX",
+      "mandatory": true,
+      "classification": "required-rf03",
+      "frozenExecutionCount": "每授权/负例和操作分支 1 次，Q01/Q07～Q12 原 3 场",
+      "status": "PARTIAL",
+      "note": "当期单测、默认浏览器或实际 Vue 确定性链路提供局部证据。缺本条冻结要求中的全部正负对照、实际输入、边界及证据对齐。",
+      "evidence": [
+        "local-evidence/sdk-unit-full.log",
+        "local-evidence/sdk-typecheck-final.log",
+        "local-evidence/browser-default.log",
+        "local-evidence/actual-vue-deterministic.json",
+        "local-evidence/official-protocol/official-http-interop.json"
+      ]
+    },
+    {
+      "checkId": "RF03-APP-SELECTION",
+      "mandatory": true,
+      "classification": "required-rf03",
+      "frozenExecutionCount": "旧原 3 场且每次三条可见回答，换选/竞态每原分支执行",
+      "status": "PARTIAL",
+      "note": "实际 Vue 与实际 App 后端 Q10 确定性正例带当前父 Run、一次性授权和选中账户回执。未执行原定三场真实模型与九条独立对账，也未覆盖此项全部故障和授权变更场景。",
+      "evidence": [
+        "local-evidence/actual-vue-deterministic.json",
+        "local-evidence/browser-default.log"
+      ]
+    },
+    {
+      "checkId": "RF03-STORAGE",
+      "mandatory": true,
+      "classification": "required-rf03",
+      "frozenExecutionCount": "生产/演示各 1 次，迁移/清除/串租户各 1 次",
+      "status": "PARTIAL",
+      "note": "当期单测、默认浏览器或实际 Vue 确定性链路提供局部证据。缺本条冻结要求中的全部正负对照、实际输入、边界及证据对齐。",
+      "evidence": [
+        "local-evidence/sdk-unit-full.log",
+        "local-evidence/sdk-typecheck-final.log",
+        "local-evidence/browser-default.log",
+        "local-evidence/actual-vue-deterministic.json",
+        "local-evidence/official-protocol/official-http-interop.json"
+      ]
+    },
+    {
+      "checkId": "RF03-PUBLIC-API",
+      "mandatory": true,
+      "classification": "required-rf03",
+      "frozenExecutionCount": "最小例 1 项，旧已约定入口逐项检查",
+      "status": "PARTIAL",
+      "note": "当期单测、默认浏览器或实际 Vue 确定性链路提供局部证据。缺本条冻结要求中的全部正负对照、实际输入、边界及证据对齐。",
+      "evidence": [
+        "local-evidence/sdk-unit-full.log",
+        "local-evidence/sdk-typecheck-final.log",
+        "local-evidence/browser-default.log",
+        "local-evidence/actual-vue-deterministic.json",
+        "local-evidence/official-protocol/official-http-interop.json"
+      ]
+    },
+    {
+      "checkId": "RF03-BUILD",
+      "mandatory": true,
+      "classification": "required-rf03",
+      "frozenExecutionCount": "每命令于精确候选 1 次；原定真实会话次数保持",
+      "status": "PARTIAL",
+      "note": "本轮要求的构建顺序、四模块、App JAR 条目、类型检查、生产构建与默认套件执行成功。精确候选终检和要求关联的完整回归未取得。",
+      "evidence": [
+        "local-evidence/pnpm-frozen-install.log",
+        "local-evidence/mvn-clean.log",
+        "local-evidence/pnpm-build-apps.log",
+        "local-evidence/mvn-test-final.log",
+        "local-evidence/mvn-package.log",
+        "local-evidence/app-jar-entries.log",
+        "local-evidence/sdk-typecheck-final.log",
+        "local-evidence/frontend-typecheck-final.log",
+        "local-evidence/frontend-build.log",
+        "local-evidence/sdk-unit-full.log",
+        "local-evidence/browser-default.log"
+      ]
+    },
+    {
+      "checkId": "RF03-GOVERN",
+      "mandatory": true,
+      "classification": "required-rf03",
+      "frozenExecutionCount": "每候选与冻结阶段 1 次",
+      "status": "PARTIAL",
+      "note": "基线祖先、工作区补充批准、三个冻结文件、待提交范围及原始差异检查已记录。候选尚未封存。",
+      "evidence": [
+        "local-evidence/git-final-blocked.json",
+        "local-evidence/freeze-verification.json"
+      ]
+    },
+    {
+      "checkId": "RF03-STATE-MEDIA",
+      "mandatory": true,
+      "classification": "required-rf03",
+      "frozenExecutionCount": "每 P03/P08 原输入 1 次或原冻结次数，合成 Delta 1 次",
+      "status": "PARTIAL",
+      "note": "当期单测、默认浏览器或实际 Vue 确定性链路提供局部证据。缺本条冻结要求中的全部正负对照、实际输入、边界及证据对齐。",
+      "evidence": [
+        "local-evidence/sdk-unit-full.log",
+        "local-evidence/sdk-typecheck-final.log",
+        "local-evidence/browser-default.log",
+        "local-evidence/actual-vue-deterministic.json",
+        "local-evidence/official-protocol/official-http-interop.json"
+      ]
+    },
+    {
+      "checkId": "RF-03-A01",
+      "mandatory": true,
+      "classification": "required-rf03-aggregate",
+      "frozenExecutionCount": "子项原定次数，聚合无新增场次",
+      "status": "PARTIAL",
+      "note": "聚合结论待所有子检查与精确候选证据齐备。参见本表关联项。",
+      "evidence": [
+        "local-evidence/sdk-unit-full.log",
+        "local-evidence/actual-vue-deterministic.json",
+        "local-evidence/official-protocol/official-http-interop.json"
+      ]
+    },
+    {
+      "checkId": "RF-03-A02",
+      "mandatory": true,
+      "classification": "required-rf03-aggregate",
+      "frozenExecutionCount": "子项原定次数，聚合无新增场次",
+      "status": "PARTIAL",
+      "note": "聚合结论待所有子检查与精确候选证据齐备。参见本表关联项。",
+      "evidence": [
+        "local-evidence/sdk-unit-full.log",
+        "local-evidence/actual-vue-deterministic.json",
+        "local-evidence/official-protocol/official-http-interop.json"
+      ]
+    },
+    {
+      "checkId": "RF-03-A03",
+      "mandatory": true,
+      "classification": "required-rf03-aggregate",
+      "frozenExecutionCount": "子项原定次数，聚合无新增场次",
+      "status": "PARTIAL",
+      "note": "聚合结论待所有子检查与精确候选证据齐备。参见本表关联项。",
+      "evidence": [
+        "local-evidence/sdk-unit-full.log",
+        "local-evidence/actual-vue-deterministic.json",
+        "local-evidence/official-protocol/official-http-interop.json"
+      ]
+    },
+    {
+      "checkId": "RF-03-A04",
+      "mandatory": true,
+      "classification": "required-rf03-aggregate",
+      "frozenExecutionCount": "子项原定次数，聚合无新增场次",
+      "status": "PARTIAL",
+      "note": "聚合结论待所有子检查与精确候选证据齐备。参见本表关联项。",
+      "evidence": [
+        "local-evidence/sdk-unit-full.log",
+        "local-evidence/actual-vue-deterministic.json",
+        "local-evidence/official-protocol/official-http-interop.json"
+      ]
+    },
+    {
+      "checkId": "RF-03-A05",
+      "mandatory": true,
+      "classification": "required-rf03-aggregate",
+      "frozenExecutionCount": "子项原定次数，聚合无新增场次",
+      "status": "PARTIAL",
+      "note": "聚合结论待所有子检查与精确候选证据齐备。参见本表关联项。",
+      "evidence": [
+        "local-evidence/sdk-unit-full.log",
+        "local-evidence/actual-vue-deterministic.json",
+        "local-evidence/official-protocol/official-http-interop.json"
+      ]
+    },
+    {
+      "checkId": "RF-03-A06",
+      "mandatory": true,
+      "classification": "required-rf03-aggregate",
+      "frozenExecutionCount": "子项原定次数，聚合无新增场次",
+      "status": "PARTIAL",
+      "note": "聚合结论待所有子检查与精确候选证据齐备。参见本表关联项。",
+      "evidence": [
+        "local-evidence/sdk-unit-full.log",
+        "local-evidence/actual-vue-deterministic.json",
+        "local-evidence/official-protocol/official-http-interop.json"
+      ]
+    },
+    {
+      "checkId": "RF-03-A07",
+      "mandatory": true,
+      "classification": "required-rf03-aggregate",
+      "frozenExecutionCount": "子项原定次数，聚合无新增场次",
+      "status": "PARTIAL",
+      "note": "聚合结论待所有子检查与精确候选证据齐备。参见本表关联项。",
+      "evidence": [
+        "local-evidence/sdk-unit-full.log",
+        "local-evidence/actual-vue-deterministic.json",
+        "local-evidence/official-protocol/official-http-interop.json"
+      ]
+    },
+    {
+      "checkId": "RF-03-A08",
+      "mandatory": true,
+      "classification": "required-rf03-aggregate",
+      "frozenExecutionCount": "子项原定次数，聚合无新增场次",
+      "status": "PARTIAL",
+      "note": "聚合结论待所有子检查与精确候选证据齐备。参见本表关联项。",
+      "evidence": [
+        "local-evidence/sdk-unit-full.log",
+        "local-evidence/actual-vue-deterministic.json",
+        "local-evidence/official-protocol/official-http-interop.json"
+      ]
+    }
+  ]
+}
